@@ -2,7 +2,8 @@
 
 import PageLoader from "@/app/components/PageLoader";
 import { useState, useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
+import { navigate } from "@/app/admin/_shell/pageTransition";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { AlignLeft, Banknote, Clapperboard, ClipboardList, ImagePlus, PackageCheck, Ruler, Shapes } from "lucide-react";
@@ -20,7 +21,6 @@ import { productImages } from "@/lib/productImages";
 const fa = (n) => Number(n).toLocaleString("fa-IR");
 
 export default function EditProduct() {
-  const router = useRouter();
   const { id } = useParams();
 
   const [name, setName] = useState("");
@@ -163,7 +163,7 @@ export default function EditProduct() {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       toast.success("محصول با موفقیت ویرایش شد");
-      router.push("/admin/products");
+      navigate("/admin/products"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
     } catch (err) {
       toast.error("خطا در ویرایش محصول");
     } finally {

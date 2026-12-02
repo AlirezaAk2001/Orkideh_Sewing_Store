@@ -5,11 +5,11 @@ import ScrollArea from "@/app/components/ScrollArea";
 import { useEffect, useRef } from "react";
 import Icon from "@mdi/react";
 import { mdiAccountTieOutline } from "@mdi/js";
-import { ExternalLink, LogOut, PanelRightClose, PanelRightOpen, Store, X } from "lucide-react";
+import { ExternalLink, LogOut, PanelRightClose, PanelRightOpen, Settings, Store, X } from "lucide-react";
 import BrandMark from "@/app/components/BrandMark";
 import useSlidePill from "@/app/components/useSlidePill";
 import { tip } from "@/lib/tip";
-import { NAV_GROUPS, findNavItem, isActive } from "./nav";
+import { ACCOUNT_ITEM, NAV_GROUPS, findNavItem, isActive } from "./nav";
 import "./shell.css";
 
 const fa = (n) => Number(n).toLocaleString("fa-IR");
@@ -20,6 +20,8 @@ const ORDER = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href)
 // فقط برچسب با کم‌رنگ‌شدن کنار می‌رود و از لبه بریده می‌شود
 const ITEM =
   "btn-flat group relative flex h-11 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-4 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
+// ردیف حساب پایین سایدبار: همان قالب ردیف‌ها، فقط بلندتر (دو خط) و با فاصلهٔ کمتر تا کاشی ۳۶ پیکسلی‌اش در حالت جمع‌شده وسط بیفتد
+const ACCOUNT_ROW = ITEM.replace(" h-11 ", " h-14 ").replace(" px-4 ", " px-2 ");
 const ICON = "grid shrink-0 place-items-center transition-transform duration-200 group-hover:scale-110";
 // راهنمای آیتم‌ها فقط در حالت جمع‌شده است (برچسب دیده نمی‌شود): بالای آیکون و به‌اندازهٔ عرض خود سایدبار (کلاس app-tip--rail در globals.css)، تا روی کارت‌های کنار پنل نیفتد.
 // در حالت باز راهنما نیست چون نام هر آیتم روی خودش نوشته شده
@@ -36,6 +38,7 @@ function SidebarBody({ collapsed, busy, pathname, counts, onLogout, onNavigate, 
   const navBox = useRef(null);
   const navPill = useRef(null);
   useSlidePill(navBox, navPill, findNavItem(pathname)?.href);
+  const accountActive = isActive(ACCOUNT_ITEM, pathname);
   return (
     <>
       <div className="flex h-16 shrink-0 items-center gap-3 ps-[1.125rem] pe-3">
@@ -146,14 +149,33 @@ function SidebarBody({ collapsed, busy, pathname, counts, onLogout, onNavigate, 
           </button>
         )}
 
-        <div className="flex h-14 items-center gap-3 overflow-hidden px-2" {...railTip(collapsed, "مدیر فروشگاه")}>
-          <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+        {/* ردیف حساب: «مدیر فروشگاه» که لینک تنظیمات حساب است (همان قد ۵۶ پیکسلی ردیف نمایشی قبلی، پس پایین سایدبار بلندتر نشد). روی همان صفحه مثل آیتم‌های فهرست
+            فعال است (زمینهٔ صورتی و نوار کنار)؛ قرص لغزان فهرست وسط در آن زمان پنهان می‌شود چون آیتم فعالی در فهرست نیست. چرخ‌دنده با هاور نیم دور می‌چرخد */}
+        <Link
+          href={busy ? "#" : ACCOUNT_ITEM.href}
+          onClick={onNavigate}
+          {...railTip(collapsed, "مدیر فروشگاه: تنظیمات حساب")}
+          aria-current={accountActive ? "page" : undefined}
+          aria-disabled={busy || undefined}
+          tabIndex={busy ? -1 : undefined}
+          className={`${ACCOUNT_ROW} ${lock} ${accountActive ? "bg-brand-50" : "hover:bg-gray-100"}`}
+        >
+          <span
+            aria-hidden="true"
+            className={`absolute inset-y-3 start-0 w-1 origin-center rounded-full bg-brand-600 transition-transform duration-300 ${accountActive ? "scale-y-100" : "scale-y-0"}`}
+          />
+          <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100 transition-transform duration-200 group-hover:scale-105">
             <Icon path={mdiAccountTieOutline} size="20px" />
           </span>
-          <span className={`min-w-0 whitespace-nowrap text-sm font-semibold text-gray-900 transition-opacity duration-200 ${collapsed ? "opacity-0" : "opacity-100"}`}>
-            مدیر فروشگاه
+          <span className={`min-w-0 flex-1 whitespace-nowrap text-start transition-opacity duration-200 ${collapsed ? "opacity-0" : "opacity-100"}`}>
+            <span className="block truncate text-sm font-semibold leading-5 text-gray-900">مدیر فروشگاه</span>
+            <span className={`block truncate text-[11px] leading-4 ${accountActive ? "font-semibold text-brand-700" : "text-gray-500"}`}>تنظیمات حساب</span>
           </span>
-        </div>
+          <Settings
+            aria-hidden="true"
+            className={`h-4 w-4 shrink-0 transition-[opacity,rotate,color] duration-300 group-hover:rotate-90 ${accountActive ? "text-brand-600" : "text-gray-400 group-hover:text-gray-600"} ${collapsed ? "opacity-0" : "opacity-100"}`}
+          />
+        </Link>
 
         <button
           type="button"

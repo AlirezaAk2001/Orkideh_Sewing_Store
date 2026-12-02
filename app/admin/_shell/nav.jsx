@@ -1,6 +1,6 @@
 import Icon from "@mdi/react";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
-import { LayoutDashboard, ShoppingBag, Truck } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, Truck, UserCog } from "lucide-react";
 import { mdiAccountFileText, mdiCommentAccountOutline, mdiPanoramaVariantOutline } from "@mdi/js";
 
 // آیکون‌ها همان‌هایی‌اند که روی کارت‌های میان‌بر داشبورد هم هستند (هر بخش در همه‌جا یک آیکون دارد)؛ همه ۲۰ پیکسل
@@ -29,7 +29,11 @@ export const NAV_GROUPS = [
   },
 ];
 
-const ITEMS = NAV_GROUPS.flatMap((g) => g.items);
+// تنظیمات حساب در فهرست وسط سایدبار نیست (جا نمی‌شد و فهرست اسکرول می‌خورد): ردیف «مدیر فروشگاه» پایین سایدبار لینک آن است (AdminSidebar.jsx).
+// در ITEMS هست تا عنوان نوار بالای موبایل و آیتم فعال (findNavItem) آن را بشناسند
+export const ACCOUNT_ITEM = { href: "/admin/account", label: "تنظیمات حساب", icon: <UserCog className="h-5 w-5" aria-hidden="true" /> };
+
+const ITEMS = [...NAV_GROUPS.flatMap((g) => g.items), ACCOUNT_ITEM];
 
 // بخش فعال: خود صفحهٔ بخش و زیرصفحه‌هایش (افزودن، ویرایش)؛ داشبورد فقط خودش، وگرنه همیشه فعال می‌ماند
 export function isActive(item, pathname) {

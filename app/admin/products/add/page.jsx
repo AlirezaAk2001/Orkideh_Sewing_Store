@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { navigate } from "@/app/admin/_shell/pageTransition";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { AlignLeft, Banknote, Clapperboard, ClipboardList, ImagePlus, PackagePlus, Ruler, Shapes } from "lucide-react";
@@ -18,7 +18,6 @@ import UnsavedGuard from "@/app/admin/_form/UnsavedGuard";
 const fa = (n) => Number(n).toLocaleString("fa-IR");
 
 export default function AddProduct() {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
@@ -114,7 +113,7 @@ export default function AddProduct() {
       );
 
       toast.success("محصول با موفقیت اضافه شد");
-      router.push("/admin/products");
+      navigate("/admin/products"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
     } catch (err) {
       console.error(err);
       toast.error("خطا در افزودن محصول");

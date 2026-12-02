@@ -2287,6 +2287,18 @@ textarea {
   }
 }
 
+/* ورود لوگوی هدر سایت (Header.js، کلاس روی لینک دور لوگو): با CSS و نه framer-motion، تا لوگو همراه HTML سرور دیده شود و منتظر بارگذاری جاوااسکریپت نماند.
+   چون روی لینک است نه خود لوگو، اگر بعد از بالا آمدن صفحه لوگوی ذخیره‌شدهٔ مدیر جای لوگوی پیش‌فرض را بگیرد انیمیشن دوباره اجرا نمی‌شود */
+@keyframes hdr-logo-in {
+  from { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hdr-logo-in {
+    animation: hdr-logo-in 0.8s ease-out both;
+  }
+}
+
 /* ───── لوگوی فروشگاه (components/SiteLogo.jsx) ─────
    هر چند ثانیه SiteLogo صفت data-sewing را برای ۱٫۸ ثانیه روی لوگو می‌گذارد: میلهٔ سوزن ۶ بار بالا و پایین می‌رود (۱۶ واحد از ۲۵۶) و بخیه‌ها به
    اندازهٔ ۶ دوخت (۶×۱۳) جلو می‌روند؛ چون الگوی خط‌چین هر ۱۳ واحد تکرار می‌شود، پایان حرکت با شروع یکی است و پرشی دیده نمی‌شود.

@@ -14,6 +14,8 @@ import ConfirmDialog from "./_shell/ConfirmDialog";
 import { findNavItem } from "./_shell/nav";
 import useAdminCounts from "./_shell/useAdminCounts";
 import { HeaderSlotContext } from "./_shell/HeaderSlot";
+import { ShellActionsContext } from "./_shell/ShellActions";
+import usePageTransitions from "./_shell/usePageTransitions";
 
 export default function AdminLayout({ children }) {
   const { currentUser, loading: authLoading, logout } = useAuth();
@@ -30,6 +32,8 @@ export default function AdminLayout({ children }) {
   const [headerSlot, setHeaderSlot] = useState(null);
   // نشان‌های «منتظر شما» روی آیتم‌های سایدبار (سفارش جاری، نظر تأییدنشده)
   const counts = useAdminCounts(pathname, isAdminUser);
+  // گذار سه‌بعدی میان صفحه‌های پنل (کلیک لینک‌های سایدبار، کارت‌ها و دکمه‌ها؛ _shell/usePageTransitions.js)
+  usePageTransitions(pathname);
 
   useEffect(() => {
     const saved = localStorage.getItem('adminSidebarOpen');
@@ -89,6 +93,8 @@ export default function AdminLayout({ children }) {
   const handleLogout = () => {
     setLogoutDialogOpen(true);
   };
+  // مقدار ثابت (تابع setter ثابت است) تا صفحه‌هایی که از آن استفاده می‌کنند با هر رندر layout دوباره رندر نشوند
+  const [shellActions] = useState(() => ({ requestLogout: () => setLogoutDialogOpen(true) }));
 
   // تا مشخص نشدن دسترسی، پنل نمایش داده نمی‌شود (غیرادمین پنل را حتی لحظه‌ای نمی‌بیند)
   if (!isLoggingOut && (authLoading || !isAdminUser)) {
@@ -117,7 +123,8 @@ export default function AdminLayout({ children }) {
           {...shell}
         />
 
-        <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        {/* adm-stage: ستون محتوا (سربرگ و صفحه) که در گذار سه‌بعدی میان صفحه‌ها جابه‌جا می‌شود؛ سایدبار ثابت می‌ماند (_shell/transition.css) */}
+        <div className="adm-stage relative z-10 flex min-w-0 flex-1 flex-col">
           <AdminTopBar
             title={findNavItem(pathname)?.label ?? "پنل مدیریت"}
             onOpenMenu={() => setDrawerOpen(true)}
@@ -132,9 +139,11 @@ export default function AdminLayout({ children }) {
           <ScrollArea as="main" className="min-h-0 flex-1" innerClassName="overflow-x-hidden p-4 [container-type:size]">
             {/* min-h-full و نه h-full: با h-full لفاف همیشه هم‌قد پنجره می‌ماند و محتوای بلندتر از آن بیرون می‌زند، پس فاصلهٔ پایینِ p-4 در اسکرول حساب نمی‌شد و کارت‌های آخر هر صفحه (مثل دو کارت آخر داشبورد) به لبهٔ پنجره می‌چسبیدند و پایینشان بریده دیده می‌شد */}
             <HeaderSlotContext.Provider value={headerSlot}>
-              <div key={pathname} className="admin-page-in min-h-full">
-                {children}
-              </div>
+              <ShellActionsContext.Provider value={shellActions}>
+                <div key={pathname} className="admin-page-in min-h-full">
+                  {children}
+                </div>
+              </ShellActionsContext.Provider>
             </HeaderSlotContext.Provider>
           </ScrollArea>
         </div>

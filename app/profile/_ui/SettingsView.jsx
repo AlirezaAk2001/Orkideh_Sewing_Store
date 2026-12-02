@@ -107,6 +107,13 @@ function UsernameCard() {
   };
 
   const tone = keyboard ? "bad" : state === "ok" ? "ok" : state === "bad" ? "bad" : "";
+  const typed = value.trim();
+  // شرایط نام تازه، زنده با تایپ (همان تیک‌های قوانین رمز پایین‌تر؛ همان فهرست کارت نام کاربری تنظیمات حساب پنل مدیریت)
+  const conditions = [
+    { id: "chars", label: "فقط حروف انگلیسی، عدد و خط زیر (_)", ok: Boolean(typed) && usernameRegex.test(typed) },
+    { id: "new", label: "با نام کاربری فعلی فرق دارد", ok: Boolean(typed) && typed !== current },
+    { id: "free", label: "کس دیگری آن را ندارد", ok: state === "ok" && !keyboard },
+  ];
   return (
     <section className="tile scard rise" style={{ "--i": 3 }}>
       <h3>
@@ -145,6 +152,20 @@ function UsernameCard() {
             <FL htmlFor="un">نام کاربری</FL>
           </div>
           <div className={`hint ${tone}`}>{keyboard ? KEYBOARD_MSG : msg}</div>
+        </div>
+        <div className="rule-box">
+          <p>شرایط نام کاربری تازه</p>
+          <ul className="rules">
+            {conditions.map((c) => (
+              <li key={c.id} className={c.ok ? "ok" : ""}>
+                <i>
+                  <Ic n="check" />
+                </i>
+                <span>{c.label}</span>
+                <span className="sr-only">{c.ok ? "برقرار است" : "برقرار نیست"}</span>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="sfoot">
           <button type="submit" className="btn btn-primary" disabled={state !== "ok" || saving}>

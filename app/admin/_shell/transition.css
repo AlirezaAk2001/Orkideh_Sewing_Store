@@ -1,0 +1,83 @@
+/* گذار سه‌بعدی میان صفحه‌های پنل (usePageTransitions.js؛ View Transitions مرورگر). کلاس adm-vt فقط در طول گذار روی html است.
+   - سایدبار و زمینه (root) انیمیشن ندارند و ثابت می‌مانند؛ فقط ستون محتوا (.adm-stage در layout.jsx: سربرگ و صفحه) جابه‌جا می‌شود.
+   - صفحهٔ فعلی به عقب می‌رود و کمی به پشت خم می‌شود و محو می‌شود؛ صفحهٔ تازه از پایین و کمی جلوتر، با خمیدگی رو به بیننده، بالا می‌آید و صاف سر جایش می‌نشیند.
+   - کارت، دکمه یا ردیف سایدبار که کلیک شد (adm-morph) به سربرگ صفحهٔ مقصد ([data-vt-head]) تبدیل می‌شود: کادری شیشه‌ای از جای کارت تا جای سربرگ بزرگ می‌شود،
+     در راه کمی از صفحه بلند می‌شود و خم می‌شود و بعد صاف می‌نشیند. عکس کارت و سربرگ با اندازهٔ واقعی‌شان در گوشهٔ شروع (راست) کادر می‌مانند و لبهٔ کادر
+     آن‌ها را می‌بُرد، پس هیچ‌کدام کش نمی‌آیند و تار نمی‌شوند.
+   «کاهش حرکت» اصلاً گذار نمی‌سازد (usePageTransitions) */
+
+html.adm-vt .adm-stage {
+  view-transition-name: adm-page;
+}
+
+html.adm-vt::view-transition-old(root),
+html.adm-vt::view-transition-new(root) {
+  animation: none;
+}
+
+html.adm-vt::view-transition-old(adm-page) {
+  transform-origin: 50% 30%;
+  animation: adm-vt-out 0.34s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+html.adm-vt::view-transition-new(adm-page) {
+  transform-origin: 50% 0;
+  animation: adm-vt-in 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+
+html.adm-vt::view-transition-group(adm-morph) {
+  animation-duration: 0.62s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* گوشه‌های گرد کادر در پایان صاف می‌شوند تا گوشهٔ سربرگ (کاشی آیکون) در فریم‌های آخر بریده نشود */
+html.adm-vt::view-transition-image-pair(adm-morph) {
+  overflow: clip;
+  animation: adm-morph-card 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+html.adm-vt::view-transition-old(adm-morph),
+html.adm-vt::view-transition-new(adm-morph) {
+  inset: 0 0 auto auto;
+  inline-size: auto;
+  block-size: auto;
+}
+
+html.adm-vt::view-transition-old(adm-morph) {
+  animation-duration: 0.3s;
+}
+
+@keyframes adm-vt-out {
+  to {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(0, -12px, -170px) rotateX(-7deg);
+  }
+}
+
+@keyframes adm-vt-in {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translate3d(0, 46px, 36px) rotateX(9deg);
+  }
+}
+
+@keyframes adm-morph-card {
+  0% {
+    border-radius: 22px;
+    background-color: rgb(255 255 255 / 0.92);
+    box-shadow: 0 12px 28px -14px rgb(190 24 93 / 0.35);
+    transform: none;
+  }
+  45% {
+    border-radius: 22px;
+    background-color: rgb(255 255 255 / 0.85);
+    box-shadow: 0 34px 60px -24px rgb(190 24 93 / 0.45);
+    transform: perspective(1000px) translateZ(44px) rotateX(-9deg);
+  }
+  100% {
+    border-radius: 0;
+    background-color: rgb(255 255 255 / 0);
+    box-shadow: 0 0 0 0 rgb(190 24 93 / 0);
+    transform: none;
+  }
+}

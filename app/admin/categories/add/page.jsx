@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { navigate } from "@/app/admin/_shell/pageTransition";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { ImageIcon, Shapes, SquarePlus } from "lucide-react";
@@ -23,7 +23,6 @@ export default function AddCategory() {
   const image = img.value;
   const isFormFilled = name.trim() || slug.trim() || image.trim();
 
-  const router = useRouter();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -42,7 +41,7 @@ export default function AddCategory() {
         { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
       );
       toast.success("دسته‌بندی با موفقیت اضافه شد");
-      router.push("/admin/categories");
+      navigate("/admin/categories"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
     } catch (err) {
       console.error(err);
       toast.error(err.response?.data?.error || "خطا در افزودن دسته‌بندی");

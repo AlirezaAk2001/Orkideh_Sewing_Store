@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { navigate } from "@/app/admin/_shell/pageTransition";
 import toast from "react-hot-toast";
 import { ImagePlus, ImageIcon, Type } from "lucide-react";
 import PageHeader from "@/app/admin/_shell/PageHeader";
@@ -13,7 +13,6 @@ import ImagePreviewField from "@/app/admin/_form/ImagePreviewField";
 import { useImagePreview } from "@/app/admin/_form/useImagePreview";
 
 export default function AddBannerPage() {
-  const router = useRouter();
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const preview = useImagePreview(); // مقدار فیلد بلادرنگ، آدرس پیش‌نمایش نیم ثانیه بعد از آخرین تایپ
@@ -40,7 +39,7 @@ export default function AddBannerPage() {
         throw new Error(data.error || "خطا در ذخیره بنر");
       }
       toast.success("بنر با موفقیت اضافه شد");
-      router.push("/admin/banners");
+      navigate("/admin/banners"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
     } catch (err) {
       toast.error(err.message);
     } finally {

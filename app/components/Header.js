@@ -20,9 +20,6 @@ import { tabHref } from "@/app/profile/_ui/tabs";
 const CART_HREF = tabHref("cart");
 const FAVORITES_HREF = tabHref("favorites");
 
-// لوگوی هدر در همهٔ صفحه‌ها هست: لوگوی پیش‌فرض SVG انیمیشن‌دار است و لوگوی دیگر از optimizer می‌گذرد تا PNG سنگین برای یک دایرهٔ کوچک دانلود نشود
-const MotionSiteLogo = motion.create(SiteLogo);
-
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname(); // دریافت مسیر فعلی
@@ -34,11 +31,14 @@ export default function Header() {
   // لوگو منتظر شبکه نمی‌ماند (هوک مشترک با پنل ادمین): همان لحظهٔ اول لوگوی پیش‌فرض یا لوگوی بازدید قبلی دیده می‌شود
   const logoUrl = useSiteLogo();
 
-  const loading = authLoading || !favInit || !cartInit;
+  // loading یعنی هنوز معلوم نیست کاربر کیست، و فقط به وضعیت ورود بسته است (نه به سبد و علاقه‌مندی‌ها). کاربر واردشده‌ای که اطلاعاتش در مرورگر ذخیره است
+  // (AuthProvider همان لحظهٔ بالا آمدن صفحه آن را می‌گذارد) منتظر پاسخ /api/user نمی‌ماند: آواتارش فوراً دیده می‌شود و پاسخ سرور فقط تأییدش می‌کند؛
+  // اگر نشست منقضی شده باشد، بعد از پاسخ دکمهٔ «ورود» جایش می‌آید. شمارندهٔ قلب و سبد هر کدام وقتی دادهٔ خودشان رسید (favInit و cartInit) ظاهر می‌شوند
+  const loading = authLoading && !currentUser;
 
   // با هر افزودنِ تازه به علاقه‌مندی‌ها قلب هدر یک جهش می‌کند (نه هنگام بارگذاری اولیه یا حذف)؛ جهش شمارنده‌ها با key خودشان است.
   // سبد خرید: آیکونش را flyToCart (lib/flyToCart.js) هنگام رسیدن تصویر محصول تکان می‌دهد
-  const heartKey = useRiseKey(favoritesCount, !loading);
+  const heartKey = useRiseKey(favoritesCount, favInit);
 
   // مدیریت کلیک کاربر
   const handleUserClick = () => {
@@ -58,17 +58,15 @@ export default function Header() {
     <>
       <header data-sb-top="page" className="bg-white shadow-md py-2 sm:py-3 px-2 sm:px-4 sticky top-0 z-50">
         <div className="container mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2 sm:gap-4">
-          {/* لوگو */}
-          <Link href="/" className={`flex-shrink-0 ${isMaintenance ? 'pointer-events-none' : ''}`}>
-            <MotionSiteLogo
+          {/* لوگو: پیش‌فرض SVG انیمیشن‌دار است و لوگوی دیگر از optimizer می‌گذرد تا PNG سنگین برای یک دایرهٔ کوچک دانلود نشود. انیمیشن ورودش CSS است (hdr-logo-in در
+              globals.css، روی همین لینک)، نه framer-motion: framer لوگو را در HTML سرور با opacity صفر می‌فرستاد و لوگو تا بارگذاری جاوااسکریپت صفحه دیده نمی‌شد */}
+          <Link href="/" className={`hdr-logo-in flex-shrink-0 ${isMaintenance ? 'pointer-events-none' : ''}`}>
+            <SiteLogo
               src={logoUrl}
               alt="لوگو"
               width={64}
               height={64}
               className="w-10 sm:w-16 h-10 sm:h-16 rounded-full object-cover border border-gray-900"
-              initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
-              animate={{ opacity: 1, scale: 1, rotate: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
               data-tooltip-id="logo-tooltip"
               data-tooltip-content="صفحه اصلی"
             />
@@ -92,7 +90,7 @@ export default function Header() {
             >
               {/* keyها پیشوند دارند: قلب و شمارنده هر دو عدد هستند و با «۱ علاقه‌مندی» هر دو key=1 می‌شدند (هشدار key تکراری در React) */}
               <Heart key={`heart-${heartKey}`} className={`w-7 sm:w-6 h-7 sm:h-6 ${loading ? "text-gray-400" : ""} ${heartKey ? "heart-pop" : ""}`} />
-              {!loading && favoritesCount > 0 && (
+              {favInit && favoritesCount > 0 && (
                 <span
                   key={`count-${favoritesCount}`}
                   className="badge-pop absolute -top-1 sm:-top-2 -right-1 sm:-right-2 text-white text-xs rounded-full w-4 sm:w-3 h-4 sm:h-3 flex items-center justify-center bg-red-500"
@@ -104,16 +102,13 @@ export default function Header() {
               )}
             </Link>
 
-            {/* ورود / پروفایل */}
-            <AnimatePresence mode="wait">
+            {/* ورود / پروفایل. initial={false}: نگه‌دارنده در HTML سرور (و تا معلوم شدن کاربر) از همان ابتدا دیده می‌شود، نه با opacity صفر؛ یک قرص خاکستری تقریباً
+                هم‌اندازهٔ دکمهٔ «ورود / ثبت‌نام» تا جای دکمه خالی نماند و هدر با رسیدنش جابه‌جا نشود. ضربانش روی span داخلی است تا با محو شدن خود قرص قاطی نشود */}
+            <AnimatePresence mode="wait" initial={false}>
               {loading ? (
-                <motion.div
-                  key="loading"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="w-7 sm:w-6 h-7 sm:h-6 bg-gray-300 rounded-full animate-pulse"
-                />
+                <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-hidden="true">
+                  <span className="block h-7 w-[8.25rem] animate-pulse rounded-lg bg-gray-200 sm:h-9 sm:w-36" />
+                </motion.div>
               ) : !currentUser ? (
                 <motion.div key="login" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>
                   <Link
@@ -185,7 +180,7 @@ export default function Header() {
               <Icon path={mdiCartOutline} className={`w-7 sm:w-6 h-7 sm:h-6 ${loading ? "text-gray-400" : ""
                 }`} />
               {/* جایگزین کد قبلی سبد خرید */}
-              {!loading && cartCount > 0 && (
+              {cartInit && cartCount > 0 && (
                 <span
                   key={cartCount}
                   className="badge-pop absolute -top-1 sm:-top-2 -right-1 sm:-right-2 text-white text-xs rounded-full w-4 sm:w-3 h-4 sm:h-3 flex items-center justify-center bg-red-500"
@@ -197,19 +192,15 @@ export default function Header() {
               )}
             </Link>
 
-            {/* درباره ما */}
+            {/* درباره ما: به کاربر وابسته نیست، پس از همان ابتدا فعال است */}
             <Link
               href="/about"
-              className={`transition-colors ${loading
-                ? "cursor-not-allowed opacity-50 pointer-events-none"
-                : "hover:text-pink-600 cursor-pointer"
-                }`}
+              className="transition-colors hover:text-pink-600 cursor-pointer"
               aria-label="درباره فروشگاه"
               data-tooltip-id="about-tooltip"
-              data-tooltip-content={loading ? "در حال بارگذاری..." : "درباره فروشگاه"}
+              data-tooltip-content="درباره فروشگاه"
             >
-              <Info className={`w-7 sm:w-6 h-7 sm:h-6 ${loading ? "text-gray-400" : ""
-                }`} />
+              <Info className="w-7 sm:w-6 h-7 sm:h-6" />
             </Link>
           </div>
         </div>

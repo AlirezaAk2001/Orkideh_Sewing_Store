@@ -2,7 +2,8 @@
 
 import PageLoader from "@/app/components/PageLoader";
 import { useState, useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
+import { navigate } from "@/app/admin/_shell/pageTransition";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { ImageIcon, Shapes, SquarePen } from "lucide-react";
@@ -15,7 +16,6 @@ import ImagePreviewField from "@/app/admin/_form/ImagePreviewField";
 import { useImagePreview } from "@/app/admin/_form/useImagePreview";
 
 export default function EditCategory() {
-  const router = useRouter();
   const { id } = useParams();
 
   const [name, setName] = useState("");
@@ -84,7 +84,7 @@ export default function EditCategory() {
       });
 
       toast.success("دسته‌بندی با موفقیت ویرایش شد");
-      router.push("/admin/categories");
+      navigate("/admin/categories"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
     } catch (err) {
       console.error("Error updating category:", err.response?.data || err.message);
       toast.error(

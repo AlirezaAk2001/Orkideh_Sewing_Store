@@ -2,7 +2,8 @@
 
 import PageLoader from "@/app/components/PageLoader";
 import { useEffect, useState } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
+import { navigate } from "@/app/admin/_shell/pageTransition";
 import toast from "react-hot-toast";
 import { ImageIcon, PanelTop, Type } from "lucide-react";
 import PageHeader from "@/app/admin/_shell/PageHeader";
@@ -14,7 +15,6 @@ import ImagePreviewField from "@/app/admin/_form/ImagePreviewField";
 import { useImagePreview } from "@/app/admin/_form/useImagePreview";
 
 export default function EditBannerPage() {
-  const router = useRouter();
   const { id } = useParams();
 
   const [title,   setTitle]   = useState("");
@@ -71,7 +71,7 @@ export default function EditBannerPage() {
         throw new Error(data.error || "خطا در ویرایش بنر");
       }
       toast.success("بنر با موفقیت ویرایش شد");
-      router.push("/admin/banners");
+      navigate("/admin/banners"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
     } catch (err) {
       toast.error(err.message);
     } finally {
