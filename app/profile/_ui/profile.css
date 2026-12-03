@@ -56,11 +56,14 @@
 .pf:has(.dock[data-open]) .app { --dock-w: 236px; }
 @container app (max-width: 1229px) { .pf:has(.dock[data-open]) .app { --dock-w: 88px; } }
 .pf .main { min-width: 0; outline: none; }
-.pf { --nb: 52px; }
-@media (max-height: 720px) { .pf { --nb: 46px; } }
+/* ارتفاع هر ردیف دوک (۵۲ تا ۴۴ پیکسل) با ارتفاع پنجره کم می‌شود تا کل دوک بین هدر و پایین پنجره با ۲۸ پیکسل فاصله جا شود و به فوتر نچسبد. دوک ۱۰ ردیف دارد
+   (۷ بخش + فروشگاه، باز/بسته و خروج)؛ ۲۳۷ = ۱۰۸ (جای دوک از بالای پنجره) + ۲۸ (فاصلهٔ پایین) + ۱۰۱ (بقیهٔ دوک: فاصلهٔ ردیف‌ها، خط جداکننده و حاشیهٔ داخلی).
+   با اضافه یا کم شدن بخشی از tabs.js این دو عدد هم باید عوض شوند */
+.pf { --nb: clamp(44px, (100vh - 237px) / 10, 52px); }
 /* ریل دوک: نواری به ارتفاع کل صفحه در گوشهٔ شروع (راست) که دوک چسبان داخلش می‌ماند. fixed نیست چون ظرف .pf (container) برای فرزندان fixed هم قاب است و دوک با اسکرول می‌رفت */
 .pf .dock-rail { position: absolute; z-index: 30; inset-block: 0; inset-inline-start: 16px; width: 88px; pointer-events: none; }
-.pf .dock { position: sticky; z-index: 5; top: 108px; margin-top: 28px; pointer-events: auto; width: 88px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px; border-radius: 32px; transition: width 0.34s var(--ease), background 0.34s, box-shadow 0.34s; background: var(--glass); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 0 0 1px var(--line), 0 28px 50px -26px rgb(110 20 90 / 0.5); }
+/* margin-block: دوک چسبان در ته صفحه هم ۲۸ پیکسل بالاتر از پایان ریل (لبهٔ فوتر) می‌ایستد، نه چسبیده به آن */
+.pf .dock { position: sticky; z-index: 5; top: 108px; margin-block: 28px; pointer-events: auto; width: 88px; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px; border-radius: 32px; transition: width 0.34s var(--ease), background 0.34s, box-shadow 0.34s; background: var(--glass); backdrop-filter: blur(24px) saturate(1.6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 0 0 1px var(--line), 0 28px 50px -26px rgb(110 20 90 / 0.5); }
 /* پالس دور آواتار تنظیمات (همان auth-glow پنل قبلی): حلقهٔ نرمی که از لبهٔ آواتار بیرون می‌رود و محو می‌شود؛ روی زمینهٔ روشن به رنگ برند. آواتار سربرگ پالس سفید خودش را دارد (.hero-av) */
 .pf .me-av::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; animation: pf-glow 4.5s ease-in-out infinite; }
 @keyframes pf-glow { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand-500) 38%, transparent); } 50% { box-shadow: 0 0 0 16px color-mix(in oklab, var(--brand-500) 0%, transparent); } }
@@ -978,6 +981,8 @@ html.pf-vt::view-transition-old(pf-header), html.pf-vt::view-transition-new(pf-h
 
 /* ═════════ صفحه‌های کوتاه (لپ‌تاپ ۷۶۸): دوک کمی فشرده می‌شود تا دکمهٔ خروج پایینش بریده نشود، و خلاصهٔ سبد چسبان نیست (خود کارت هیچ‌وقت اسکرول ندارد؛ در پنجرهٔ کوتاه صفحه اسکرول می‌شود تا همهٔ کارت دیده شود) ═════════ */
 @media (max-height: 700px) {
+  /* در پنجره‌های خیلی کوتاه و بخش‌های کم‌محتوا، پنل دست‌کم به بلندی دوک فشرده (۵۲۹) و دو فاصلهٔ ۲۸ پیکسلی‌اش است تا دوک روی فوتر نیفتد */
+  .pf { min-height: max(calc(100vh - 5rem), 585px); }
   .pf .dock { top: 100px; padding-block: 10px; gap: 6px; }
   .pf .nb, .pf .blob { height: 44px; border-radius: 16px; }
 }
