@@ -12,15 +12,21 @@ export async function GET(req) {
     const auth = await requireAdmin(req);
     if (auth.error) return auth.error;
 
-    const [processingOrders, pendingComments, totals, shippingMethods, notifications] = await Promise.all([
+    const [processingOrders, pendingComments, totals, shippingMethods, notifications, waitingChats, chats] = await Promise.all([
       prisma.order.count({ where: { status: "processing" } }),
       prisma.comment.count({ where: { approved: false } }),
       getTotals(),
       getShippingMethods(),
       // تا migration جدول اعلان‌ها اجرا نشده، نبودِ جدول بقیهٔ شمارنده‌ها را از کار نیندازد
       prisma.notification.count().catch(() => undefined),
+      // گفتگوهای ویجت ارکی: منتظر فروشنده (نشان رنگی «گفتگوی مشتریان») و تعداد کل؛ تا migration گفتگوها اجرا نشده بی‌اثر
+      prisma.supportChat.count({ where: { status: "waiting", closedAt: null } }).catch(() => undefined),
+      prisma.supportChat.count().catch(() => undefined),
     ]);
-    return NextResponse.json({ processingOrders, pendingComments, ...totals, shipping: shippingMethods.length, notifications }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(
+      { processingOrders, pendingComments, ...totals, shipping: shippingMethods.length, notifications, waitingChats, chats },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
     console.error("Error counting admin attention:", { message: error.message });
     return NextResponse.json({ error: "خطا در دریافت شمارنده‌ها" }, { status: 500 });

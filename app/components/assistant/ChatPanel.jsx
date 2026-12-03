@@ -1,0 +1,533 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  AlertCircle,
+  Bot,
+  Check,
+  Copy,
+  Eye,
+  Headset,
+  Info,
+  Package,
+  PackageSearch,
+  RotateCcw,
+  RotateCw,
+  Scissors,
+  SendHorizontal,
+  Sparkles,
+  Store,
+  ThumbsDown,
+  ThumbsUp,
+  TicketPercent,
+  Truck,
+  X,
+} from "lucide-react";
+import AppImage from "@/app/components/AppImage";
+import { tip } from "@/lib/tip";
+import { ASSISTANT_NAME, EVENTS, MAX_MESSAGE_LENGTH, STATUS } from "@/lib/assistant/config";
+import OrkiMark from "./OrkiMark";
+import RichText from "./RichText";
+
+// پنل گفتگوی ارکی (فقط بعد از اولین باز شدن بار می‌شود؛ Assistant.jsx). استایل و حرکت‌ها در assistant.css (پیشوند oa-).
+// سربرگ شفق‌گون با چهرهٔ ارکی و وضعیت، خوش‌آمد با پیشنهاد سؤال، پیام‌ها (مشتری، ارکی با کارت محصول و لایک/دیسلایک، فروشنده، رویدادها)،
+// کارت «اتصال به فروشنده» و نوار نوشتن پیام. روی گوشی تمام‌صفحه است.
+
+const fa = (n) => Number(n).toLocaleString("fa-IR");
+const isPhone = () => window.matchMedia("(max-width: 40rem)").matches;
+
+const SUGGESTIONS = [
+  { icon: Sparkles, text: "برای شروع خیاطی چه چرخی مناسبه؟" },
+  { icon: Truck, text: "هزینه و زمان ارسال چقدره؟" },
+  { icon: PackageSearch, text: "سفارشم در چه وضعیتیه؟" },
+  { icon: TicketPercent, text: "چه محصولاتی الان تخفیف دارن؟" },
+];
+const PRODUCT_SUGGESTION = { icon: Scissors, text: "دربارهٔ همین محصول بیشتر توضیح بده" };
+
+const EVENT_ICONS = { handoff: Headset, seller_joined: Store, seller_left: Bot };
+
+export default function ChatPanel({ id, open, onClose, bot, titleId }) {
+  const pathname = usePathname();
+  const listRef = useRef(null);
+  const inputRef = useRef(null);
+  const stick = useRef(true);
+  const status = bot.chat?.status ?? STATUS.ai;
+  const withSeller = status === STATUS.waiting || status === STATUS.seller;
+  const canHandoff = bot.chat ? bot.chat.canHandoff : !bot.enabled;
+  const showHandoff = canHandoff && !bot.busy && (bot.messages.length > 0 || !bot.enabled);
+  const empty = bot.messages.length === 0 && !bot.live;
+
+  // روی گوشی پنل تمام‌صفحه است: رفتن به صفحهٔ دیگر (کارت محصول، لینک داخل پاسخ) آن را می‌بندد
+  const onNavigate = () => {
+    if (isPhone()) onClose();
+  };
+
+  // فرستادن پیام همیشه فهرست را به انتها می‌برد
+  const send = (text) => {
+    stick.current = true;
+    bot.send(text);
+  };
+
+  const onScroll = () => {
+    const el = listRef.current;
+    if (el) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 96;
+  };
+
+  // پیام تازه یا متن تازهٔ پاسخ: اگر مشتری پایین فهرست است همراهش پایین برو (وسط نوشتن پاسخ بی‌انیمیشن تا نلرزد)
+  useEffect(() => {
+    const el = listRef.current;
+    if (!open || !el || !stick.current) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: bot.live?.content ? "auto" : "smooth" });
+  }, [open, bot.messages, bot.live, showHandoff]);
+
+  // با باز شدن پنل روی دسکتاپ نشانگر در کادر پیام می‌نشیند (روی گوشی نه، تا صفحه‌کلید ناخواسته باز نشود)
+  useEffect(() => {
+    if (!open || !window.matchMedia("(pointer: fine)").matches) return undefined;
+    const t = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 320);
+    return () => clearTimeout(t);
+  }, [open]);
+
+  const statusText = bot.busy
+    ? `${ASSISTANT_NAME} در حال نوشتن…`
+    : status === STATUS.waiting
+      ? "در انتظار پاسخ فروشنده"
+      : status === STATUS.seller
+        ? "فروشنده در گفتگوست"
+        : bot.enabled
+          ? "آنلاین · پاسخ فوری"
+          : "پیام برای فروشنده";
+  const tone = status === STATUS.waiting ? "wait" : status === STATUS.seller ? "seller" : bot.enabled ? "on" : "off";
+  const suggestions = pathname?.startsWith("/products/") ? [PRODUCT_SUGGESTION, ...SUGGESTIONS.slice(0, 3)] : SUGGESTIONS;
+
+  return (
+    <section
+      id={id}
+      className="oa-panel"
+      data-open={open || undefined}
+      data-busy={bot.busy || undefined}
+      role="dialog"
+      aria-labelledby={titleId}
+      aria-hidden={!open}
+      inert={!open}
+      onKeyDown={(e) => e.key === "Escape" && onClose()}
+    >
+      <div className="oa-sheet">
+        <header className="oa-head">
+          <span className="oa-aurora" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <div className="oa-head-row">
+            <span className="oa-ava">
+              <OrkiMark size={38} mood={bot.busy ? "think" : "idle"} />
+              <span className="oa-ava-dot" data-tone={tone} />
+            </span>
+            <div className="oa-head-text">
+              <h2 id={titleId} className="oa-name">
+                {ASSISTANT_NAME}
+                {/* برچسب «هوش مصنوعی» فقط با موتور Claude؛ موتور خود سایت (rules) هوش مصنوعی نیست و وقتی ارکی خاموش است پیام‌ها مستقیم به فروشنده می‌روند */}
+                {bot.enabled && bot.engine === "claude" && (
+                  <span className="oa-ai-chip">
+                    <Sparkles aria-hidden="true" />
+                    هوش مصنوعی
+                  </span>
+                )}
+              </h2>
+              <p key={statusText} className="oa-sub">
+                <span className="oa-sub-dot" data-tone={tone} aria-hidden="true" />
+                {statusText}
+              </p>
+            </div>
+            <div className="oa-head-actions">
+              {bot.messages.length > 0 && <NewChatButton disabled={bot.busy} onConfirm={bot.reset} />}
+              <button type="button" className="oa-icon-btn" onClick={onClose} aria-label="بستن گفتگو" {...tip("بستن", "bottom")}>
+                <X aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <span className="oa-seam" aria-hidden="true" />
+        </header>
+
+        {withSeller && (
+          <div className="oa-banner" data-tone={status}>
+            <span className="oa-banner-ic">
+              {status === STATUS.waiting ? <Headset aria-hidden="true" /> : <Store aria-hidden="true" />}
+            </span>
+            <span>
+              {status === STATUS.waiting
+                ? "پیامتان به فروشنده رسید و به‌زودی جواب می‌دهد. می‌توانید صفحه را ببندید و بعداً برگردید."
+                : "فروشنده آنلاین است و همین‌جا جوابتان را می‌دهد."}
+            </span>
+            {status === STATUS.waiting && (
+              <span className="oa-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
+          </div>
+        )}
+
+        <div ref={listRef} className="oa-body" onScroll={onScroll}>
+          {empty ? (
+            <div className="oa-welcome">
+              <div className="oa-hero">
+                <span className="oa-hero-glow" aria-hidden="true" />
+                <OrkiMark size={86} mood="happy" />
+              </div>
+              <h3 className="oa-hello">
+                سلام! من {ASSISTANT_NAME} هستم{" "}
+                <span className="oa-wave" aria-hidden="true">
+                  👋
+                </span>
+              </h3>
+              <p className="oa-intro">دستیار هوشمند فروشگاه ارکیده. دربارهٔ چرخ خیاطی، قیمت و موجودی، ارسال و سفارش‌هایتان از من بپرسید.</p>
+              {bot.enabled ? (
+                <div className="oa-chips">
+                  {suggestions.map((s, i) => (
+                    <button key={s.text} type="button" className="oa-chip" style={{ "--i": i }} disabled={bot.busy} onClick={() => send(s.text)}>
+                      <s.icon aria-hidden="true" />
+                      {s.text}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                bot.loaded && <HandoffCard off onHandoff={bot.handoff} />
+              )}
+            </div>
+          ) : (
+            <div className="oa-thread" role="log" aria-live="polite" aria-relevant="additions">
+              {bot.messages.map((m) => (
+                <Message key={m.id} m={m} bot={bot} onNavigate={onNavigate} />
+              ))}
+              {bot.live && <LiveReply live={bot.live} onNavigate={onNavigate} />}
+              {showHandoff && <HandoffCard off={!bot.enabled} onHandoff={bot.handoff} />}
+            </div>
+          )}
+        </div>
+
+        <Composer
+          inputRef={inputRef}
+          busy={bot.busy}
+          onSend={send}
+          placeholder={withSeller || !bot.enabled ? "پیامتان برای فروشنده…" : `از ${ASSISTANT_NAME} بپرسید…`}
+          note={
+            withSeller || !bot.enabled
+              ? "پیامتان مستقیم برای فروشنده فرستاده می‌شود."
+              : bot.engine === "claude"
+                ? `${ASSISTANT_NAME} هوش مصنوعی است و ممکن است اشتباه کند.`
+                : `${ASSISTANT_NAME} از روی اطلاعات خود فروشگاه جواب می‌دهد.`
+          }
+        />
+      </div>
+    </section>
+  );
+}
+
+// «گفتگوی تازه» دومرحله‌ای: کلیک اول دکمه را به «شروع تازه؟» تبدیل می‌کند و کلیک دوم (تا ۳ ثانیه) گفتگو را بایگانی می‌کند
+function NewChatButton({ disabled, onConfirm }) {
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!asking) return undefined;
+    const t = setTimeout(() => setAsking(false), 3000);
+    return () => clearTimeout(t);
+  }, [asking]);
+  if (asking) {
+    return (
+      <button
+        type="button"
+        className="oa-icon-btn oa-confirm"
+        disabled={disabled}
+        onClick={() => {
+          setAsking(false);
+          onConfirm();
+        }}
+      >
+        <Check aria-hidden="true" />
+        شروع تازه؟
+      </button>
+    );
+  }
+  return (
+    <button type="button" className="oa-icon-btn" disabled={disabled} onClick={() => setAsking(true)} aria-label="گفتگوی تازه" {...tip("گفتگوی تازه", "bottom")}>
+      <RotateCcw aria-hidden="true" />
+    </button>
+  );
+}
+
+function Message({ m, bot, onNavigate }) {
+  if (m.role === "event") {
+    const Icon = EVENT_ICONS[m.content] ?? Info;
+    return (
+      <div className="oa-event oa-in" data-kind={m.content}>
+        <Icon aria-hidden="true" />
+        {EVENTS[m.content] ?? m.content}
+      </div>
+    );
+  }
+  if (m.role === "error") {
+    return (
+      <div className="oa-row oa-in" data-role="error">
+        <span className="oa-ava-sm oa-ava-err">
+          <AlertCircle aria-hidden="true" />
+        </span>
+        <div className="oa-bubble">
+          <p className="oa-plain">{m.content}</p>
+          {m.retry && (
+            <button type="button" className="oa-retry" onClick={() => bot.retry(m)}>
+              <RotateCw aria-hidden="true" />
+              تلاش دوباره
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+  if (m.role === "user") {
+    return (
+      <div className="oa-row oa-in" data-role="user" data-pending={m.pending || undefined}>
+        <div className="oa-bubble">
+          <p className="oa-plain">{m.content}</p>
+        </div>
+      </div>
+    );
+  }
+  if (m.role === "seller") {
+    return (
+      <div className="oa-row oa-in" data-role="seller">
+        <span className="oa-ava-sm oa-ava-seller">
+          <Store aria-hidden="true" />
+        </span>
+        <div className="oa-col">
+          <span className="oa-who">فروشنده</span>
+          <div className="oa-bubble">
+            <p className="oa-plain">{m.content}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  // پاسخ ارکی؛ پاسخی که همین حالا جریانی نوشته شد بی‌انیمیشن ورود جای حباب زنده می‌نشیند
+  return (
+    <div className={`oa-row${m.streamed ? "" : " oa-in"}`} data-role="assistant">
+      <span className="oa-ava-sm">
+        <OrkiMark size={24} />
+      </span>
+      <div className="oa-col">
+        <div className="oa-bubble">
+          <RichText text={m.content} onNavigate={onNavigate} />
+        </div>
+        {m.products?.length > 0 && <ProductStrip items={m.products} onNavigate={onNavigate} animate={!m.streamed} />}
+        {typeof m.id === "number" && <Feedback m={m} onRate={bot.rate} />}
+      </div>
+    </div>
+  );
+}
+
+// پاسخ در حال نوشتن: تا رسیدن اولین کلمه، سوزن چرخ خیاطی روی پارچه می‌دوزد (با برچسب کاری که ارکی در حال انجامش است)، بعد متن با نشانگر چشمک‌زن
+function LiveReply({ live, onNavigate }) {
+  return (
+    <div className="oa-row oa-in" data-role="assistant" aria-hidden="true">
+      <span className="oa-ava-sm">
+        <OrkiMark size={24} mood="think" />
+      </span>
+      <div className="oa-col">
+        <div className="oa-bubble" data-live="">
+          {live.content ? <RichText text={live.content} caret onNavigate={onNavigate} /> : <Typing status={live.status} />}
+        </div>
+        {live.products?.length > 0 && <ProductStrip items={live.products} onNavigate={onNavigate} animate />}
+      </div>
+    </div>
+  );
+}
+
+function Typing({ status }) {
+  return (
+    <div className="oa-typing">
+      <svg viewBox="0 0 78 22" className="oa-stitch" aria-hidden="true">
+        <path className="oa-stitch-fabric" d="M2 16H74" />
+        <path className="oa-stitch-line" d="M2 16H62" />
+        <path className="oa-stitch-thread" d="M66 4.2C71 1.6 76 5.5 74 11" />
+        <g className="oa-needle">
+          <path d="M66 1V16.5" />
+          <circle cx="66" cy="4.2" r="1.15" />
+        </g>
+      </svg>
+      <span key={status || "think"} className="oa-typing-text">
+        {status || `${ASSISTANT_NAME} در حال فکر کردن…`}
+      </span>
+    </div>
+  );
+}
+
+// لایک (با پرتاب قلب‌های کوچک)، دیسلایک و کپی متن پاسخ
+function Feedback({ m, onRate }) {
+  const [copied, setCopied] = useState(false);
+  const [burst, setBurst] = useState(0);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const t = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(t);
+  }, [copied]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(m.content);
+      setCopied(true);
+    } catch {
+      // مرورگر اجازهٔ کپی نداد
+    }
+  };
+  return (
+    <div className="oa-fb">
+      <button
+        type="button"
+        className="oa-fb-btn"
+        data-kind="up"
+        aria-pressed={m.feedback === 1}
+        aria-label="پاسخ مفید بود"
+        {...tip("پاسخ مفید بود")}
+        onClick={() => {
+          if (m.feedback !== 1) setBurst((b) => b + 1);
+          onRate(m, 1);
+        }}
+      >
+        <ThumbsUp aria-hidden="true" />
+        {burst > 0 && (
+          <span key={burst} className="oa-burst" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((k) => (
+              <i key={k} style={{ "--k": k }} />
+            ))}
+          </span>
+        )}
+      </button>
+      <button type="button" className="oa-fb-btn" data-kind="down" aria-pressed={m.feedback === -1} aria-label="پاسخ مفید نبود" {...tip("پاسخ مفید نبود")} onClick={() => onRate(m, -1)}>
+        <ThumbsDown aria-hidden="true" />
+      </button>
+      <button type="button" className="oa-fb-btn" data-kind="copy" aria-label="کپی پاسخ" {...tip(copied ? "کپی شد" : "کپی پاسخ")} onClick={copy}>
+        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
+
+// کارت‌های محصولی که ارکی پیشنهاد داده: ردیف افقی با اسکرول و چسبیدن کارت‌ها؛ کل کارت لینک صفحهٔ محصول است
+function ProductStrip({ items, onNavigate, animate }) {
+  return (
+    <div className="oa-cards" data-animate={animate || undefined}>
+      {items.map((p, i) => (
+        <Link key={p.id} href={`/products/${p.slug}`} className="oa-card" style={{ "--i": i }} onClick={onNavigate}>
+          <span className="oa-card-img">
+            {p.image ? <AppImage src={p.image} alt="" width={168} height={126} sizes="168px" /> : <Package aria-hidden="true" />}
+            {p.discount > 0 && <span className="oa-card-off">{fa(p.discount)}٪</span>}
+            {p.soldOut && <span className="oa-card-out">ناموجود</span>}
+          </span>
+          <span className="oa-card-body">
+            <span className="oa-card-name">{p.name}</span>
+            <span className="oa-card-price">
+              {p.discount > 0 && p.price > p.finalPrice && <s>{fa(p.price)}</s>}
+              <b>{fa(p.finalPrice)}</b>
+              <small>تومان</small>
+            </span>
+            <span className="oa-card-cta">
+              <Eye aria-hidden="true" />
+              مشاهده
+            </span>
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+// پیشنهاد اتصال به فروشنده: بعد از چند پاسخ دیسلایک‌شده، وقتی ارکی جوابی برای پیام مشتری نداشت، یا وقتی ارکی در دسترس نیست
+function HandoffCard({ off = false, onHandoff }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="oa-handoff oa-in">
+      <span className="oa-handoff-ic" aria-hidden="true">
+        <Headset />
+      </span>
+      <div className="oa-handoff-text">
+        <b>{off ? `${ASSISTANT_NAME} فعلاً در دسترس نیست` : "جوابتان را پیدا نکردید؟"}</b>
+        <span>{off ? "پیامتان را برای فروشنده بفرستید؛ همین‌جا جوابتان را می‌دهد." : "می‌توانم شما را به فروشنده وصل کنم تا خودش جوابتان را بدهد."}</span>
+      </div>
+      <button
+        type="button"
+        className="oa-cta"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          await onHandoff();
+          setBusy(false);
+        }}
+      >
+        <Headset aria-hidden="true" />
+        اتصال به فروشنده
+      </button>
+    </div>
+  );
+}
+
+// کادر پیام: بلند شونده تا ۵ خط، Enter = فرستادن و Shift+Enter = خط تازه؛ دکمهٔ فرستادن با هر پیام پرواز می‌کند.
+// note: یادداشت کوچک زیر کادر (پیام به فروشنده می‌رود، هشدار هوش مصنوعی برای موتور Claude، یا جواب از اطلاعات خود فروشگاه)
+function Composer({ inputRef, busy, onSend, placeholder, note }) {
+  const [text, setText] = useState("");
+  const [flights, setFlights] = useState(0);
+  const clean = text.trim();
+
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 124)}px`;
+  }, [text, inputRef]);
+
+  const submit = () => {
+    if (!clean || busy) return;
+    onSend(clean);
+    setText("");
+    setFlights((n) => n + 1);
+  };
+
+  return (
+    <form
+      className="oa-compose"
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <div className="oa-field">
+        <textarea
+          ref={inputRef}
+          rows={1}
+          value={text}
+          maxLength={MAX_MESSAGE_LENGTH}
+          placeholder={placeholder}
+          aria-label="پیام شما"
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+        <button type="submit" className="oa-send" disabled={!clean || busy} aria-label="فرستادن" {...tip("فرستادن")}>
+          <SendHorizontal key={flights} data-fly={flights ? "" : undefined} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="oa-foot">
+        <span>{note}</span>
+        {text.length > MAX_MESSAGE_LENGTH * 0.8 && (
+          <span className="oa-count">
+            {fa(text.length)} / {fa(MAX_MESSAGE_LENGTH)}
+          </span>
+        )}
+      </div>
+    </form>
+  );
+}

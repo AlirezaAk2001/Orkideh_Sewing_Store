@@ -148,8 +148,9 @@ export function Dock({ tab, counts, onNav, onLogout }) {
 
 // نوار پایین موبایل: تب فعال باز می‌شود و نامش را نشان می‌دهد
 export function TabBar({ tab, counts, onNav }) {
+  // data-bottom-bar: دکمهٔ ارکی (Assistant.jsx) وقتی این نوار در موبایل پایین صفحه چسبیده است بالای آن می‌نشیند
   return (
-    <nav className="tabbar" aria-label="حساب کاربری">
+    <nav className="tabbar" aria-label="حساب کاربری" data-bottom-bar>
       {TABS.map((t) => (
         <Link key={t.key} href={tabHref(t.key)} scroll={false} prefetch={false} className="tb" aria-current={tab === t.key ? "page" : "false"} aria-label={t.label} onClick={clickNav(onNav, t.key)}>
           <Ic n={t.icon} />

@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import Header from "./Header";
 import Footer from "./Footer";
+import Assistant from "./assistant/Assistant";
 
 export default function ConditionalLayout({ children }) {
   const pathname = usePathname();
@@ -19,6 +20,8 @@ export default function ConditionalLayout({ children }) {
       <Header />
       <main className="flex-grow">{children}</main>
       <Footer />
+      {/* ارکی، دستیار هوشمند فروشگاه: دکمهٔ گوشهٔ پایین راست و پنل گفتگو (برای مدیر نمایش داده نمی‌شود) */}
+      <Assistant />
     </>
   );
 }

@@ -1,0 +1,661 @@
+/* صفحهٔ «پاسخ‌های آمادهٔ ارکی» پنل (page.jsx و _ui؛ پیشوند asf-). قاب‌ها (asp-pane) و قرص‌ها (asp-pill) از support.css می‌آیند.
+   رنگ‌ها همان خانوادهٔ ویجت ارکی: صورتی تا بنفش برای پاسخ‌ها، کهربایی برای پرسش‌های بی‌جواب، بنفش برای «امتحان ارکی» */
+
+/* ═════════ چیدمان ═════════
+   از lg به بالا: فهرست پاسخ‌ها و ستون کناری (امتحان + بی‌جواب‌ها) کنار هم و هم‌ارتفاع ناحیهٔ محتوا (100cqh)؛ زیر lg زیر هم با ارتفاع آزاد و ستون کناری اول */
+.asf-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.asf-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  order: -1;
+}
+.asf-un-pane {
+  max-height: 30rem;
+}
+@media (min-width: 64rem) {
+  .asf-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 23rem);
+    grid-template-rows: minmax(0, 1fr);
+    height: 100cqh;
+    min-height: 28.25rem;
+  }
+  .asf-side {
+    order: 0;
+  }
+  .asf-try {
+    flex: none;
+  }
+  .asf-un-pane {
+    flex: 1;
+    max-height: none;
+  }
+}
+
+/* دکمهٔ «پاسخ تازه» (سربرگ و حالت خالی) */
+.asf-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--color-brand-600), #c026d3);
+  box-shadow: 0 10px 20px -10px rgb(190 24 93 / 0.8);
+  cursor: pointer;
+}
+.asf-add svg {
+  width: 18px;
+  height: 18px;
+}
+.asf-add:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ═════════ فهرست پاسخ‌ها ═════════ */
+.asf-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px dashed rgb(80 30 90 / 0.14);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-brand-50) 60%, white), #fff);
+}
+.asf-search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--color-gray-50);
+  box-shadow: inset 0 0 0 1px var(--color-gray-200);
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.asf-search:focus-within {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-brand-400),
+    0 0 0 4px color-mix(in srgb, var(--color-brand-400) 18%, transparent);
+}
+.asf-search svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--color-gray-400);
+}
+.asf-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  font-size: 13.5px;
+  background: transparent;
+  outline: none;
+}
+.asf-count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--color-gray-600);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--color-gray-100);
+}
+.asf-list {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+}
+
+.asf-card {
+  padding: 14px 16px 12px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(80 30 90 / 0.08),
+    0 12px 26px -22px rgb(110 20 90 / 0.5);
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+.asf-card[data-off] {
+  opacity: 0.62;
+  filter: saturate(0.4);
+}
+.asf-q-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--color-brand-600);
+  background: var(--color-brand-50);
+  box-shadow: inset 0 0 0 1px var(--color-brand-100);
+}
+.asf-q-ic svg {
+  width: 19px;
+  height: 19px;
+}
+.asf-q {
+  color: var(--color-gray-900);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.8;
+}
+.asf-kws {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+}
+.asf-kws-ic {
+  width: 14px;
+  height: 14px;
+  color: var(--color-gray-400);
+}
+.asf-kw {
+  padding: 1px 9px;
+  border-radius: 999px;
+  color: #a21caf;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 20px;
+  background: #fdf4ff;
+  box-shadow: inset 0 0 0 1px #f5d0fe;
+}
+.asf-answer {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border-start-start-radius: 6px;
+  color: var(--color-gray-800);
+  font-size: 13.5px;
+  line-height: 1.9;
+  background: linear-gradient(135deg, #fdf2f8, #faf5ff);
+  box-shadow: inset 0 0 0 1px #f5d0fe;
+}
+.asf-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--color-gray-500);
+  font-size: 12px;
+}
+.asf-meta svg {
+  width: 15px;
+  height: 15px;
+}
+.asf-meta b {
+  color: var(--color-gray-800);
+}
+
+/* متن قالب‌دار پاسخ (RichText ویجت؛ assistant.css در پنل بار نمی‌شود، پس همان چند قاعده این‌جا) */
+:is(.asf-answer, .asf-bubble) .oa-rich p {
+  margin: 0;
+}
+:is(.asf-answer, .asf-bubble) .oa-rich > * + * {
+  margin-top: 6px;
+}
+:is(.asf-answer, .asf-bubble) .oa-rich :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+:is(.asf-answer, .asf-bubble) .oa-rich ul {
+  list-style: disc;
+}
+:is(.asf-answer, .asf-bubble) .oa-rich ol {
+  list-style: persian;
+}
+:is(.asf-answer, .asf-bubble) .oa-rich li::marker {
+  color: #ec4899;
+}
+:is(.asf-answer, .asf-bubble) .oa-rich strong {
+  color: #831843;
+  font-weight: 800;
+}
+:is(.asf-answer, .asf-bubble) .oa-link {
+  color: #be185d;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: rgb(190 24 93 / 0.35);
+  text-underline-offset: 3px;
+}
+
+/* ═════════ ستون کناری ═════════ */
+.asf-side-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px dashed rgb(80 30 90 / 0.14);
+}
+.asf-side-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+.asf-side-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.asf-side-ic[data-tone="try"] {
+  color: #7c3aed;
+  background: #f5f3ff;
+  box-shadow: inset 0 0 0 1px #ddd6fe;
+}
+.asf-side-ic[data-tone="miss"] {
+  color: #b45309;
+  background: #fffbeb;
+  box-shadow: inset 0 0 0 1px #fde68a;
+}
+.asf-side-title {
+  color: var(--color-gray-900);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.asf-side-hint {
+  color: var(--color-gray-500);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* امتحان ارکی */
+.asf-try-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.asf-try-form input {
+  min-width: 0;
+  flex: 1;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  background: var(--color-gray-50);
+  box-shadow: inset 0 0 0 1px var(--color-gray-200);
+  outline: none;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.asf-try-form input:focus {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px #a78bfa,
+    0 0 0 4px rgb(167 139 250 / 0.18);
+}
+.asf-try-result {
+  padding: 0 14px 14px;
+}
+.asf-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.asf-source svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+.asf-source[data-tone="faq"] {
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+  box-shadow: inset 0 0 0 1px var(--color-brand-200);
+}
+.asf-source[data-tone="intent"] {
+  color: #6d28d9;
+  background: #f5f3ff;
+  box-shadow: inset 0 0 0 1px #ddd6fe;
+}
+.asf-source[data-tone="products"] {
+  color: #0f766e;
+  background: #f0fdfa;
+  box-shadow: inset 0 0 0 1px #99f6e4;
+}
+.asf-source[data-tone="miss"] {
+  color: #b45309;
+  background: #fffbeb;
+  box-shadow: inset 0 0 0 1px #fde68a;
+}
+.asf-try-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.asf-try-note {
+  margin-top: 6px;
+  color: #b45309;
+  font-size: 11.5px;
+}
+
+/* حباب پیش‌نمایش (مثل پاسخ ارکی در ویجت) */
+.asf-preview-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.asf-preview-ava {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #f5d0fe,
+    0 6px 14px -8px rgb(190 24 93 / 0.5);
+}
+.asf-bubble {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 13px;
+  border-radius: 18px;
+  border-start-start-radius: 6px;
+  color: var(--color-gray-800);
+  font-size: 13.5px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.07),
+    0 6px 14px -12px rgb(0 0 0 / 0.3);
+}
+.asf-bubble-sm {
+  font-size: 13px;
+  line-height: 1.85;
+}
+.asf-preview {
+  padding: 12px;
+  border-radius: 18px;
+  background:
+    radial-gradient(rgb(190 24 93 / 0.06) 1px, transparent 1.3px) 0 0 / 16px 16px,
+    #fcfbfd;
+  box-shadow: inset 0 0 0 1px rgb(80 30 90 / 0.08);
+}
+.asf-preview-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  color: var(--color-gray-500);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.asf-preview-label svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* پرسش‌های بی‌جواب */
+.asf-un {
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(80 30 90 / 0.09);
+}
+.asf-un-text {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-gray-800);
+  font-size: 13.5px;
+  line-height: 1.85;
+  white-space: pre-line;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+.asf-un-text::before {
+  content: "«";
+  color: #d97706;
+  font-weight: 800;
+}
+.asf-un-text::after {
+  content: "»";
+  color: #d97706;
+  font-weight: 800;
+}
+.asf-un-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 6px 0 9px;
+  color: var(--color-gray-400);
+  font-size: 11.5px;
+}
+.asf-un-meta b {
+  color: #b45309;
+}
+.asf-un-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-brand-700);
+  font-weight: 700;
+}
+.asf-un-link:hover {
+  text-decoration: underline;
+}
+.asf-un-link svg {
+  width: 13px;
+  height: 13px;
+}
+.asf-un-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 26px 18px 30px;
+  color: var(--color-gray-500);
+  font-size: 12.5px;
+  line-height: 1.8;
+  text-align: center;
+}
+.asf-un-empty > span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  color: #059669;
+  background: #ecfdf5;
+  box-shadow: 0 0 0 6px rgb(236 253 245 / 0.6);
+}
+.asf-un-empty > span svg {
+  width: 22px;
+  height: 22px;
+}
+.asf-un-empty b {
+  color: var(--color-gray-800);
+  font-size: 14px;
+}
+
+/* ═════════ دکمه‌های کوچک ═════════ */
+.asf-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    opacity 0.2s;
+}
+.asf-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.asf-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.asf-btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--color-brand-600), #c026d3);
+  box-shadow: 0 8px 18px -10px rgb(190 24 93 / 0.8);
+}
+.asf-btn-primary:disabled {
+  background: var(--color-gray-300);
+  box-shadow: none;
+}
+.asf-btn-soft {
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+  box-shadow: inset 0 0 0 1px var(--color-brand-200);
+}
+.asf-btn-soft:hover {
+  background: var(--color-brand-100);
+}
+.asf-btn-ghost {
+  color: var(--color-gray-700);
+  background: var(--color-gray-100);
+}
+.asf-btn-ghost:hover {
+  background: var(--color-gray-200);
+}
+
+/* ═════════ پنجرهٔ نوشتن پاسخ ═════════
+   پنجرهٔ MUI ستونی است و حداکثر هم‌قد صفحه؛ فقط بدنه اسکرول می‌خورد و سربرگ و دکمه‌ها سر جایشان می‌مانند */
+.asf-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.asf-editor-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px dashed rgb(80 30 90 / 0.14);
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-brand-50) 70%, white), #fff);
+}
+.asf-editor-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #ec4899, #a855f7);
+  box-shadow: 0 10px 20px -10px rgb(190 24 93 / 0.8);
+}
+.asf-editor-ic svg {
+  width: 22px;
+  height: 22px;
+}
+.asf-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--color-gray-500);
+  background: var(--color-gray-100);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.asf-x:hover {
+  color: var(--color-gray-800);
+  background: var(--color-gray-200);
+}
+.asf-x svg {
+  width: 18px;
+  height: 18px;
+}
+.asf-editor-body {
+  display: grid;
+  gap: 20px;
+  padding: 22px 22px 18px;
+}
+.asf-editor-foot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 22px 16px;
+  border-top: 1px dashed rgb(80 30 90 / 0.14);
+}
+.asf-editor-foot .asf-btn {
+  height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+/* ═════════ حرکت‌ها ═════════ */
+@media (prefers-reduced-motion: no-preference) {
+  .asf-card {
+    animation: asf-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .asf-try-result,
+  .asf-un {
+    animation: asf-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .asf-kw-pop {
+    animation: asf-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+}
+@keyframes asf-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes asf-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}

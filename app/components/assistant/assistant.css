@@ -1,0 +1,1853 @@
+/* ویجت «ارکی» (Assistant.jsx، ChatPanel.jsx، OrkiMark.jsx؛ پیشوند oa-).
+   دکمهٔ گرد گوشهٔ پایین راست با حلقهٔ رنگی چرخان و دوخت نقطه‌چین، پنلی که مثل قطره از گوشهٔ دکمه باز می‌شود (clip-path دایره‌ای)، سربرگ شفق‌گون صورتی تا بنفش
+   با درزی که مثل چرخ خیاطی می‌دوزد، و حباب‌های پیام. دکمه‌ها از قاعدهٔ سراسری globals.css با هاور دو پیکسل بالا می‌آیند (به‌جز دکمهٔ ویجت و پیام خوش‌آمد که btn-flat دارند).
+   با «کاهش حرکت» همهٔ حرکت‌ها خاموش‌اند و همه‌چیز سر جایش ظاهر می‌شود. */
+
+.oa-root {
+  --oa-gap: 1.25rem;
+  --oa-size: 64px;
+  --oa-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --oa-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --oa-ink: #4a044e;
+  --oa-text: #374151;
+  --oa-muted: #6b7280;
+  --oa-grad: linear-gradient(135deg, #ec4899 0%, #c026d3 100%);
+}
+@media (max-width: 40rem) {
+  .oa-root {
+    --oa-gap: 1rem;
+    --oa-size: 58px;
+  }
+}
+
+/* ═════════ دکمهٔ ویجت ═════════
+   دایرهٔ سفید براق با چهرهٔ ارکی؛ دورش حلقهٔ گرادیانی که آرام می‌چرخد و داخلش دوخت نقطه‌چینی که برعکس می‌چرخد. هر چند ثانیه یک موج صورتی از آن پخش می‌شود.
+   با باز شدن پنل، چهره می‌چرخد و جایش ضربدر می‌نشیند. روی نوارهای پایین صفحه نمی‌نشیند (--oa-lift) */
+.oa-launch {
+  position: fixed;
+  right: var(--oa-gap);
+  bottom: calc(var(--oa-gap) + var(--oa-lift, 0px));
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  width: var(--oa-size);
+  height: var(--oa-size);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background: radial-gradient(circle at 34% 26%, #fff 0%, #fff7fb 52%, #fce7f3 100%);
+  box-shadow:
+    0 16px 32px -12px rgb(190 24 93 / 0.6),
+    0 5px 12px -5px rgb(80 20 70 / 0.3),
+    inset 0 -4px 8px rgb(244 114 182 / 0.2),
+    inset 0 2px 2px #fff;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.45s var(--oa-spring),
+    bottom 0.4s var(--oa-ease),
+    box-shadow 0.3s,
+    opacity 0.25s;
+}
+.oa-launch:focus-visible {
+  outline: 3px solid #f9a8d4;
+  outline-offset: 4px;
+}
+.oa-launch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.oa-launch-ring {
+  position: absolute;
+  inset: -3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: conic-gradient(#f9a8d4, #ec4899, #c026d3, #7c3aed, #db2777, #f9a8d4);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.oa-launch-stitch {
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed rgb(219 39 119 / 0.38);
+  border-radius: 999px;
+}
+.oa-launch-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.oa-launch-face > span {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.5s var(--oa-spring),
+    opacity 0.25s;
+}
+.oa-launch-x {
+  color: #be185d;
+  opacity: 0;
+  transform: rotate(-120deg) scale(0.4);
+}
+.oa-launch-x svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.4;
+}
+.oa-root[data-open] .oa-launch-mark {
+  opacity: 0;
+  transform: rotate(120deg) scale(0.4);
+}
+.oa-root[data-open] .oa-launch-x {
+  opacity: 1;
+  transform: none;
+}
+.oa-root[data-open] .oa-launch-stitch {
+  border-color: rgb(219 39 119 / 0.22);
+}
+
+/* شمار پیام‌های تازهٔ فروشنده: گوشهٔ بالا چپ دکمه */
+.oa-badge {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 6px 12px -4px rgb(225 29 72 / 0.7);
+}
+
+@media (hover: hover) {
+  .oa-launch:hover {
+    transform: translateY(-3px) scale(1.06);
+    box-shadow:
+      0 22px 40px -14px rgb(190 24 93 / 0.7),
+      0 6px 14px -6px rgb(80 20 70 / 0.3),
+      inset 0 -4px 8px rgb(244 114 182 / 0.2),
+      inset 0 2px 2px #fff;
+  }
+}
+.oa-launch:active {
+  transform: scale(0.94);
+}
+
+/* روی گوشی پنل تمام‌صفحه است و دکمهٔ بستن خودش را دارد: دکمهٔ ویجت کنار می‌رود */
+@media (max-width: 40rem) {
+  .oa-root[data-open] .oa-launch {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.6);
+  }
+}
+
+/* ═════════ پیام خوش‌آمد کنار دکمه ═════════ */
+.oa-greet {
+  position: fixed;
+  right: calc(var(--oa-gap) + var(--oa-size) + 14px);
+  bottom: calc(var(--oa-gap) + var(--oa-lift, 0px) + 8px);
+  z-index: 55;
+  width: max-content;
+  max-width: min(270px, calc(100vw - var(--oa-size) - 3 * var(--oa-gap) - 14px));
+  border-radius: 20px 20px 6px 20px;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow:
+    0 0 0 1px rgb(236 72 153 / 0.16),
+    0 20px 40px -18px rgb(120 20 90 / 0.55);
+  transform-origin: 100% 100%;
+  transition: bottom 0.4s var(--oa-ease);
+}
+.oa-greet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 12px 16px 13px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+.oa-greet-body b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--oa-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.oa-greet-body b svg {
+  width: 16px;
+  height: 16px;
+  color: #db2777;
+}
+.oa-greet-body span {
+  color: var(--oa-muted);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.oa-greet-x {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--oa-muted);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 4px 10px -4px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    transform 0.3s var(--oa-spring);
+}
+.oa-greet-x:hover {
+  color: #be185d;
+  transform: rotate(90deg);
+}
+.oa-greet-x svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ═════════ پنل ═════════
+   دو لایه: .oa-panel سایه را دارد و .oa-sheet خود کارت است که با دایره‌ای از گوشهٔ پایین راست (کنار دکمه) باز و بسته می‌شود.
+   بار اول که پنل ساخته می‌شود (بعد از بار شدن کدش) @starting-style همان حرکت باز شدن را می‌دهد */
+.oa-panel {
+  position: fixed;
+  right: var(--oa-gap);
+  bottom: calc(var(--oa-gap) + var(--oa-size) + 16px + var(--oa-lift, 0px));
+  z-index: 70;
+  width: min(400px, calc(100vw - 2 * var(--oa-gap)));
+  height: min(640px, calc(100dvh - var(--oa-size) - 2 * var(--oa-gap) - 28px - var(--oa-lift, 0px)));
+  border-radius: 28px;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    visibility 0s linear 0.5s,
+    bottom 0.4s var(--oa-ease);
+}
+.oa-panel[data-open] {
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    visibility 0s,
+    bottom 0.4s var(--oa-ease);
+}
+.oa-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 1px rgb(120 30 100 / 0.08),
+    0 34px 70px -24px rgb(120 20 90 / 0.5),
+    0 14px 28px -16px rgb(60 10 50 / 0.3);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.oa-panel[data-open]::before {
+  opacity: 1;
+  transition: opacity 0.4s 0.15s;
+}
+.oa-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #fff;
+  clip-path: circle(0% at 100% 100%);
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    clip-path 0.5s var(--oa-ease),
+    opacity 0.3s,
+    translate 0.5s var(--oa-ease);
+}
+.oa-panel[data-open] .oa-sheet {
+  clip-path: circle(160% at 100% 100%);
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    clip-path 0.6s var(--oa-ease),
+    opacity 0.25s,
+    translate 0.6s var(--oa-spring);
+}
+@starting-style {
+  .oa-panel[data-open] .oa-sheet {
+    clip-path: circle(0% at 100% 100%);
+    opacity: 0;
+    translate: 0 14px;
+  }
+  .oa-panel[data-open]::before {
+    opacity: 0;
+  }
+}
+@media (max-width: 40rem) {
+  .oa-panel {
+    inset: 0;
+    width: auto;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .oa-panel::before {
+    display: none;
+  }
+}
+
+/* ═════════ سربرگ ═════════
+   گرادیان صورتی تا بنفش، سه لکهٔ نور محو که آرام شناورند، بافت نقطه‌ای پارچه و درز دوخت پایینش که مدام می‌دوزد (وقتی ارکی می‌نویسد تندتر) */
+.oa-head {
+  position: relative;
+  flex: none;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 16px 16px 34px;
+  color: #fff;
+  background: linear-gradient(135deg, #db2777 0%, #c026d3 55%, #7c3aed 100%);
+}
+.oa-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.4px) 0 0 / 14px 14px;
+  -webkit-mask: linear-gradient(to bottom, #000, transparent 85%);
+  mask: linear-gradient(to bottom, #000, transparent 85%);
+}
+.oa-aurora {
+  position: absolute;
+  inset: -40%;
+  z-index: -2;
+  filter: blur(26px);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.oa-aurora i {
+  position: absolute;
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  mix-blend-mode: screen;
+}
+.oa-aurora i:nth-child(1) {
+  top: 22%;
+  left: 12%;
+  background: radial-gradient(circle, #f9a8d4 0, transparent 65%);
+}
+.oa-aurora i:nth-child(2) {
+  top: 30%;
+  right: 6%;
+  background: radial-gradient(circle, #a78bfa 0, transparent 65%);
+}
+.oa-aurora i:nth-child(3) {
+  bottom: 6%;
+  left: 38%;
+  background: radial-gradient(circle, #fb7185 0, transparent 62%);
+}
+.oa-head-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.oa-ava {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 28%, #fff, #fdf2f8);
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.25),
+    0 8px 18px -6px rgb(60 0 50 / 0.55);
+}
+.oa-ava-dot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #a1a1aa;
+  box-shadow: 0 0 0 2.5px #fff;
+}
+.oa-ava-dot[data-tone="on"] {
+  background: #22c55e;
+}
+.oa-ava-dot[data-tone="wait"] {
+  background: #f59e0b;
+}
+.oa-ava-dot[data-tone="seller"] {
+  background: #14b8a6;
+}
+.oa-ava-dot[data-tone="on"]::after,
+.oa-ava-dot[data-tone="wait"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+}
+.oa-head-text {
+  min-width: 0;
+}
+.oa-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-shadow: 0 1px 8px rgb(80 0 60 / 0.3);
+}
+.oa-ai-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  padding: 2px 8px 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-shadow: none;
+  background: rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+.oa-ai-chip svg {
+  width: 12px;
+  height: 12px;
+}
+.oa-ai-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  translate: -120% 0;
+}
+.oa-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  opacity: 0.94;
+}
+.oa-sub-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e4e4e7;
+}
+.oa-sub-dot[data-tone="on"] {
+  background: #86efac;
+}
+.oa-sub-dot[data-tone="wait"] {
+  background: #fcd34d;
+}
+.oa-sub-dot[data-tone="seller"] {
+  background: #5eead4;
+}
+.oa-head-actions {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.oa-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  backdrop-filter: blur(6px);
+}
+.oa-icon-btn:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+.oa-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.oa-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.oa-icon-btn.oa-confirm {
+  padding: 0 12px;
+  color: #be185d;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: #fff;
+}
+.oa-icon-btn.oa-confirm svg {
+  width: 16px;
+  height: 16px;
+}
+.oa-seam {
+  position: absolute;
+  right: 18px;
+  bottom: 25px;
+  left: 18px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.7) 0 8px, transparent 8px 14px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* هرچه بعد از سربرگ می‌آید (نوار وضعیت فروشنده یا خود فهرست پیام‌ها) با گوشه‌های گرد کمی روی سربرگ می‌نشیند */
+.oa-head + * {
+  position: relative;
+  z-index: 1;
+  margin-top: -16px;
+  border-radius: 22px 22px 0 0;
+}
+
+/* ═════════ نوار وضعیت فروشنده ═════════ */
+.oa-banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.oa-banner[data-tone="waiting"] {
+  color: #92400e;
+  background: #fffbeb;
+  box-shadow: inset 0 -1px 0 #fde68a;
+}
+.oa-banner[data-tone="seller"] {
+  color: #115e59;
+  background: #f0fdfa;
+  box-shadow: inset 0 -1px 0 #99f6e4;
+}
+.oa-banner-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 10px -6px rgb(0 0 0 / 0.35);
+}
+.oa-banner-ic svg {
+  width: 17px;
+  height: 17px;
+}
+.oa-dots {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  margin-inline-start: auto;
+}
+.oa-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* ═════════ فهرست پیام‌ها ═════════ */
+.oa-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 14px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #f9a8d4 transparent;
+  background:
+    radial-gradient(rgb(190 24 93 / 0.06) 1px, transparent 1.3px) 0 0 / 16px 16px,
+    radial-gradient(120% 55% at 100% 0%, #fdf2f8 0, transparent 60%),
+    radial-gradient(110% 55% at 0% 100%, #f5f3ff 0, transparent 60%),
+    #fff;
+}
+.oa-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 4px;
+}
+
+/* خوش‌آمد: ارکی بزرگ با هالهٔ نفس‌کشنده، سلام با دست تکان‌دادن و پیشنهاد سؤال‌ها که پله‌پله بالا می‌آیند */
+.oa-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  padding: 4px 4px 8px;
+  text-align: center;
+}
+.oa-welcome > :first-child {
+  margin-top: auto;
+}
+.oa-welcome > :last-child {
+  margin-bottom: auto;
+}
+.oa-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+}
+.oa-hero .oa-mark {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  filter: drop-shadow(0 10px 14px rgb(190 24 93 / 0.28));
+}
+.oa-hero-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(244 114 182 / 0.35), rgb(167 139 250 / 0.18) 45%, transparent 70%);
+}
+.oa-hello {
+  margin: 6px 0 0;
+  color: var(--oa-ink);
+  font-size: 17px;
+  font-weight: 800;
+}
+.oa-wave {
+  display: inline-block;
+  transform-origin: 70% 75%;
+}
+.oa-intro {
+  max-width: 310px;
+  margin: 6px 0 0;
+  color: var(--oa-muted);
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+.oa-chips {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+.oa-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 16px;
+  color: #831843;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #fbcfe8,
+    0 8px 18px -14px rgb(190 24 93 / 0.5);
+}
+.oa-chip svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: #db2777;
+  transition: transform 0.35s var(--oa-spring);
+}
+.oa-chip:hover {
+  background: #fdf2f8;
+  box-shadow:
+    inset 0 0 0 1px #f472b6,
+    0 12px 22px -14px rgb(190 24 93 / 0.6);
+}
+.oa-chip:hover svg {
+  transform: scale(1.18) rotate(-8deg);
+}
+.oa-chip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ═════════ حباب‌ها ═════════
+   ارکی و فروشنده سمت راست (شروع) با آواتار کوچک، مشتری سمت چپ با گرادیان صورتی. گوشهٔ کنار گوینده تیزتر است */
+.oa-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.oa-row[data-role="user"] {
+  justify-content: flex-end;
+}
+.oa-ava-sm {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #fce7f3,
+    0 4px 10px -6px rgb(120 20 90 / 0.5);
+}
+.oa-ava-sm > svg:not(.oa-mark) {
+  width: 16px;
+  height: 16px;
+}
+.oa-ava-seller {
+  color: #b45309;
+  background: #fef3c7;
+  box-shadow: inset 0 0 0 1px #fde68a;
+}
+.oa-ava-err {
+  color: #e11d48;
+  background: #fff1f2;
+  box-shadow: inset 0 0 0 1px #fecdd3;
+}
+.oa-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: calc(100% - 38px);
+}
+.oa-who {
+  padding-inline: 6px;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 700;
+}
+.oa-bubble {
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  color: var(--oa-text);
+  font-size: 13.5px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.oa-row[data-role="assistant"] .oa-bubble {
+  border-end-start-radius: 6px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgb(236 72 153 / 0.14),
+    0 10px 22px -18px rgb(120 20 90 / 0.55);
+}
+.oa-row[data-role="user"] .oa-bubble {
+  max-width: 82%;
+  border-end-end-radius: 6px;
+  color: #fff;
+  background: var(--oa-grad);
+  box-shadow: 0 12px 24px -14px rgb(192 38 211 / 0.75);
+}
+.oa-row[data-role="user"][data-pending] .oa-bubble {
+  opacity: 0.72;
+}
+.oa-row[data-role="seller"] .oa-bubble {
+  border-end-start-radius: 6px;
+  color: #78350f;
+  background: #fffbeb;
+  box-shadow: inset 0 0 0 1px #fde68a;
+}
+.oa-row[data-role="error"] .oa-bubble {
+  border-end-start-radius: 6px;
+  color: #9f1239;
+  background: #fff1f2;
+  box-shadow: inset 0 0 0 1px #fecdd3;
+}
+.oa-plain {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.oa-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  color: #be123c;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #fda4af;
+}
+.oa-retry svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.5s var(--oa-ease);
+}
+.oa-retry:hover svg {
+  transform: rotate(-200deg);
+}
+
+/* متن پاسخ ارکی (RichText.jsx) */
+.oa-rich p {
+  margin: 0;
+}
+.oa-rich > * + * {
+  margin-top: 8px;
+}
+.oa-rich ul,
+.oa-rich ol {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+.oa-rich ul {
+  list-style: disc;
+}
+.oa-rich ol {
+  list-style: persian;
+}
+.oa-rich li + li {
+  margin-top: 3px;
+}
+.oa-rich li::marker {
+  color: #ec4899;
+}
+.oa-rich strong {
+  color: #831843;
+  font-weight: 800;
+}
+.oa-link {
+  color: #be185d;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #f9a8d4;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+}
+.oa-link:hover {
+  color: #9d174d;
+  text-decoration-color: #db2777;
+}
+.oa-caret {
+  display: inline-block;
+  width: 7px;
+  height: 1.05em;
+  margin-inline-start: 3px;
+  border-radius: 2px;
+  vertical-align: -0.18em;
+  background: var(--oa-grad);
+}
+
+/* در حال نوشتن: سوزن بالا و پایین می‌رود و دوخت‌ها روی پارچه جلو می‌روند؛ برچسب کار ارکی با درخشش عبوری */
+.oa-typing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 27px;
+}
+.oa-stitch {
+  flex: none;
+  width: 66px;
+  height: 20px;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+.oa-stitch-fabric {
+  stroke: #fce7f3;
+  stroke-width: 4;
+}
+.oa-stitch-line {
+  stroke: #ec4899;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+.oa-stitch-thread {
+  stroke: #c026d3;
+  stroke-width: 1.1;
+  opacity: 0.7;
+}
+.oa-needle path {
+  stroke: #6b7280;
+  stroke-width: 1.7;
+}
+.oa-needle circle {
+  fill: #fff;
+  stroke: #6b7280;
+  stroke-width: 0.9;
+}
+.oa-typing-text {
+  color: #9d174d;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* لایک، دیسلایک و کپی زیر پاسخ */
+.oa-fb {
+  display: flex;
+  gap: 2px;
+  margin-inline-start: 2px;
+}
+.oa-fb-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  color: #9ca3af;
+  cursor: pointer;
+  background: transparent;
+}
+.oa-fb-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.oa-fb-btn:hover {
+  color: #db2777;
+  background: #fdf2f8;
+}
+.oa-fb-btn[data-kind="up"][aria-pressed="true"] {
+  color: #16a34a;
+  background: #f0fdf4;
+}
+.oa-fb-btn[data-kind="down"][aria-pressed="true"] {
+  color: #e11d48;
+  background: #fff1f2;
+}
+.oa-fb-btn[aria-pressed="true"] svg {
+  fill: currentColor;
+  fill-opacity: 0.2;
+}
+.oa-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.oa-burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  opacity: 0;
+  background: #22c55e;
+}
+.oa-burst i:nth-child(3n + 2) {
+  background: #ec4899;
+}
+.oa-burst i:nth-child(3n) {
+  background: #a855f7;
+}
+
+/* کارت‌های محصول پیشنهادی */
+.oa-cards {
+  display: flex;
+  gap: 10px;
+  max-width: 100%;
+  margin: 2px -2px 0;
+  padding: 4px 2px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-mask: linear-gradient(to left, transparent 0, #000 22px);
+  mask: linear-gradient(to left, transparent 0, #000 22px);
+}
+.oa-cards::-webkit-scrollbar {
+  display: none;
+}
+.oa-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 150px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  border-radius: 18px;
+  color: inherit;
+  text-decoration: none;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px #fce7f3,
+    0 10px 22px -18px rgb(120 20 90 / 0.6);
+  transition:
+    transform 0.4s var(--oa-spring),
+    box-shadow 0.3s;
+}
+.oa-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px #f9a8d4,
+    0 16px 28px -18px rgb(120 20 90 / 0.7);
+}
+.oa-card:focus-visible {
+  outline: 2px solid #f472b6;
+  outline-offset: 2px;
+}
+.oa-card-img {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #fdf2f8;
+}
+.oa-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--oa-ease);
+}
+.oa-card:hover .oa-card-img img {
+  transform: scale(1.05);
+}
+.oa-card-img > svg {
+  width: 28px;
+  height: 28px;
+  color: #f9a8d4;
+}
+.oa-card-off,
+.oa-card-out {
+  position: absolute;
+  top: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.6;
+}
+.oa-card-off {
+  inset-inline-start: 8px;
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  box-shadow: 0 4px 10px -4px rgb(225 29 72 / 0.7);
+}
+.oa-card-out {
+  inset-inline-end: 8px;
+  background: rgb(17 24 39 / 0.72);
+}
+.oa-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 10px 10px;
+}
+.oa-card-name {
+  display: -webkit-box;
+  min-height: 3.4em;
+  overflow: hidden;
+  color: var(--oa-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.oa-card-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: auto;
+}
+.oa-card-price s {
+  color: #9ca3af;
+  font-size: 10.5px;
+}
+.oa-card-price b {
+  color: #be185d;
+  font-size: 13px;
+  font-weight: 800;
+}
+.oa-card-price small {
+  color: var(--oa-muted);
+  font-size: 10px;
+}
+.oa-card-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 0;
+  border-radius: 10px;
+  color: #be185d;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #fdf2f8;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.oa-card-cta svg {
+  width: 14px;
+  height: 14px;
+}
+.oa-card:hover .oa-card-cta {
+  color: #fff;
+  background: #db2777;
+}
+
+/* رویدادهای گفتگو: قرص وسط‌چین */
+.oa-event {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  margin-block: 2px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--oa-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: center;
+  background: rgb(255 255 255 / 0.85);
+  box-shadow: inset 0 0 0 1px #e5e7eb;
+}
+.oa-event svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.oa-event[data-kind="handoff"] {
+  color: #b45309;
+  background: #fffbeb;
+  box-shadow: inset 0 0 0 1px #fde68a;
+}
+.oa-event[data-kind="seller_joined"] {
+  color: #0f766e;
+  background: #f0fdfa;
+  box-shadow: inset 0 0 0 1px #99f6e4;
+}
+.oa-event[data-kind="seller_left"],
+.oa-event[data-kind="ai_off"] {
+  color: #9d174d;
+  background: #fdf2f8;
+  box-shadow: inset 0 0 0 1px #fbcfe8;
+}
+
+/* کارت اتصال به فروشنده */
+.oa-handoff {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 20px;
+  text-align: start;
+  background: linear-gradient(135deg, #fdf2f8, #f5f3ff);
+  box-shadow:
+    inset 0 0 0 1px #f5d0fe,
+    0 14px 28px -22px rgb(120 20 120 / 0.6);
+}
+.oa-welcome .oa-handoff {
+  margin-top: 18px;
+}
+.oa-handoff-ic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  box-shadow: 0 10px 18px -10px rgb(139 92 246 / 0.9);
+}
+.oa-handoff-ic svg {
+  width: 21px;
+  height: 21px;
+}
+.oa-handoff-ic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgb(236 72 153 / 0.5);
+}
+.oa-handoff-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.oa-handoff-text b {
+  color: var(--oa-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+.oa-handoff-text span {
+  color: var(--oa-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.oa-cta {
+  position: relative;
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ec4899, #c026d3 60%, #7c3aed);
+  box-shadow: 0 14px 24px -14px rgb(192 38 211 / 0.95);
+}
+.oa-cta svg {
+  width: 18px;
+  height: 18px;
+}
+.oa-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  translate: -110% 0;
+  transition: translate 0.7s var(--oa-ease);
+}
+.oa-cta:hover::after {
+  translate: 110% 0;
+}
+.oa-cta:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* ═════════ نوشتن پیام ═════════ */
+.oa-compose {
+  flex: none;
+  padding: 10px 12px calc(8px + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -1px 0 #fce7f3;
+}
+.oa-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 5px;
+  padding-inline-start: 14px;
+  border-radius: 24px;
+  background: #fdf7fb;
+  box-shadow: inset 0 0 0 1px #fbcfe8;
+  transition:
+    background-color 0.25s,
+    box-shadow 0.25s;
+}
+.oa-field:focus-within {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px #f472b6,
+    0 0 0 4px rgb(244 114 182 / 0.16);
+}
+.oa-field textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 124px;
+  padding: 7px 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  color: #1f2937;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.8;
+  background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: #f9a8d4 transparent;
+}
+.oa-field textarea::placeholder {
+  color: #b48aa5;
+}
+.oa-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  background: var(--oa-grad);
+  box-shadow: 0 8px 16px -8px rgb(192 38 211 / 0.85);
+}
+.oa-send svg {
+  width: 19px;
+  height: 19px;
+  scale: -1 1;
+}
+.oa-send:disabled {
+  color: #d8b4c9;
+  cursor: default;
+  background: #f5e8f0;
+  box-shadow: none;
+}
+.oa-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 0;
+  color: #9ca3af;
+  font-size: 10.5px;
+}
+.oa-count {
+  color: #db2777;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ═════════ چهرهٔ ارکی (OrkiMark.jsx) ═════════
+   هر تکه دور مرکز خودش (fill-box) یا مرکز گل (view-box) حرکت می‌کند */
+.oa-mark {
+  overflow: visible;
+}
+.oa-mark g {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.oa-mark .oa-mark-petals,
+.oa-mark .oa-mark-sepal {
+  transform-box: view-box;
+  transform-origin: 32px 32px;
+}
+.oa-mark .oa-mark-lip {
+  transform-box: view-box;
+  transform-origin: 32px 40px;
+}
+.oa-mark-petal[data-side="l"] {
+  transform-origin: 100% 50%;
+}
+.oa-mark-petal[data-side="r"] {
+  transform-origin: 0% 50%;
+}
+.oa-mark-eyes {
+  transition: translate 0.4s var(--oa-ease, ease);
+}
+.oa-mark[data-mood="think"] .oa-mark-eyes {
+  translate: 0.7px -1.3px;
+}
+
+/* ═════════ حرکت‌ها (فقط بدون «کاهش حرکت») ═════════ */
+@media (prefers-reduced-motion: no-preference) {
+  .oa-launch-ring {
+    animation: oa-rotate 6s linear infinite;
+  }
+  .oa-launch-stitch {
+    animation: oa-rotate 22s linear infinite reverse;
+  }
+  .oa-root:not([data-open]) .oa-launch::after {
+    animation: oa-halo 5s var(--oa-ease) 2s infinite;
+  }
+  .oa-badge {
+    animation: oa-pop 0.55s var(--oa-spring) backwards;
+  }
+  .oa-greet {
+    animation: oa-greet-in 0.6s var(--oa-spring) backwards;
+  }
+  .oa-aurora i {
+    animation: oa-drift 14s ease-in-out infinite alternate;
+  }
+  .oa-aurora i:nth-child(2) {
+    animation-duration: 18s;
+    animation-delay: -6s;
+  }
+  .oa-aurora i:nth-child(3) {
+    animation-duration: 22s;
+    animation-delay: -11s;
+  }
+  .oa-seam {
+    animation: oa-seam 1.6s linear infinite;
+  }
+  .oa-panel[data-busy] .oa-seam {
+    animation-duration: 0.45s;
+  }
+  .oa-ava-dot[data-tone="on"]::after,
+  .oa-ava-dot[data-tone="wait"]::after {
+    animation: oa-ping 2.2s var(--oa-ease) infinite;
+  }
+  .oa-ai-chip::after {
+    animation: oa-sweep 4.5s var(--oa-ease) 1s infinite;
+  }
+  .oa-sub {
+    animation: oa-fade-up 0.35s var(--oa-ease);
+  }
+  .oa-icon-btn.oa-confirm {
+    animation: oa-pop 0.4s var(--oa-spring);
+  }
+  .oa-dots i {
+    animation: oa-bounce 1.2s ease-in-out infinite;
+  }
+  .oa-dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .oa-dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .oa-panel[data-open] .oa-hero {
+    animation: oa-rise 0.6s var(--oa-spring) 0.15s backwards;
+  }
+  .oa-hero .oa-mark {
+    animation: oa-float 4s ease-in-out infinite;
+  }
+  .oa-hero-glow {
+    animation: oa-breathe 3.6s ease-in-out infinite;
+  }
+  .oa-panel[data-open] .oa-hello,
+  .oa-panel[data-open] .oa-intro {
+    animation: oa-rise 0.55s var(--oa-spring) 0.22s backwards;
+  }
+  .oa-panel[data-open] .oa-intro {
+    animation-delay: 0.28s;
+  }
+  .oa-wave {
+    animation: oa-wave 2.6s ease-in-out 0.6s infinite;
+  }
+  .oa-panel[data-open] .oa-chip {
+    animation: oa-rise 0.55s var(--oa-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 0.34s);
+  }
+  .oa-in {
+    animation: oa-msg-in 0.45s var(--oa-spring) backwards;
+  }
+  .oa-row[data-role="assistant"].oa-in,
+  .oa-row[data-role="seller"].oa-in,
+  .oa-row[data-role="error"].oa-in {
+    transform-origin: 100% 100%;
+  }
+  .oa-row[data-role="user"].oa-in {
+    transform-origin: 0% 100%;
+  }
+  .oa-caret {
+    animation: oa-caret 1s ease-in-out infinite;
+  }
+  .oa-stitch-line {
+    animation: oa-sew 0.9s linear infinite;
+  }
+  .oa-needle {
+    animation: oa-needle 0.45s ease-in-out infinite alternate;
+  }
+  .oa-typing-text {
+    color: transparent;
+    background: linear-gradient(90deg, #9d174d 0 38%, #f9a8d4 50%, #9d174d 62% 100%) 100% 0 / 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation:
+      oa-shimmer 1.8s linear infinite,
+      oa-fade-up 0.35s var(--oa-ease);
+  }
+  .oa-fb-btn[data-kind="up"][aria-pressed="true"] svg {
+    animation: oa-thumb 0.55s var(--oa-spring);
+  }
+  .oa-fb-btn[data-kind="down"][aria-pressed="true"] svg {
+    animation: oa-wobble 0.5s ease-in-out;
+  }
+  .oa-burst i {
+    animation: oa-burst 0.65s var(--oa-ease) forwards;
+  }
+  .oa-cards[data-animate] .oa-card {
+    animation: oa-card-in 0.55s var(--oa-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms + 0.05s);
+  }
+  .oa-handoff-ic::after {
+    animation: oa-halo-sm 2.4s var(--oa-ease) infinite;
+  }
+  .oa-handoff-ic svg {
+    animation: oa-ring 2.4s ease-in-out infinite;
+  }
+  .oa-send svg[data-fly] {
+    animation: oa-fly 0.55s var(--oa-ease);
+  }
+  .oa-send:not(:disabled):hover {
+    box-shadow: 0 12px 22px -8px rgb(192 38 211 / 0.95);
+  }
+
+  /* چهرهٔ ارکی */
+  .oa-mark-eyes {
+    animation: oa-blink 4.6s infinite;
+  }
+  .oa-mark-sepal {
+    animation: oa-bloom 4s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+  .oa-mark-petal[data-side="l"] {
+    animation: oa-sway-l 3.4s ease-in-out infinite alternate;
+  }
+  .oa-mark-petal[data-side="r"] {
+    animation: oa-sway-r 3.4s ease-in-out infinite alternate;
+  }
+  .oa-mark-lip {
+    animation: oa-lip 3s ease-in-out infinite alternate;
+  }
+  .oa-mark[data-mood="think"] .oa-mark-petals {
+    animation: oa-rotate 2.6s linear infinite;
+  }
+  .oa-mark[data-mood="happy"] {
+    animation: oa-hop 3s var(--oa-ease) infinite;
+  }
+  .oa-hero .oa-mark[data-mood="happy"] {
+    animation:
+      oa-float 4s ease-in-out infinite,
+      oa-hop 3s var(--oa-ease) 1s infinite;
+  }
+}
+
+@keyframes oa-rotate {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes oa-halo {
+  0% {
+    box-shadow: 0 0 0 0 rgb(236 72 153 / 0.45);
+  }
+  30%,
+  100% {
+    box-shadow: 0 0 0 18px rgb(236 72 153 / 0);
+  }
+}
+@keyframes oa-halo-sm {
+  0% {
+    box-shadow: 0 0 0 0 rgb(236 72 153 / 0.45);
+  }
+  45%,
+  100% {
+    box-shadow: 0 0 0 10px rgb(236 72 153 / 0);
+  }
+}
+@keyframes oa-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+@keyframes oa-greet-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    translate: 14px 6px;
+  }
+}
+@keyframes oa-drift {
+  0% {
+    translate: 0 0;
+    scale: 1;
+  }
+  50% {
+    translate: 18% -12%;
+    scale: 1.15;
+  }
+  100% {
+    translate: -14% 10%;
+    scale: 0.9;
+  }
+}
+@keyframes oa-seam {
+  to {
+    background-position-x: -14px;
+  }
+}
+@keyframes oa-ping {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+@keyframes oa-sweep {
+  0% {
+    translate: -120% 0;
+  }
+  25%,
+  100% {
+    translate: 120% 0;
+  }
+}
+@keyframes oa-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes oa-bounce {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+    opacity: 0.45;
+  }
+  30% {
+    translate: 0 -4px;
+    opacity: 1;
+  }
+}
+@keyframes oa-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.96;
+  }
+}
+@keyframes oa-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+@keyframes oa-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    scale: 0.92;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.08;
+  }
+}
+@keyframes oa-wave {
+  0%,
+  60%,
+  100% {
+    rotate: 0deg;
+  }
+  10%,
+  30% {
+    rotate: 18deg;
+  }
+  20%,
+  40% {
+    rotate: -10deg;
+  }
+  50% {
+    rotate: 10deg;
+  }
+}
+@keyframes oa-msg-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.94;
+  }
+}
+@keyframes oa-caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes oa-sew {
+  to {
+    stroke-dashoffset: 18;
+  }
+}
+@keyframes oa-needle {
+  from {
+    translate: 0 -3.5px;
+  }
+  to {
+    translate: 0 1px;
+  }
+}
+@keyframes oa-shimmer {
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes oa-thumb {
+  0% {
+    rotate: 0deg;
+    scale: 1;
+  }
+  40% {
+    rotate: -18deg;
+    scale: 1.35;
+  }
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@keyframes oa-wobble {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: -3px 1px;
+  }
+  40% {
+    translate: 3px 0;
+  }
+  60% {
+    translate: -2px 1px;
+  }
+  80% {
+    translate: 1px 0;
+  }
+}
+@keyframes oa-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(calc(var(--k) * 60deg)) translateY(-4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(calc(var(--k) * 60deg)) translateY(-19px) scale(0.3);
+  }
+}
+@keyframes oa-card-in {
+  from {
+    opacity: 0;
+    translate: -18px 0;
+    scale: 0.94;
+  }
+}
+@keyframes oa-ring {
+  0%,
+  55%,
+  100% {
+    rotate: 0deg;
+  }
+  62%,
+  76% {
+    rotate: -14deg;
+  }
+  69%,
+  83% {
+    rotate: 14deg;
+  }
+}
+@keyframes oa-fly {
+  0% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  45% {
+    translate: -24px -8px;
+    opacity: 0;
+  }
+  46% {
+    translate: 20px 6px;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes oa-blink {
+  0%,
+  91%,
+  97%,
+  100% {
+    scale: 1 1;
+  }
+  94% {
+    scale: 1 0.1;
+  }
+}
+@keyframes oa-bloom {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.05;
+  }
+}
+@keyframes oa-sway-l {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+@keyframes oa-sway-r {
+  from {
+    rotate: 5deg;
+  }
+  to {
+    rotate: -4deg;
+  }
+}
+@keyframes oa-lip {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.07;
+  }
+}
+@keyframes oa-hop {
+  0%,
+  20%,
+  100% {
+    transform: translateY(0);
+  }
+  8% {
+    transform: translateY(-5px);
+  }
+  14% {
+    transform: translateY(0);
+  }
+  17% {
+    transform: translateY(-2px);
+  }
+}

@@ -96,10 +96,11 @@ function RatingSummary({ comments }) {
 }
 
 // نوار خرید چسبان پایین صفحه، فقط روی موبایل: قیمت + دکمهٔ اصلی + تماس. visible از IntersectionObserverهای ProductDetails می‌آید؛
-// نوار پنهان با visibility از فوکوس و خواننده‌ها کنار است. با «کاهش حرکت» بدون لغزش ظاهر می‌شود.
+// نوار پنهان با visibility از فوکوس و خواننده‌ها کنار است. با «کاهش حرکت» بدون لغزش ظاهر می‌شود. data-bottom-bar: دکمهٔ ارکی (Assistant.jsx) بالای آن می‌نشیند.
 function StickyBuyBar({ visible, oldPrice, price, callHref, callLabel, children }) {
   return (
     <div
+      data-bottom-bar
       aria-hidden={!visible}
       className={`fixed inset-x-0 bottom-0 z-40 transition-[transform,visibility] duration-300 ease-out motion-reduce:transition-none md:hidden ${
         visible ? "visible translate-y-0" : "invisible translate-y-full"

@@ -29,6 +29,7 @@ model User {
   Notification     Notification[]     // اعلان‌هایی که فقط برای همین کاربر فرستاده شده
   NotificationRead NotificationRead[]
   PushSubscription PushSubscription[]
+  SupportChat      SupportChat[]      // گفتگوهای این کاربر با «ارکی» و فروشنده
 }
 
 model VerificationCode {
@@ -236,4 +237,63 @@ model PushSubscription {
   User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// گفتگوهای ویجت «ارکی» (دستیار هوشمند فروشگاه، گوشهٔ پایین راست سایت) و پشتیبانی زندهٔ فروشنده (lib/assistant، صفحهٔ «گفتگوی مشتریان» پنل مدیریت).
+// هر گفتگو مال یک کاربر واردشده (userId) یا یک مهمان است (guestKey: شناسهٔ تصادفی که فقط در مرورگر همان مهمان ذخیره است؛ با ورود به حساب گفتگو به حسابش منتقل می‌شود).
+// status: ai = ارکی جواب می‌دهد، waiting = مشتری خواسته به فروشنده وصل شود و منتظر است، seller = فروشنده وارد گفتگو شده و ارکی ساکت است.
+// dislikes: شمار پاسخ‌های ارکی که مشتری دیسلایک کرده (شرط پیشنهاد «اتصال به فروشنده»). misses: شمار پیام‌های پشت‌سرهمی که ارکی جوابی برایشان نداشته
+// (با اولین جواب درست صفر می‌شود؛ آن هم «اتصال به فروشنده» را باز می‌کند). sellerSeenAt: آخرین باری که فروشنده گفتگو را باز کرده (برای شمار خوانده‌نشده‌ها).
+// closedAt: مشتری «گفتگوی تازه» زده و این گفتگو بایگانی شده (فروشنده هنوز می‌بیندش)
+model SupportChat {
+  id            Int              @id @default(autoincrement())
+  userId        Int?
+  guestKey      String?
+  status        String           @default("ai")
+  dislikes      Int              @default(0)
+  misses        Int              @default(0)
+  handoffAt     DateTime?
+  sellerSeenAt  DateTime?
+  closedAt      DateTime?
+  lastMessageAt DateTime         @default(now())
+  createdAt     DateTime         @default(now())
+  User          User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Messages      SupportMessage[]
+
+  @@index([userId])
+  @@index([guestKey])
+  @@index([status, lastMessageAt])
+}
+
+// پیام‌های هر گفتگو. role: user (مشتری)، assistant (ارکی)، seller (فروشنده)، event (رویداد گفتگو؛ content کلید رویداد است: lib/assistant/config.js).
+// products: کارت‌های محصولی که ارکی کنار پاسخش نشان داده (آرایهٔ JSON). feedback: بازخورد مشتری به پاسخ ارکی؛ ۱ لایک، -۱ دیسلایک، خالی = بدون بازخورد.
+// unanswered: پیام مشتری که ارکی جوابی برایش نداشت؛ در صفحهٔ «پاسخ‌های آمادهٔ ارکی» پنل می‌آید تا برایش پاسخ نوشته شود (با نوشتن پاسخ یا «نادیده گرفتن» false می‌شود)
+model SupportMessage {
+  id         Int         @id @default(autoincrement())
+  chatId     Int
+  role       String
+  content    String
+  products   Json?
+  feedback   Int?
+  unanswered Boolean     @default(false)
+  createdAt  DateTime    @default(now())
+  Chat       SupportChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, id])
+  @@index([unanswered, id])
+}
+
+// پاسخ‌های آمادهٔ ارکی (پرسش‌های متداول) که مدیر در پنل می‌نویسد (صفحهٔ «پاسخ‌های آمادهٔ ارکی»، lib/assistant/faq.js).
+// question: نمونهٔ پرسش (عنوان)، keywords: کلیدواژه‌ها با «،» یا خط تازه جدا (اگر پیام مشتری یکی از آن‌ها را داشته باشد همین پاسخ داده می‌شود)،
+// answer: متن پاسخ (با همان قالب ساده‌ی ویجت: **پررنگ**، فهرست «- » و لینک [متن](/مسیر)). hits: چند بار به مشتری داده شده
+model AssistantFaq {
+  id        Int       @id @default(autoincrement())
+  question  String
+  keywords  String
+  answer    String
+  active    Boolean   @default(true)
+  hits      Int       @default(0)
+  lastHitAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 }
