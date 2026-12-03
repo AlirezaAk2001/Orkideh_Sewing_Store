@@ -1,0 +1,138 @@
+/* زنگولهٔ اعلان‌های هدر و کارت پیشنهاد اعلان مرورگر (NotificationBell.jsx، PushPrompt.jsx؛ پیشوند ntf-). تاب خوردن زنگوله همان bell-swing در globals.css است */
+
+/* بی‌اعلانِ خوانده‌نشده موج‌های دو طرف زنگوله دیده نمی‌شوند (زنگوله آرام است) */
+.ntf-bell .attn-wave {
+  transition: opacity 0.3s;
+}
+.ntf-bell:not([data-unread]) .attn-wave {
+  opacity: 0;
+}
+.ntf-bell[data-unread] {
+  color: var(--color-brand-600);
+}
+
+.ntf-count {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.375rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  background: linear-gradient(150deg, #f43f5e, #dc2626);
+  box-shadow: 0 0 0 2px #fff, 0 4px 8px -3px rgb(220 38 38 / 0.7);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 40rem) {
+  .ntf-count {
+    top: -0.5rem;
+    right: -0.625rem;
+  }
+}
+
+/* کارت پیشنهاد: پایین صفحه (گوشهٔ چپ در دسکتاپ، تمام‌عرض با حاشیه در گوشی)، شیشه‌ای با حلقهٔ برند؛ با کمی چرخش سه‌بعدی از پایین بالا می‌آید */
+.ntf-prompt {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1.375rem;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-brand-500) 22%, transparent), 0 28px 50px -22px rgb(110 20 90 / 0.55);
+}
+@media (min-width: 40rem) {
+  .ntf-prompt {
+    inset-inline: auto 1.5rem;
+    bottom: 1.5rem;
+    width: 23rem;
+  }
+}
+.ntf-prompt-ic {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 1rem;
+  color: #fff;
+  background: linear-gradient(150deg, var(--color-brand-500), var(--color-brand-700));
+  box-shadow: 0 12px 20px -10px var(--color-brand-600), inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+.ntf-prompt-ic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--color-brand-400);
+  opacity: 0;
+}
+.ntf-prompt-yes,
+.ntf-prompt-no {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding-inline: 0.875rem;
+  border-radius: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.ntf-prompt-yes {
+  color: #fff;
+  background: var(--color-brand-600);
+  box-shadow: 0 10px 18px -10px var(--color-brand-600);
+}
+.ntf-prompt-yes:enabled:hover {
+  background: var(--color-brand-700);
+}
+.ntf-prompt-no {
+  color: var(--color-gray-600);
+  background: var(--color-gray-100);
+}
+.ntf-prompt-no:enabled:hover {
+  background: var(--color-gray-200);
+}
+.ntf-prompt :is(button):focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+.ntf-prompt :is(button):disabled {
+  opacity: 0.7;
+}
+
+@keyframes ntf-prompt-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, 40px, -60px) rotateX(18deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ntf-halo {
+  0% { transform: scale(1); opacity: 0.6; }
+  80%, 100% { transform: scale(1.5); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ntf-prompt {
+    transform-origin: 50% 100%;
+    animation: ntf-prompt-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .ntf-prompt-ic::after {
+    animation: ntf-halo 2.4s ease-out infinite;
+  }
+}

@@ -11,6 +11,8 @@ import { Tooltip } from 'react-tooltip';
 import SiteLogo from "./SiteLogo";
 import Avatar from "./Avatar";
 import HeaderSearch from "./HeaderSearch";
+import NotificationBell, { useNotificationsSync } from "./NotificationBell";
+import PushPrompt from "./PushPrompt";
 import { useSiteLogo } from "./useSiteLogo";
 import { useRiseKey } from "@/lib/motion";
 import { authUrl } from "@/lib/redirect";
@@ -39,6 +41,10 @@ export default function Header() {
   // با هر افزودنِ تازه به علاقه‌مندی‌ها قلب هدر یک جهش می‌کند (نه هنگام بارگذاری اولیه یا حذف)؛ جهش شمارنده‌ها با key خودشان است.
   // سبد خرید: آیکونش را flyToCart (lib/flyToCart.js) هنگام رسیدن تصویر محصول تکان می‌دهد
   const heartKey = useRiseKey(favoritesCount, favInit);
+
+  // اعلان‌ها فقط برای مشتری واردشده است (مدیر فروشگاه اعلان‌ها را از پنل می‌فرستد)؛ زنگوله هم‌زمان با دکمهٔ حساب ظاهر می‌شود
+  const notifyUser = !loading && currentUser && !currentUser.is_admin ? currentUser : null;
+  useNotificationsSync(notifyUser);
 
   // مدیریت کلیک کاربر
   const handleUserClick = () => {
@@ -77,6 +83,9 @@ export default function Header() {
 
           {/* آیکون‌ها */}
           <div className={`order-2 sm:order-none flex items-center gap-1 sm:gap-4 text-gray-600 [&>a]:p-1.5 sm:[&>a]:p-0${isMaintenance ? 'opacity-50 pointer-events-none grayscale' : ''}`}>
+            {/* اعلان‌ها: زنگولهٔ تاب‌خور با شمار خوانده‌نشده‌ها (NotificationBell) */}
+            {notifyUser && <NotificationBell />}
+
             {/* علاقه‌مندی‌ها */}
             <Link
               href={loading ? "#" : !currentUser ? authUrl(FAVORITES_HREF) : FAVORITES_HREF}
@@ -217,6 +226,10 @@ export default function Header() {
       <Tooltip id="cart-tooltip" place="bottom" />
       <Tooltip id="cart-count-tooltip" place="right" />
       <Tooltip id="about-tooltip" place="bottom" />
+      <Tooltip id="notif-tooltip" place="bottom" />
+
+      {/* پیشنهاد روشن کردن اعلان مرورگر (یک بار، با کلیک کاربر) */}
+      <PushPrompt userId={notifyUser?.id} />
 
       {/* استایل کلی برای tooltip‌ها */}
       <style jsx global>{`

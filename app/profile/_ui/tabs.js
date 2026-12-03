@@ -6,6 +6,7 @@ export const TABS = [
   { key: "addresses", label: "آدرس‌ها", icon: "pin", badge: "addresses" },
   { key: "cart", label: "سبد خرید", icon: "cart", badge: "cart" },
   { key: "favorites", label: "علاقه‌مندی‌ها", short: "علاقه‌مندی", icon: "heart", badge: "favorites" },
+  { key: "notifications", label: "اعلان‌ها", icon: "bell", badge: "notifications" },
   { key: "settings", label: "تنظیمات", icon: "sliders" },
 ];
 

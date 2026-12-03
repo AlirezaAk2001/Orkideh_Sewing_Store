@@ -1,0 +1,85 @@
+/* بخش «اعلان‌ها»ی پنل کاربری (NotificationsView.jsx؛ پیشوند nf-). رنگ نوع هر اعلان از --k (lib/notificationKinds.js). حرکت‌ها فقط بدون «کاهش حرکت» */
+
+/* ── کارت اعلان مرورگر ── */
+.pf .nf-push { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; padding: 18px 20px; }
+.pf .nf-push-skel { min-height: 92px; margin-bottom: 18px; }
+.pf .nf-push-ic { position: relative; display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: 18px; color: #fff; background: linear-gradient(150deg, var(--brand-500), var(--brand-700)); box-shadow: 0 14px 24px -12px oklch(59% 0.25 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.pf .nf-push-ic svg { width: 24px; height: 24px; }
+.pf .nf-push-ic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--brand-400); opacity: 0; pointer-events: none; }
+.pf .nf-push[data-state="on"] .nf-push-ic { background: linear-gradient(150deg, #34d399, #059669); box-shadow: 0 14px 24px -12px rgb(5 150 105 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.pf .nf-push[data-state="on"] .nf-push-ic::after { border-color: #34d399; }
+.pf .nf-push:is([data-state="denied"], [data-state="unsupported"], [data-state="unavailable"]) .nf-push-ic { color: var(--ink-3); background: rgb(80 30 90 / 0.07); box-shadow: inset 0 0 0 1px var(--line); }
+.pf .nf-push-text { min-width: 0; flex: 1; }
+.pf .nf-push-text h2 { font-size: 15px; font-weight: 800; color: var(--ink); }
+.pf .nf-push-text p { margin-top: 3px; font-size: 12.5px; line-height: 1.9; color: var(--ink-3); }
+
+/* کلید روشن/خاموش: برچسب داخل کلید، دستگیره با فنر می‌لغزد */
+.pf .nf-switch { position: relative; flex: none; display: flex; align-items: center; width: 108px; height: 40px; padding: 4px; border-radius: 99px; background: rgb(80 30 90 / 0.1); box-shadow: inset 0 1px 3px rgb(80 20 90 / 0.15); transition: background 0.35s; }
+.pf .nf-switch[aria-checked="true"] { background: linear-gradient(150deg, #34d399, #059669); }
+.pf .nf-switch-knob { position: absolute; top: 4px; inset-inline-start: 4px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--brand-600); background: #fff; box-shadow: 0 4px 10px -3px rgb(60 20 70 / 0.45); transition: inset-inline-start 0.45s var(--spring), color 0.3s; }
+.pf .nf-switch-knob svg { width: 16px; height: 16px; }
+.pf .nf-switch[aria-checked="true"] .nf-switch-knob { inset-inline-start: calc(100% - 36px); color: #059669; }
+.pf .nf-switch-lb { width: 100%; padding-inline: 38px 10px; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--ink-2); transition: padding 0.45s var(--spring), color 0.3s; }
+.pf .nf-switch[aria-checked="true"] .nf-switch-lb { padding-inline: 10px 38px; color: #fff; }
+.pf .nf-switch:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 3px; }
+.pf .nf-switch:disabled { cursor: wait; }
+@container app (max-width: 520px) {
+  .pf .nf-push { flex-wrap: wrap; }
+  .pf .nf-switch { margin-inline-start: auto; }
+}
+
+/* ── فیلتر و فهرست ── */
+.pf .nf-bar { margin-bottom: 14px; }
+.pf .nf-list { display: grid; gap: 18px; }
+.pf .nf-skel { min-height: 92px; }
+.pf .nf-group { display: grid; gap: 10px; }
+.pf .nf-day { display: flex; align-items: center; gap: 12px; font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+.pf .nf-day::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to left, var(--line), transparent); }
+
+/* کارت اعلان: خوانده‌نشده زمینهٔ کم‌رنگ رنگ نوع، نوار رنگی کنار و نقطهٔ تپنده دارد؛ با خوانده‌شدن همه نرم محو می‌شوند */
+.pf .nf-card { position: relative; isolation: isolate; overflow: hidden; border-radius: 22px; background: rgb(255 255 255 / 0.8); backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 0 0 1px var(--line), 0 14px 30px -24px rgb(110 20 90 / 0.4); transition: box-shadow 0.35s var(--ease), background 0.5s; }
+.pf .nf-card::before { content: ""; position: absolute; inset-block: 14px; inset-inline-start: 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--k); transform-origin: center; transition: transform 0.5s var(--spring), opacity 0.4s; }
+.pf .nf-card:not([data-read]) { background: color-mix(in srgb, var(--k) 6%, rgb(255 255 255 / 0.92)); }
+.pf .nf-card[data-read]::before { transform: scaleY(0); opacity: 0; }
+.pf .nf-card:hover, .pf .nf-card[data-open] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.95), 0 0 0 1px color-mix(in srgb, var(--k) 30%, transparent), 0 22px 40px -24px color-mix(in srgb, var(--k) 60%, transparent); }
+.pf .nf-hit { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 16px 18px; text-align: start; }
+.pf .nf-hit:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; border-radius: 22px; }
+.pf .nf-ic { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 15px; color: var(--k); background: color-mix(in srgb, var(--k) 12%, white); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 22%, white); transition: transform 0.4s var(--spring); }
+.pf .nf-ic svg { width: 21px; height: 21px; }
+.pf .nf-card:hover .nf-ic { transform: rotate(-8deg) scale(1.06); }
+.pf .nf-main { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.pf .nf-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.pf .nf-title { font-size: 14.5px; font-weight: 700; color: var(--ink-2); }
+.pf .nf-card:not([data-read]) .nf-title { font-weight: 800; color: var(--ink); }
+.pf .nf-kind { padding: 1px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; color: var(--k); background: color-mix(in srgb, var(--k) 10%, white); }
+.pf .nf-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.95; color: var(--ink-2); white-space: pre-line; }
+.pf .nf-card[data-open] .nf-body { -webkit-line-clamp: unset; }
+.pf .nf-meta { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink-3); }
+.pf .nf-meta svg { width: 13px; height: 13px; }
+.pf .nf-dot { flex: none; width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 4px color-mix(in srgb, var(--k) 16%, transparent); transition: transform 0.4s var(--spring), opacity 0.3s; }
+.pf .nf-card[data-read] .nf-dot { transform: scale(0); opacity: 0; }
+.pf .nf-chev { display: grid; flex: none; place-items: center; width: 28px; height: 28px; margin-top: 2px; border-radius: 50%; color: var(--ink-3); background: rgb(80 30 90 / 0.05); transition: transform 0.4s var(--spring), color 0.25s, background 0.25s; }
+.pf .nf-chev svg { width: 16px; height: 16px; }
+.pf .nf-card[data-open] .nf-chev { transform: rotate(180deg); color: var(--brand-600); background: var(--brand-50); }
+/* بخش بازشونده (دکمهٔ «مشاهده»): گذار ارتفاع با grid-rows */
+.pf .nf-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s var(--ease); }
+.pf .nf-more > div { min-height: 0; overflow: hidden; }
+.pf .nf-card[data-open] .nf-more { grid-template-rows: 1fr; }
+.pf .nf-actions { display: flex; justify-content: flex-end; padding: 0 18px 16px; }
+.pf .nf-actions .btn svg { width: 16px; height: 16px; }
+.pf .nf-readall svg { width: 17px; height: 17px; }
+
+@keyframes nf-in { from { opacity: 0; transform: perspective(900px) translate3d(0, 18px, -30px) rotateX(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes nf-halo { 0% { transform: scale(1); opacity: 0.6; } 80%, 100% { transform: scale(1.45); opacity: 0; } }
+@keyframes nf-dot { 0%, 100% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--k) 16%, transparent); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--k) 6%, transparent); } }
+@keyframes nf-spot { 0%, 100% { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9), 0 0 0 1px var(--line); } 30%, 70% { box-shadow: inset 0 0 0 2px var(--k), 0 0 0 6px color-mix(in srgb, var(--k) 18%, transparent); } }
+@keyframes nf-bell { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 35% { transform: rotate(-11deg); } 55% { transform: rotate(7deg); } 75% { transform: rotate(-3deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf .nf-card { transform-origin: 50% 0; animation: nf-in 0.6s var(--ease) both; animation-delay: calc(min(var(--i, 0), 10) * 55ms + 120ms); }
+  .pf .nf-card[data-spot] { animation: nf-in 0.6s var(--ease) both, nf-spot 1.2s ease-in-out 0.4s 2; }
+  .pf .nf-card:not([data-read]) .nf-dot { animation: nf-dot 2.2s ease-in-out infinite; }
+  .pf .nf-push[data-state="on"] .nf-push-ic::after,
+  .pf .nf-push[data-state="off"] .nf-push-ic::after { animation: nf-halo 2.6s ease-out infinite; }
+  .pf .nf-push[data-state="on"] .nf-push-ic svg { transform-origin: 50% 8%; animation: nf-bell 1.4s ease-in-out 0.6s 2; }
+}

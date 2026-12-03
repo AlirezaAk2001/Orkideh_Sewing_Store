@@ -26,6 +26,9 @@ model User {
   Order            Order[]
   Address          Address[]
   PasswordResetToken PasswordResetToken[] // اضافه شده
+  Notification     Notification[]     // اعلان‌هایی که فقط برای همین کاربر فرستاده شده
+  NotificationRead NotificationRead[]
+  PushSubscription PushSubscription[]
 }
 
 model VerificationCode {
@@ -188,5 +191,49 @@ model PasswordResetToken {
   created_at DateTime @default(now())
 
   @@index([token])
+  @@index([userId])
+}
+
+// اعلان‌های فروشگاه: صفحهٔ «اعلان‌ها»ی پنل مدیریت می‌فرستد و بخش «اعلان‌ها»ی پنل کاربری نشان می‌دهد (lib/notifications.js).
+// userId خالی = برای همهٔ کاربران (هر کاربر اعلان‌های همگانیِ بعد از عضویتش را می‌بیند)، وگرنه فقط برای همان کاربر.
+// kind نوع اعلان است (lib/notificationKinds.js) و link صفحه‌ای داخل سایت که دکمهٔ «مشاهده» به آن می‌رود
+model Notification {
+  id        Int                @id @default(autoincrement())
+  title     String
+  body      String
+  kind      String             @default("info")
+  link      String?
+  userId    Int?
+  createdAt DateTime           @default(now())
+  User      User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Reads     NotificationRead[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// خوانده‌شدن هر اعلان برای هر کاربر (نبودن ردیف = خوانده‌نشده)
+model NotificationRead {
+  userId         Int
+  notificationId Int
+  readAt         DateTime     @default(now())
+  User           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, notificationId])
+  @@index([notificationId])
+}
+
+// اشتراک اعلان مرورگر (Web Push) هر دستگاه. endpoint یکتاست؛ اگر کاربر دیگری روی همان مرورگر وارد شود و اعلان را روشن کند، اشتراک به او منتقل می‌شود.
+// اشتراکی که سرویس پوش مرورگر دیگر نمی‌شناسد (۴۰۴ یا ۴۱۰) هنگام ارسال پاک می‌شود (lib/push.js)
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userId    Int
+  createdAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }

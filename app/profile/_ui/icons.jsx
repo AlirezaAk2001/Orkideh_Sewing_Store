@@ -1,4 +1,14 @@
 import {
+  Bell,
+  BellOff,
+  BellRing,
+  CheckCheck,
+  Clock,
+  Info,
+  Share,
+  SquarePlus,
+  TicketPercent,
+  TriangleAlert,
   Briefcase,
   Calendar,
   Check,
@@ -137,6 +147,17 @@ const ICONS = {
   mapOff: MapPinOff,
   mapPlus: MapPinPlus,
   wand: WandSparkles,
+  // اعلان‌ها (NotificationsView.jsx): زنگوله‌ها، «خواندن همه»، زمان، نوع‌های اعلان (اطلاع‌رسانی، تخفیف، مهم؛ «سفارش» همان pack است) و راهنمای نصب در آیفون
+  bell: Bell,
+  bellOff: BellOff,
+  bellRing: BellRing,
+  checkAll: CheckCheck,
+  clock: Clock,
+  info: Info,
+  percent: TicketPercent,
+  alert: TriangleAlert,
+  share: Share,
+  addHome: SquarePlus,
 };
 
 export function Ic({ n, className = "" }) {

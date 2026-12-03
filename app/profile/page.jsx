@@ -1,7 +1,7 @@
 "use client";
 
 import "./_ui/profile.css";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
@@ -10,12 +10,14 @@ import PageLoader from "@/app/components/PageLoader";
 import { useAuth, useCart, useFavorites } from "@/lib/context";
 import { flyToCart } from "@/lib/flyToCart";
 import { prefersReducedMotion } from "@/lib/motion";
+import { useNotifications } from "@/lib/notificationsStore";
 import { authUrl } from "@/lib/redirect";
 import AddressesView from "./_ui/AddressesView";
 import CartView from "./_ui/CartView";
 import ConfirmDialog from "./_ui/ConfirmDialog";
 import { Dock, TabBar } from "./_ui/Dock";
 import FavoritesView from "./_ui/FavoritesView";
+import NotificationsView from "./_ui/NotificationsView";
 import OrdersView from "./_ui/OrdersView";
 import Overview from "./_ui/Overview";
 import ProfileBackdrop from "./_ui/ProfileBackdrop";
@@ -89,6 +91,13 @@ function ProfileView() {
   useEffect(() => setTab(urlTab), [urlTab]);
 
   const { orders, payingId, deletingId, payOrder, deleteOrder } = useOrders(currentUser?.id, tab);
+  // شمار اعلان‌های خوانده‌نشده (همان که زنگولهٔ هدر نشان می‌دهد؛ lib/notificationsStore.js) برای نشان دوک
+  const { unread } = useNotifications();
+  // ?n=: اعلانی که از کلیک روی اعلان مرورگر آمده؛ بخش اعلان‌ها آن را باز می‌کند و بعد پارامتر از آدرس برداشته می‌شود
+  const focusN = Number(params.get("n")) || null;
+  const clearFocus = useCallback(() => {
+    if (new URLSearchParams(window.location.search).has("n")) window.history.replaceState(null, "", tabHref("notifications"));
+  }, []);
 
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [askFav, setAskFav] = useState(null);
@@ -172,7 +181,7 @@ function ProfileView() {
   };
 
   const placed = orders ? orders.filter((o) => o.status !== "pending").length : null;
-  const counts = { orders: placed, addresses: addresses.length, cart: cartCount, favorites: favoritesCount };
+  const counts = { orders: placed, addresses: addresses.length, cart: cartCount, favorites: favoritesCount, notifications: unread ?? 0 };
 
   const views = {
     overview: (
@@ -192,6 +201,7 @@ function ProfileView() {
     addresses: <AddressesView />,
     cart: <CartView onGo={go} />,
     favorites: <FavoritesView favorites={favorites} leavingId={leavingFav} onUnfav={setAskFav} onAdd={addCart} />,
+    notifications: <NotificationsView userId={currentUser.id} focusId={focusN} onFocused={clearFocus} />,
     settings: <SettingsView user={currentUser} placedOrders={placed} onLogout={() => setLogoutOpen(true)} />,
   };
 

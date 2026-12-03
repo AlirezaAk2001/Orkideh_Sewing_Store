@@ -5,7 +5,7 @@ import ScrollArea from "@/app/components/ScrollArea";
 import { useEffect, useRef } from "react";
 import Icon from "@mdi/react";
 import { mdiAccountTieOutline } from "@mdi/js";
-import { ExternalLink, LogOut, PanelRightClose, PanelRightOpen, Settings, Store, X } from "lucide-react";
+import { ExternalLink, LogOut, PanelRightClose, PanelRightOpen, Store, X } from "lucide-react";
 import BrandMark from "@/app/components/BrandMark";
 import useSlidePill from "@/app/components/useSlidePill";
 import { tip } from "@/lib/tip";
@@ -149,8 +149,11 @@ function SidebarBody({ collapsed, busy, pathname, counts, onLogout, onNavigate, 
           </button>
         )}
 
-        {/* ردیف حساب: «مدیر فروشگاه» که لینک تنظیمات حساب است (همان قد ۵۶ پیکسلی ردیف نمایشی قبلی، پس پایین سایدبار بلندتر نشد). روی همان صفحه مثل آیتم‌های فهرست
-            فعال است (زمینهٔ صورتی و نوار کنار)؛ قرص لغزان فهرست وسط در آن زمان پنهان می‌شود چون آیتم فعالی در فهرست نیست. چرخ‌دنده با هاور نیم دور می‌چرخد */}
+        {/* ردیف حساب: «مدیر فروشگاه» که لینک تنظیمات حساب است (همان قد ۵۶ پیکسلی ردیف نمایشی قبلی). روی همان صفحه مثل آیتم‌های فهرست فعال است (زمینهٔ صورتی و نوار کنار)؛
+            قرص لغزان فهرست وسط در آن زمان پنهان می‌شود چون آیتم فعالی در فهرست نیست.
+            در سایدبار باز، «خروج از حساب» آیکون قرمز انتهای همین ردیف است (ردیف جدای خروج فقط در حالت جمع‌شده می‌آید) تا فهرست وسط با آیتم «اعلان‌ها» هم بی‌اسکرول جا شود.
+            دکمهٔ خروج خواهرِ لینک است نه داخل آن (دکمه داخل لینک مجاز نیست) و روی انتهای ردیف می‌نشیند */}
+        <div className="relative">
         <Link
           href={busy ? "#" : ACCOUNT_ITEM.href}
           onClick={onNavigate}
@@ -158,7 +161,7 @@ function SidebarBody({ collapsed, busy, pathname, counts, onLogout, onNavigate, 
           aria-current={accountActive ? "page" : undefined}
           aria-disabled={busy || undefined}
           tabIndex={busy ? -1 : undefined}
-          className={`${ACCOUNT_ROW} ${lock} ${accountActive ? "bg-brand-50" : "hover:bg-gray-100"}`}
+          className={`${ACCOUNT_ROW} ${lock} ${collapsed ? "" : "pe-12"} ${accountActive ? "bg-brand-50" : "hover:bg-gray-100"}`}
         >
           <span
             aria-hidden="true"
@@ -171,24 +174,35 @@ function SidebarBody({ collapsed, busy, pathname, counts, onLogout, onNavigate, 
             <span className="block truncate text-sm font-semibold leading-5 text-gray-900">مدیر فروشگاه</span>
             <span className={`block truncate text-[11px] leading-4 ${accountActive ? "font-semibold text-brand-700" : "text-gray-500"}`}>تنظیمات حساب</span>
           </span>
-          <Settings
-            aria-hidden="true"
-            className={`h-4 w-4 shrink-0 transition-[opacity,rotate,color] duration-300 group-hover:rotate-90 ${accountActive ? "text-brand-600" : "text-gray-400 group-hover:text-gray-600"} ${collapsed ? "opacity-0" : "opacity-100"}`}
-          />
         </Link>
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={onLogout}
+            disabled={busy}
+            aria-label="خروج از حساب"
+            {...tip("خروج از حساب")}
+            className="btn-flat absolute end-2 top-1/2 grid h-9 w-9 -translate-y-1/2 cursor-pointer place-items-center rounded-xl text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:cursor-wait disabled:opacity-50"
+          >
+            <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
+          </button>
+        )}
+        </div>
 
-        <button
-          type="button"
-          onClick={onLogout}
-          disabled={busy}
-          {...railTip(collapsed, "خروج از حساب")}
-          className={`${ITEM} cursor-pointer text-red-600 hover:bg-red-50 disabled:cursor-wait ${lock}`}
-        >
-          <span className={ICON}>
-            <LogOut className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <Label collapsed={collapsed}>خروج از حساب</Label>
-        </button>
+        {collapsed && (
+          <button
+            type="button"
+            onClick={onLogout}
+            disabled={busy}
+            {...railTip(collapsed, "خروج از حساب")}
+            className={`${ITEM} adm-item-in cursor-pointer text-red-600 hover:bg-red-50 disabled:cursor-wait ${lock}`}
+          >
+            <span className={ICON}>
+              <LogOut className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <Label collapsed={collapsed}>خروج از حساب</Label>
+          </button>
+        )}
       </div>
     </>
   );

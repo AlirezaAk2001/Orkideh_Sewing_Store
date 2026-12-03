@@ -1,6 +1,6 @@
 import Icon from "@mdi/react";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
-import { LayoutDashboard, ShoppingBag, Truck, UserCog } from "lucide-react";
+import { Bell, LayoutDashboard, ShoppingBag, Truck, UserCog } from "lucide-react";
 import { mdiAccountFileText, mdiCommentAccountOutline, mdiPanoramaVariantOutline } from "@mdi/js";
 
 // آیکون‌ها همان‌هایی‌اند که روی کارت‌های میان‌بر داشبورد هم هستند (هر بخش در همه‌جا یک آیکون دارد)؛ همه ۲۰ پیکسل
@@ -25,6 +25,7 @@ export const NAV_GROUPS = [
       // هر ردیف یک نشان دارد: اگر چیزی منتظر شماست همان (رنگی)، وگرنه تعداد کل
       { href: "/admin/comments", label: "نظرات کاربران", icon: <Icon path={mdiCommentAccountOutline} size="20px" aria-hidden="true" />, badge: { key: "pendingComments", tone: "amber", text: "نظر در انتظار تأیید" }, total: { key: "comments", text: "نظر" } },
       { href: "/admin/orders", label: "سفارش‌های کاربران", icon: <Icon path={mdiAccountFileText} size="20px" aria-hidden="true" />, badge: { key: "processingOrders", tone: "blue", text: "سفارش جاری" }, total: { key: "orders", text: "سفارش" } },
+      { href: "/admin/notifications", label: "اعلان‌ها", icon: <Bell className="h-5 w-5" aria-hidden="true" />, total: { key: "notifications", text: "اعلان ارسال‌شده" } },
     ],
   },
 ];

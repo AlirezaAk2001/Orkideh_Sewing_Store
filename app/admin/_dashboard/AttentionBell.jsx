@@ -9,13 +9,14 @@ const RING_MS = 1300;
 // آیکون «نیازمند توجه» (همان BellRing کتابخانهٔ lucide با مسیرهای یکسان، ولی تکه‌تکه تا بشود تکه‌ها را جدا تکان داد): هر ۵ ثانیه
 // data-ringing را برای ۱٫۳ ثانیه روی آیکون می‌گذارد؛ زنگوله از بالا چند بار به دو طرف تاب می‌خورد (زبانه کمی دیرتر)، و موج‌های چپ و راست
 // هم‌زمان با هر تاب به بیرون می‌روند و کم‌رنگ می‌شوند. استایل در globals.css است. بین دو بار هیچ انیمیشنی اجرا نمی‌شود و با «کاهش حرکت» سیستم
-// اصلاً شروع نمی‌شود. SVG روی خودش overflow را باز می‌گذارد تا کنار زنگوله هنگام تاب بریده نشود
-export default function AttentionBell({ className = "", ...props }) {
+// اصلاً شروع نمی‌شود. SVG روی خودش overflow را باز می‌گذارد تا کنار زنگوله هنگام تاب بریده نشود.
+// ringing=false زنگوله را آرام نگه می‌دارد (زنگولهٔ اعلان‌های هدر سایت فقط وقتی اعلان خوانده‌نشده هست می‌زند)
+export default function AttentionBell({ ringing = true, className = "", ...props }) {
   const ref = useRef(null);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || !ringing || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let next, stop;
     const ring = () => {
       el.setAttribute("data-ringing", "");
@@ -26,8 +27,9 @@ export default function AttentionBell({ className = "", ...props }) {
     return () => {
       clearTimeout(next);
       clearTimeout(stop);
+      el.removeAttribute("data-ringing");
     };
-  }, []);
+  }, [ringing]);
 
   return (
     <svg

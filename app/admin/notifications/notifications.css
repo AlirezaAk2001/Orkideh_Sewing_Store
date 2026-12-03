@@ -1,0 +1,373 @@
+/* صفحهٔ اعلان‌های پنل (page.jsx و پوشهٔ _ui؛ پیشوند anf-). رنگ نوع اعلان از --k (lib/notificationKinds.js). حرکت‌ها فقط بدون «کاهش حرکت» */
+
+/* ── انتخاب نوع ── */
+.anf-kind {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  height: 3.25rem;
+  padding-inline: 0.625rem 0.875rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-gray-600);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--color-gray-200);
+  cursor: pointer;
+  transition: box-shadow 0.25s, color 0.25s, background-color 0.25s;
+}
+.anf-kind:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 45%, white);
+}
+.anf-kind[aria-checked="true"] {
+  color: var(--color-gray-900);
+  background: color-mix(in srgb, var(--k) 7%, white);
+  box-shadow: inset 0 0 0 2px var(--k), 0 12px 20px -14px var(--k);
+}
+.anf-kind:focus-visible {
+  outline: 2px solid var(--k);
+  outline-offset: 2px;
+}
+.anf-kind-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 0.75rem;
+  color: var(--k);
+  background: color-mix(in srgb, var(--k) 12%, white);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s, background-color 0.25s;
+}
+.anf-kind[aria-checked="true"] .anf-kind-ic {
+  color: #fff;
+  background: var(--k);
+}
+.anf-kind-check {
+  position: absolute;
+  top: -0.375rem;
+  left: -0.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0.2rem;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--k);
+  box-shadow: 0 0 0 2px #fff;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.anf-kind[aria-checked="true"] .anf-kind-check {
+  transform: scale(1);
+}
+
+/* پیوندهای آماده */
+.anf-quick {
+  height: 1.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-gray-600);
+  background: var(--color-gray-100);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.anf-quick:hover {
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+}
+.anf-quick[data-on] {
+  color: #fff;
+  background: var(--color-brand-600);
+  box-shadow: 0 6px 12px -8px var(--color-brand-600);
+}
+
+/* کاربر انتخاب‌شده و نتایج جست‌وجو */
+.anf-picked {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 1rem;
+  background: linear-gradient(to left, var(--color-brand-50), #fff);
+  box-shadow: inset 0 0 0 1px var(--color-brand-100);
+}
+.anf-results {
+  margin-top: 0.5rem;
+  max-height: 16.5rem;
+  overflow-y: auto;
+  padding: 0.375rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--color-gray-200), 0 18px 30px -20px rgb(110 20 90 / 0.4);
+}
+.anf-result {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.anf-result[data-active] {
+  background: var(--color-brand-50);
+}
+
+/* دکمهٔ ارسال: هواپیمای کاغذی بعد از ارسال پرواز می‌کند؛ در حالت تأیید، نوار زمان پایین دکمه کوتاه می‌شود */
+.anf-send[data-asking] {
+  background: var(--color-brand-700);
+}
+.anf-timer {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: rgb(255 255 255 / 0.7);
+  transform-origin: left;
+}
+
+/* ── پیش‌نمایش ── */
+.anf-preview {
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(229 231 235 / 0.8);
+}
+.anf-pv-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-gray-400);
+}
+/* اعلان سیستم‌عامل: کارت شیشه‌ای تیره‌روشن مثل اعلان‌های ویندوز و اندروید */
+.anf-os {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #f8fafc, #eef2f7);
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.06), 0 16px 28px -18px rgb(15 23 42 / 0.45);
+}
+.anf-os-icon {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  box-shadow: 0 4px 10px -4px rgb(15 23 42 / 0.4);
+}
+.anf-os-title {
+  margin-top: 0.125rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--color-gray-900);
+}
+.anf-os-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--color-gray-600);
+  white-space: pre-line;
+}
+.anf-preview[data-empty] :is(.anf-os-title, .anf-os-body, .anf-card b, .anf-card p) {
+  color: var(--color-gray-400);
+}
+
+/* داخل سایت: نوار هدر کوچک با زنگولهٔ تاب‌خور و کارت اعلان */
+.anf-site {
+  overflow: hidden;
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #fdf2f8, #fff 60%);
+  box-shadow: 0 0 0 1px var(--color-brand-100);
+}
+.anf-site-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 0.875rem;
+  background: #fff;
+  box-shadow: 0 1px 0 var(--color-gray-100);
+}
+.anf-site-count {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.5rem;
+  display: grid;
+  place-items: center;
+  min-width: 1rem;
+  height: 1rem;
+  padding-inline: 0.2rem;
+  border-radius: 9999px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  background: #ef4444;
+  box-shadow: 0 0 0 2px #fff;
+}
+.anf-card {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  margin: 0.75rem;
+  padding: 0.875rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--k) 6%, white);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--k) 18%, white), 0 12px 22px -18px var(--k);
+}
+.anf-card::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.75rem;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--k);
+}
+.anf-card-ic,
+.anf-row-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.875rem;
+  color: var(--k);
+  background: color-mix(in srgb, var(--k) 12%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 22%, white);
+}
+.anf-card-kind {
+  padding: 0 0.5rem;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25rem;
+  color: var(--k);
+  background: color-mix(in srgb, var(--k) 10%, white);
+}
+.anf-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(150deg, var(--color-brand-500), var(--color-brand-700));
+}
+.anf-card-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: 0.375rem;
+  border-radius: 50%;
+  background: var(--k);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k) 18%, transparent);
+}
+
+/* ── تاریخچه ── */
+.anf-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--color-gray-100);
+  transition: box-shadow 0.25s, background-color 0.25s;
+}
+.anf-row:hover {
+  background: color-mix(in srgb, var(--k) 4%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 25%, white), 0 14px 24px -20px var(--k);
+}
+.anf-row-stat {
+  width: 10.5rem;
+  flex: none;
+}
+@container (max-width: 40rem) {
+  .anf-row-stat {
+    order: 3;
+    width: 100%;
+    padding-inline-start: 3.375rem;
+  }
+}
+.anf-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-radius: 9999px;
+  line-height: 1.375rem;
+  color: var(--color-gray-500);
+  background: var(--color-gray-50);
+  box-shadow: inset 0 0 0 1px var(--color-gray-100);
+}
+
+/* آیکون با -scale-x-100 (ویژگی scale) آینه شده و رو به چپ است؛ transform بعد از آن آینه می‌شود، پس جابه‌جایی رو به راستِ اینجا در عمل رو به بالا و چپ است */
+@keyframes anf-plane {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  45% { transform: translate(26px, -22px) rotate(-12deg); opacity: 0; }
+  46% { transform: translate(-18px, 14px) rotate(0); opacity: 0; }
+  100% { transform: translate(0, 0) rotate(0); opacity: 1; }
+}
+@keyframes anf-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@keyframes anf-in {
+  from { opacity: 0; transform: perspective(900px) translate3d(0, 14px, -30px) rotateX(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes anf-fresh {
+  0%, 100% { box-shadow: inset 0 0 0 1px var(--color-gray-100); }
+  30%, 70% { box-shadow: inset 0 0 0 2px var(--k), 0 0 0 5px color-mix(in srgb, var(--k) 16%, transparent); }
+}
+@keyframes anf-dot {
+  0%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--k) 18%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--k) 6%, transparent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anf-kind:hover .anf-kind-ic {
+    transform: rotate(-10deg) scale(1.08);
+  }
+  .anf-plane {
+    animation: anf-plane 0.9s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  .anf-timer {
+    animation: anf-timer linear both;
+  }
+  .anf-os,
+  .anf-card {
+    transform-origin: 50% 0;
+    animation: anf-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .anf-card {
+    animation-delay: 0.08s;
+  }
+  .anf-card-dot {
+    animation: anf-dot 2.2s ease-in-out infinite;
+  }
+  .anf-row[data-fresh] {
+    animation: admin-row-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both, anf-fresh 1.2s ease-in-out 0.3s 2;
+  }
+  .anf-result {
+    animation: admin-row-in 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+}
