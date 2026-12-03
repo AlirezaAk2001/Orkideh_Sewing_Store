@@ -154,7 +154,7 @@ function ProfileView() {
     setLogoutOpen(false);
     try {
       await logout();
-      toast.success("شما با موفقیت از حساب خارج شدید.");
+      toast.success("شما با موفقیت از حساب خود خارج شدید.");
       router.push("/");
     } catch (error) {
       console.error("Logout error:", error);

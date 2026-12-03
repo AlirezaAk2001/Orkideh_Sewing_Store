@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import toast from "react-hot-toast";
 import { Heart, Info, LogIn, LogOut } from "lucide-react";
 import Icon from '@mdi/react';
-import { mdiAccountTieOutline, mdiCartOutline } from '@mdi/js';
+import { mdiAccountTieOutline, mdiCartOutline, mdiLogoutVariant } from '@mdi/js';
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth, useFavorites, useCart } from "../../lib/context";
 import { AnimatePresence, motion } from "framer-motion";
@@ -21,6 +24,9 @@ import { tabHref } from "@/app/profile/_ui/tabs";
 // سبد خرید و علاقه‌مندی‌ها بخش‌های پنل کاربری‌اند؛ مهمان اول وارد می‌شود و بعد به همان بخش برمی‌گردد
 const CART_HREF = tabHref("cart");
 const FAVORITES_HREF = tabHref("favorites");
+
+// پنجرهٔ تأیید خروج همان دیالوگ خروجِ پنل کاربری است؛ فقط بعد از اولین کلیک روی «خروج» بار می‌شود (هدر در همهٔ صفحه‌هاست و MUI Dialog سنگین است، مثل FavoriteButton)
+const ConfirmDialog = dynamic(() => import("@/app/profile/_ui/ConfirmDialog"), { ssr: false });
 
 export default function Header() {
   const router = useRouter();
@@ -41,6 +47,20 @@ export default function Header() {
   // با هر افزودنِ تازه به علاقه‌مندی‌ها قلب هدر یک جهش می‌کند (نه هنگام بارگذاری اولیه یا حذف)؛ جهش شمارنده‌ها با key خودشان است.
   // سبد خرید: آیکونش را flyToCart (lib/flyToCart.js) هنگام رسیدن تصویر محصول تکان می‌دهد
   const heartKey = useRiseKey(favoritesCount, favInit);
+
+  // خروج از حساب (کاربر و مدیر): اول پنجرهٔ تأیید، بعد خروج و پیام موفقیت. پنجره بعد از اولین باز شدن می‌ماند تا انیمیشن بسته‌شدنش هم دیده شود
+  const [logoutMounted, setLogoutMounted] = useState(false);
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const askLogout = () => {
+    if (loading) return;
+    setLogoutMounted(true);
+    setLogoutOpen(true);
+  };
+  const confirmLogout = () => {
+    setLogoutOpen(false);
+    logout("/");
+    toast.success("شما با موفقیت از حساب خود خارج شدید.");
+  };
 
   // اعلان‌ها فقط برای مشتری واردشده است (مدیر فروشگاه اعلان‌ها را از پنل می‌فرستد)؛ زنگوله هم‌زمان با دکمهٔ حساب ظاهر می‌شود
   const notifyUser = !loading && currentUser && !currentUser.is_admin ? currentUser : null;
@@ -159,7 +179,7 @@ export default function Header() {
                     )}
                   </Link>
                   <button
-                    onClick={() => !loading && logout("/")}
+                    onClick={askLogout}
                     disabled={loading}
                     className={`flex items-center gap-1 px-3 sm:px-4 py-1 sm:py-2 rounded-lg text-sm sm:text-sm ${loading
                       ? "bg-gray-400 text-gray-200 cursor-not-allowed"
@@ -230,6 +250,13 @@ export default function Header() {
 
       {/* پیشنهاد روشن کردن اعلان مرورگر (یک بار، با کلیک کاربر) */}
       <PushPrompt userId={notifyUser?.id} />
+
+      {/* تأیید خروج: بیرون از دکمه‌های حساب است، چون با خروج آن دکمه‌ها برداشته می‌شوند ولی پنجره باید نرم بسته شود */}
+      {logoutMounted && (
+        <ConfirmDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} onConfirm={confirmLogout} title="خروج از حساب" icon={mdiLogoutVariant} confirmLabel="بله، خروج" confirmIcon={mdiLogoutVariant} cancelLabel="انصراف">
+          آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟
+        </ConfirmDialog>
+      )}
 
       {/* استایل کلی برای tooltip‌ها */}
       <style jsx global>{`

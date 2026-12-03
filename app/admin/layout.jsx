@@ -83,7 +83,7 @@ export default function AdminLayout({ children }) {
   const confirmLogout = () => {
     setIsLoggingOut(true); // تا گارد بالا وسط خروج، ریدایرکت دومی نکند
     logout("/");
-    toast.success("شما با موفقیت از حساب خارج شدید.", {
+    toast.success("شما با موفقیت از حساب خود خارج شدید.", {
       duration: 2000,
       position: "top-center",
     });
