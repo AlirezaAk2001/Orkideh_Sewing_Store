@@ -61,9 +61,12 @@
 .pf .nf-chev { display: grid; flex: none; place-items: center; width: 28px; height: 28px; margin-top: 2px; border-radius: 50%; color: var(--ink-3); background: rgb(80 30 90 / 0.05); transition: transform 0.4s var(--spring), color 0.25s, background 0.25s; }
 .pf .nf-chev svg { width: 16px; height: 16px; }
 .pf .nf-card[data-open] .nf-chev { transform: rotate(180deg); color: var(--brand-600); background: var(--brand-50); }
-/* بخش بازشونده (دکمهٔ «مشاهده»): گذار ارتفاع با grid-rows */
+/* بخش بازشونده (دکمهٔ «مشاهده»): گذار ارتفاع با grid-rows. overflow: hidden لازمهٔ این گذار است، ولی دکمه با هاور ۲ پیکسل بالا می‌رود (و حلقهٔ فوکوسش هم بیرون می‌زند)
+   و بالایش بریده می‌شد؛ پس قاب برش ۸ پیکسل بالاتر از دکمه شروع می‌شود (margin منفی + padding هم‌اندازه) و جای دکمه و ارتفاع کارت عوض نمی‌شود.
+   این نوار ۸ پیکسلی روی پایین دکمهٔ باز و بسته‌کردن می‌افتد، پس کلیک را رد می‌کند (pointer-events) و فقط خود ردیف دکمه کلیک‌پذیر است */
 .pf .nf-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s var(--ease); }
-.pf .nf-more > div { min-height: 0; overflow: hidden; }
+.pf .nf-more > div { min-height: 0; overflow: hidden; margin-top: -8px; padding-top: 8px; pointer-events: none; }
+.pf .nf-more .nf-actions { pointer-events: auto; }
 .pf .nf-card[data-open] .nf-more { grid-template-rows: 1fr; }
 .pf .nf-actions { display: flex; justify-content: flex-end; padding: 0 18px 16px; }
 .pf .nf-actions .btn svg { width: 16px; height: 16px; }
