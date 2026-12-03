@@ -4,7 +4,8 @@ import { Dialog } from "@mui/material";
 import { TriangleAlert, X } from "lucide-react";
 
 // پنجرهٔ تأیید کار برگشت‌ناپذیر (خروج، حذف): کارت سفید گرد با آیکون هشدار، عنوان، توضیح و دو دکمه. فوکوس اول روی «انصراف» است تا Enter ناخواسته
-// کاری را انجام ندهد. خود Dialog از MUI می‌آید (تله‌ی فوکوس، Esc و کلیک روی پس‌زمینه را درست انجام می‌دهد)
+// کاری را انجام ندهد. خود Dialog از MUI می‌آید (تله‌ی فوکوس، Esc و کلیک روی پس‌زمینه را درست انجام می‌دهد).
+// پنجرهٔ خروج از حساب در کل سایت همین است: پنل مدیریت، دکمهٔ «خروج» هدر (Header.js) و پنل کاربری (profile/page.jsx)
 export default function ConfirmDialog({ open, onClose, onConfirm, title, children, confirmLabel = "تأیید", cancelLabel = "انصراف", icon: Icon = TriangleAlert }) {
   return (
     <Dialog

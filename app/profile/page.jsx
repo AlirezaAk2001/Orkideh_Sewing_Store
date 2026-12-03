@@ -5,7 +5,8 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
-import { mdiDeleteCircleOutline, mdiHeartOutline, mdiLogoutVariant } from "@mdi/js";
+import { mdiDeleteCircleOutline, mdiHeartOutline } from "@mdi/js";
+import { LogOut } from "lucide-react";
 import PageLoader from "@/app/components/PageLoader";
 import { useAuth, useCart, useFavorites } from "@/lib/context";
 import { flyToCart } from "@/lib/flyToCart";
@@ -15,6 +16,8 @@ import { authUrl } from "@/lib/redirect";
 import AddressesView from "./_ui/AddressesView";
 import CartView from "./_ui/CartView";
 import ConfirmDialog from "./_ui/ConfirmDialog";
+// پنجرهٔ تأیید خروج: همان پنجرهٔ خروج پنل مدیریت و دکمهٔ «خروج» هدر، تا خروج در همه‌جای سایت یک ظاهر داشته باشد
+import LogoutDialog from "@/app/admin/_shell/ConfirmDialog";
 import { Dock, TabBar } from "./_ui/Dock";
 import FavoritesView from "./_ui/FavoritesView";
 import NotificationsView from "./_ui/NotificationsView";
@@ -219,9 +222,9 @@ function ProfileView() {
 
       <TabBar tab={tab} counts={counts} onNav={go} />
 
-      <ConfirmDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} onConfirm={confirmLogout} title="خروج از حساب" icon={mdiLogoutVariant} confirmLabel="بله، خروج" confirmIcon={mdiLogoutVariant} cancelLabel="انصراف">
+      <LogoutDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} onConfirm={confirmLogout} title="خروج از حساب" confirmLabel="بله، خروج" icon={LogOut}>
         آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟
-      </ConfirmDialog>
+      </LogoutDialog>
 
       <ConfirmDialog open={!!askFav} onClose={() => setAskFav(null)} onConfirm={confirmUnfav} title="حذف از علاقه‌مندی‌ها" icon={mdiHeartOutline} confirmLabel="بله، حذف کن" confirmIcon={mdiDeleteCircleOutline}>
         محصول

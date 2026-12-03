@@ -58,9 +58,10 @@ export default function RootLayout({ children }) {
         <AuthProvider>
           <FavoritesProvider>
             <CartProvider>
-              {/* تنها Toaster برنامه: هر Toaster همهٔ پیام‌ها را نشان می‌دهد، پس Toasterهای جدا در صفحه‌ها پیام‌ها را دوبار نشان می‌دادند */}
+              {/* تنها Toaster برنامه: هر Toaster همهٔ پیام‌ها را نشان می‌دهد، پس Toasterهای جدا در صفحه‌ها پیام‌ها را دوبار نشان می‌دادند.
+                  همهٔ پیام‌ها بالا و وسط صفحه می‌آیند (پیش‌فرض همین‌جاست؛ پیامی جای جدا نمی‌گیرد) */}
               <Toaster
-                position="top-right"
+                position="top-center"
                 toastOptions={{
                   duration: 2500,
                   style: {

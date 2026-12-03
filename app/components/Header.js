@@ -6,7 +6,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import { Heart, Info, LogIn, LogOut } from "lucide-react";
 import Icon from '@mdi/react';
-import { mdiAccountTieOutline, mdiCartOutline, mdiLogoutVariant } from '@mdi/js';
+import { mdiAccountTieOutline, mdiCartOutline } from '@mdi/js';
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth, useFavorites, useCart } from "../../lib/context";
 import { AnimatePresence, motion } from "framer-motion";
@@ -25,8 +25,8 @@ import { tabHref } from "@/app/profile/_ui/tabs";
 const CART_HREF = tabHref("cart");
 const FAVORITES_HREF = tabHref("favorites");
 
-// پنجرهٔ تأیید خروج همان دیالوگ خروجِ پنل کاربری است؛ فقط بعد از اولین کلیک روی «خروج» بار می‌شود (هدر در همهٔ صفحه‌هاست و MUI Dialog سنگین است، مثل FavoriteButton)
-const ConfirmDialog = dynamic(() => import("@/app/profile/_ui/ConfirmDialog"), { ssr: false });
+// پنجرهٔ تأیید خروج همان پنجرهٔ خروج پنل مدیریت است (پنل کاربری هم همین را دارد)؛ فقط بعد از اولین کلیک روی «خروج» بار می‌شود (هدر در همهٔ صفحه‌هاست و MUI Dialog سنگین است، مثل FavoriteButton)
+const ConfirmDialog = dynamic(() => import("@/app/admin/_shell/ConfirmDialog"), { ssr: false });
 
 export default function Header() {
   const router = useRouter();
@@ -253,7 +253,7 @@ export default function Header() {
 
       {/* تأیید خروج: بیرون از دکمه‌های حساب است، چون با خروج آن دکمه‌ها برداشته می‌شوند ولی پنجره باید نرم بسته شود */}
       {logoutMounted && (
-        <ConfirmDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} onConfirm={confirmLogout} title="خروج از حساب" icon={mdiLogoutVariant} confirmLabel="بله، خروج" confirmIcon={mdiLogoutVariant} cancelLabel="انصراف">
+        <ConfirmDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} onConfirm={confirmLogout} title="خروج از حساب" confirmLabel="بله، خروج" icon={LogOut}>
           آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟
         </ConfirmDialog>
       )}
