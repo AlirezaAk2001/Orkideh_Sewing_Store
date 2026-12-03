@@ -24,7 +24,7 @@ export default function PageHeader({ icon, title, subtitle, subtitleColor, subti
   if (!slot) return null;
 
   return createPortal(
-    // data-vt-head: مقصد گذار سه‌بعدی؛ کارت یا دکمه‌ای که به این صفحه آورد به همین سربرگ تبدیل می‌شود (_shell/usePageTransitions.js)
+    // data-vt-head: مقصد گذار نرم؛ کارت یا دکمه‌ای که به این صفحه آورد به همین سربرگ تبدیل می‌شود (_shell/usePageTransitions.js)
     <header data-vt-head="" className="admin-page-in flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-dashed border-gray-300/80 pb-4">
       <div className="flex min-w-0 items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-brand-600 shadow-sm ring-1 ring-brand-100">{icon}</span>

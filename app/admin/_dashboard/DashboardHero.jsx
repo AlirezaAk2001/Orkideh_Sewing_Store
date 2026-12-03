@@ -22,7 +22,7 @@ export default function DashboardHero({ summary, days, setDays, loading, demoAva
   useEffect(() => setToday(dayFull(new Date())), []);
 
   return (
-    // data-vt-head: مقصد گذار سه‌بعدی وقتی از سایدبار یا لوگو به داشبورد می‌آییم (_shell/usePageTransitions.js)
+    // data-vt-head: مقصد گذار نرم وقتی از سایدبار یا لوگو به داشبورد می‌آییم (_shell/usePageTransitions.js)
     <section
       data-vt-head=""
       className="auth-panel dash-rise relative overflow-hidden rounded-3xl p-5 pb-12 text-white shadow-[0_22px_50px_-22px_rgb(190_24_93/0.6)] sm:p-7 sm:pb-14"

@@ -7,7 +7,7 @@ import ValueBar from "@/app/admin/_ui/ValueBar";
 import { useCountUp } from "@/app/admin/_ui/useCountUp";
 import { agoText, daysAgo, fa } from "./format";
 
-const TILE = "admin-row-in flex min-h-[5.5rem] items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-200/80 transition-shadow hover:shadow-md";
+const TILE = "admin-page-in flex min-h-[5.5rem] items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-200/80 transition-shadow hover:shadow-md";
 const ICON = "grid h-12 w-12 shrink-0 place-items-center rounded-2xl ring-1";
 // روی پنجرهٔ خیلی کوتاه (۴۳٫۷۵rem = ۷۰۰ پیکسل یا کمتر) نوار پنهان می‌شود تا جای فهرست را نخورد
 const ROW = "mb-3 grid shrink-0 gap-3 @3xl:grid-cols-3 [@media(max-height:43.75rem)]:hidden";
@@ -57,7 +57,7 @@ export default function OrderStats({ orders, loading }) {
 
   return (
     <section aria-label="آمار سفارش‌ها" className={ROW}>
-      <div className={TILE}>
+      <div className={TILE} style={{ "--i": 1 }}>
         <span className={`${ICON} bg-blue-50 text-blue-600 ring-blue-200`}>
           <Truck className="h-6 w-6 -scale-x-100" aria-hidden="true" />
         </span>
@@ -72,7 +72,7 @@ export default function OrderStats({ orders, loading }) {
         </div>
       </div>
 
-      <div className={TILE} style={{ animationDelay: "70ms" }}>
+      <div className={TILE} style={{ "--i": 2 }}>
         <span className={`${ICON} bg-emerald-50 text-emerald-600 ring-emerald-200`}>
           <PackageCheck className="h-6 w-6" aria-hidden="true" />
         </span>
@@ -86,7 +86,7 @@ export default function OrderStats({ orders, loading }) {
         </div>
       </div>
 
-      <div className={TILE} style={{ animationDelay: "140ms" }}>
+      <div className={TILE} style={{ "--i": 3 }}>
         <span className={`${ICON} bg-red-50 text-red-600 ring-red-200`}>
           <Undo2 className="h-6 w-6" aria-hidden="true" />
         </span>

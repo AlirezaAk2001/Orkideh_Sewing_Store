@@ -71,7 +71,7 @@ export default function EditBannerPage() {
         throw new Error(data.error || "خطا در ویرایش بنر");
       }
       toast.success("بنر با موفقیت ویرایش شد");
-      navigate("/admin/banners"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
+      navigate("/admin/banners"); // با گذار نرم به فهرست (_shell/pageTransition.js)
     } catch (err) {
       toast.error(err.message);
     } finally {

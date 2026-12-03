@@ -158,7 +158,7 @@ export default function Composer({ draft, setDraft, users, onSent }) {
   };
 
   return (
-    <FormSection index={1} icon={PenLine} title="اعلان تازه" hint="نوع، متن و گیرندگان را مشخص کنید؛ پیش‌نمایش همان لحظه عوض می‌شود" className="@container">
+    <FormSection index={3} icon={PenLine} title="اعلان تازه" hint="نوع، متن و گیرندگان را مشخص کنید؛ پیش‌نمایش همان لحظه عوض می‌شود" className="@container">
       <form onSubmit={submit} noValidate className="space-y-5">
         <KindPicker value={draft.kind} onChange={(kind) => patch({ kind })} />
 

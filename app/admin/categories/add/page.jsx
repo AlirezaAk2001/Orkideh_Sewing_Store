@@ -41,7 +41,7 @@ export default function AddCategory() {
         { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } }
       );
       toast.success("دسته‌بندی با موفقیت اضافه شد");
-      navigate("/admin/categories"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
+      navigate("/admin/categories"); // با گذار نرم به فهرست (_shell/pageTransition.js)
     } catch (err) {
       console.error(err);
       toast.error(err.response?.data?.error || "خطا در افزودن دسته‌بندی");

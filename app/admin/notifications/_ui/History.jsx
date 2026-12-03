@@ -20,7 +20,7 @@ function Row({ n, now, fresh, leaving, onDelete, index }) {
     <article
       className={`anf-row ${leaving ? "comment-dissolve" : "admin-row-in"}`}
       data-fresh={fresh || undefined}
-      style={{ "--k": kind.color, animationDelay: leaving ? undefined : `${Math.min(index, 10) * 40}ms` }}
+      style={{ "--k": kind.color, animationDelay: leaving || fresh ? undefined : `${Math.min(index, 10) * 40}ms` }}
     >
       <span className="anf-row-ic" aria-hidden="true">
         <Icon className="h-5 w-5" />
@@ -77,7 +77,7 @@ function Row({ n, now, fresh, leaving, onDelete, index }) {
 // تاریخچهٔ اعلان‌های فرستاده‌شده، جدیدترین اول
 export default function History({ items, now, freshId, leavingId, onDelete }) {
   return (
-    <FormSection index={3} icon={HistoryIcon} title="تاریخچهٔ اعلان‌ها" hint="آمار خواندن هر اعلان با باز شدنش در پنل کاربران به‌روز می‌شود" className="mt-4">
+    <FormSection index={5} icon={HistoryIcon} title="تاریخچهٔ اعلان‌ها" hint="آمار خواندن هر اعلان با باز شدنش در پنل کاربران به‌روز می‌شود" className="mt-4">
       {!items ? (
         <div className="space-y-3" aria-hidden="true">
           {[0, 1, 2].map((i) => (

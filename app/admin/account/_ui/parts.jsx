@@ -11,7 +11,7 @@ export const fa = (n) => Number(n).toLocaleString("fa-IR");
 export const INPUT =
   "block h-12 w-full rounded-xl border bg-white px-3.5 text-sm text-gray-900 transition placeholder:text-gray-400 hover:border-gray-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100";
 
-// کارت هر بخش: کاشی آیکون، عنوان و یک خط توضیح، و محتوا. ورودش سه‌بعدی و پلکانی است (--i)، با هاور برق نرم رفت‌وبرگشتی و خط برند بالای کارت کامل می‌شود.
+// کارت هر بخش: کاشی آیکون، عنوان و یک خط توضیح، و محتوا. ورودش نرم و پلکانی است، مثل کارت‌های پنل کاربری (--i)، با هاور برق نرم رفت‌وبرگشتی و خط برند بالای کارت کامل می‌شود.
 // ستونی (flex) است و محتوا بقیهٔ قد را می‌گیرد: دو کارت کنار هم هم‌قد می‌شوند و ردیف دکمهٔ پایین هر کارت (mt-auto) ته کارت می‌نشیند
 export function AccCard({ i = 0, icon: Icon, title, desc, aside, className = "", children }) {
   const titleId = useId();

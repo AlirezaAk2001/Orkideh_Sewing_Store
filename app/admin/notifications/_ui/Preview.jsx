@@ -16,7 +16,7 @@ export default function Preview({ draft, users }) {
   const empty = !draft.title.trim() && !draft.body.trim();
 
   return (
-    <section aria-label="پیش‌نمایش اعلان" className="anf-preview admin-row-in" style={{ animationDelay: "140ms", "--k": kind.color }} data-empty={empty || undefined}>
+    <section aria-label="پیش‌نمایش اعلان" className="anf-preview admin-page-in" style={{ "--i": 5, "--k": kind.color }} data-empty={empty || undefined}>
       <header className="flex items-center gap-2 border-b border-gray-100 px-5 py-4">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
           <Eye className="h-5 w-5" aria-hidden="true" />

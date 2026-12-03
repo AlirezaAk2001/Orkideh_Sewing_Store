@@ -2082,16 +2082,17 @@ textarea {
   }
 }
 
-/* ورود تدریجی کاشی‌ها، پنل‌ها و کارت‌های داشبورد: هر کدام کمی دیرتر از قبلی (--i)، یک بار هنگام ساخته‌شدن؛ با «کاهش حرکت» بی‌حرکت */
+/* ورود تدریجی کاشی‌ها، پنل‌ها و کارت‌های داشبورد: هر کدام کمی دیرتر از قبلی (--i)، یک بار هنگام ساخته‌شدن؛ عیناً ورود کاشی‌های پنل کاربری (pf-rise:
+   از پایین، کمی کوچک‌تر و تار)، با همان مدت و فاصلهٔ ۷۵ میلی‌ثانیه. با «کاهش حرکت» بی‌حرکت */
 @keyframes dash-rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translateY(20px) scale(0.985); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .dash-rise {
-    animation: dash-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 60ms);
+    animation: dash-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 75ms);
   }
 }
 
@@ -2116,10 +2117,13 @@ textarea {
   opacity: 0.55;
 }
 
-/* ورود نرم هر صفحهٔ پنل (یک بار با رفتن به آن صفحه) و ورود زیرعنوان سربرگ هنگام عوض‌شدن شمار؛ با «کاهش حرکت» بی‌حرکت */
+/* ورود نرم بلوک‌های هر صفحهٔ پنل، عیناً همان ورود بخش‌های پنل کاربری (pf-rise در app/profile/_ui/profile.css): از ۲۰ پیکسل پایین‌تر، کمی کوچک‌تر و تار بالا می‌آید و واضح می‌شود.
+   .admin-page-in برای بلوک‌هاست (سربرگ صفحه ۰، بعد کاشی‌ها و کارت‌ها ۱، ۲، ...: با --i یکی‌یکی و ۷۵ میلی‌ثانیه پشت هم، مثل --i کاشی‌های پروفایل)؛
+   ردیف‌ها و کارت‌های فهرست (.admin-row-in، پایین‌تر) همین حرکت را کوتاه‌تر دارند، مثل کارت سفارش‌های پروفایل. ورود زیرعنوان سربرگ هنگام عوض‌شدن شمار (admin-swap)
+   همان حرکت کوچک قبلی است. با «کاهش حرکت» همه بی‌حرکت */
 @keyframes admin-rise {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translateY(20px) scale(0.985); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
 }
 
 @keyframes admin-swap {
@@ -2129,7 +2133,8 @@ textarea {
 
 @media (prefers-reduced-motion: no-preference) {
   .admin-page-in {
-    animation: admin-rise 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: admin-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 75ms);
   }
 
   .admin-swap {
@@ -2137,7 +2142,8 @@ textarea {
   }
 }
 
-/* لیست‌های پنل (app/admin/_list): ردیف‌ها یکی‌یکی با ۳۰ میلی‌ثانیه فاصله بالا می‌آیند (تأخیر از style هر ردیف) و دکمه‌های آیکونی هنگام هاور
+/* لیست‌های پنل (app/admin/_list): ردیف‌ها یکی‌یکی با ۳۰ میلی‌ثانیه فاصله بالا می‌آیند (تأخیر از style هر ردیف؛ حرکتش admin-rise بالا). کی‌فریم کوچک admin-row-in
+   فقط برای فهرست‌های ریز باقی مانده (مثل نتیجه‌های جست‌وجوی کاربر در صفحهٔ اعلان‌ها). دکمه‌های آیکونی هنگام هاور
    یک حرکت کوتاه دارند: قلم یک خط تراز می‌نویسد، درِ سطل زباله از بدنه جدا می‌شود و مثل زنگوله می‌جنبد (هیچ‌کدام دکمه را از جایش بلند نمی‌کنند). همه فقط بدون «کاهش حرکت» */
 @keyframes admin-row-in {
   from { opacity: 0; transform: translateY(6px); }
@@ -2206,8 +2212,9 @@ textarea {
   .sold-ping {
     animation: dash-ping 1.6s ease-out 4 both;
   }
+  /* ورود ردیف‌ها و کارت‌های فهرست: همان ورود نرم بلوک‌ها (admin-rise)، کوتاه‌تر؛ تأخیر پله‌ای از style هر ردیف */
   .admin-row-in {
-    animation: admin-row-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: admin-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
   /* کارت نظر وقتی از تب «تأیید شده» بیرون می‌رود (رد تأیید): ۰٫۶ ثانیه کوچک و محو می‌شود؛ باید بعد از .admin-row-in بیاید و با تأخیر رد در comments/page.jsx یکی باشد */
   .comment-dissolve {

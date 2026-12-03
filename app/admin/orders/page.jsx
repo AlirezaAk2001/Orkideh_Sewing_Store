@@ -222,7 +222,8 @@ export default function AdminOrders() {
 
       <OrderStats orders={orders} loading={isFirstLoad} />
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+      {/* جست‌وجو و تب‌ها: ورود نرم بعد از کاشی‌های آمار (admin-page-in) */}
+      <div className="admin-page-in flex shrink-0 flex-wrap items-center justify-between gap-3" style={{ "--i": 4 }}>
         <ExpandSearch
           label="جستجوی سفارش‌ها"
           placeholder="جستجو بر اساس نام کاربر، شماره تماس، نام کالا، آدرس سفارش، کد پستی..."

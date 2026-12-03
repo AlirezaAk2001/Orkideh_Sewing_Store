@@ -11,7 +11,8 @@ const DOT = { ready: "bg-emerald-500", dirty: "bg-amber-500", idle: "bg-gray-300
 
 export default function SaveBar({ saving = false, disabled = false, label, backHref, status, tone = "idle" }) {
   return (
-    <div className="sticky bottom-0 z-20 mt-5">
+    // admin-page-in: ورود نرم پنل‌ها؛ نوار همیشه پایین دیده می‌شود، پس زود (بعد از اولین کارت) می‌آید
+    <div className="admin-page-in sticky bottom-0 z-20 mt-5" style={{ "--i": 2 }}>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 shadow-[0_14px_34px_-14px_rgb(0_0_0/0.3)] ring-1 ring-gray-200 backdrop-blur-sm">
         <p role="status" aria-live="polite" className="flex min-w-0 flex-1 basis-48 items-center gap-2 text-sm text-gray-600">
           <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${DOT[tone]} ${tone === "idle" ? "" : "beat-dot"}`} />

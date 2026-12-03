@@ -85,7 +85,7 @@ export default function StatTile({ label, icon: Icon, tone = "brand", value, zer
   const [ref, shown] = useReveal();
   // عدد درشت با دیده‌شدن کاشی از صفر تا مقدار می‌شمارد (value.raw)؛ هنگام عوض‌شدن بازه از همان عدد فعلی به عدد تازه می‌رود. اندازهٔ قلم از رشتهٔ نهایی حساب
   // می‌شود (value.num) تا هنگام شمارش اندازه نپرد
-  const counted = useCountUp(value.raw ?? 0, { run: shown && value.raw !== undefined, delay: index * 60, duration: 1100 });
+  const counted = useCountUp(value.raw ?? 0, { run: shown && value.raw !== undefined, delay: index * 75, duration: 1100 });
   const text = value.raw === undefined ? value.num : fa(Math.round(counted));
   return (
     <div

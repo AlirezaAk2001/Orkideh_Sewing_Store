@@ -7,7 +7,7 @@ import ValueBar from "@/app/admin/_ui/ValueBar";
 import { useCountUp } from "@/app/admin/_ui/useCountUp";
 import { ago, fa } from "./shared";
 
-const TILE = "admin-row-in flex min-h-[5.5rem] items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-200/80 transition-shadow hover:shadow-md";
+const TILE = "admin-page-in flex min-h-[5.5rem] items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-gray-200/80 transition-shadow hover:shadow-md";
 const ICON = "grid h-12 w-12 shrink-0 place-items-center rounded-2xl ring-1";
 // مثل نوار آمار سفارش‌ها و نظرها: روی پنجرهٔ خیلی کوتاه (۷۰۰ پیکسل یا کمتر) پنهان می‌شود
 const ROW = "mb-4 grid shrink-0 gap-3 @3xl:grid-cols-3 [@media(max-height:43.75rem)]:hidden";
@@ -44,7 +44,7 @@ export default function NotifyStats({ data }) {
 
   return (
     <section aria-label="آمار اعلان‌ها" className={ROW}>
-      <div className={TILE}>
+      <div className={TILE} style={{ "--i": 1 }}>
         <span className={`${ICON} bg-brand-50 text-brand-600 ring-brand-100`}>
           <Send className="h-6 w-6 -scale-x-100" aria-hidden="true" />
         </span>
@@ -58,7 +58,7 @@ export default function NotifyStats({ data }) {
         </div>
       </div>
 
-      <div className={TILE} style={{ animationDelay: "70ms" }}>
+      <div className={TILE} style={{ "--i": 2 }}>
         <span className={`${ICON} bg-emerald-50 text-emerald-600 ring-emerald-200`}>
           <MailOpen className="h-6 w-6" aria-hidden="true" />
         </span>
@@ -73,7 +73,7 @@ export default function NotifyStats({ data }) {
         </div>
       </div>
 
-      <div className={TILE} style={{ animationDelay: "140ms" }}>
+      <div className={TILE} style={{ "--i": 3 }}>
         <span className={`${ICON} bg-violet-50 text-violet-600 ring-violet-200`}>
           <BellRing className="h-6 w-6" aria-hidden="true" />
         </span>

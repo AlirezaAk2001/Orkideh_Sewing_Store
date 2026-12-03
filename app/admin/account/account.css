@@ -379,11 +379,13 @@
 @keyframes acc-rise {
   from {
     opacity: 0;
-    transform: perspective(1200px) translate3d(0, 30px, -40px) rotateX(-11deg);
+    transform: translateY(20px) scale(0.985);
+    filter: blur(8px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 @keyframes acc-spin {
@@ -423,11 +425,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* ورود سه‌بعدی و پلکانی کارت‌ها: از کمی پایین‌تر و عقب‌تر، با خمیدگی رو به عقب، بالا می‌آیند و صاف می‌نشینند */
+  /* ورود نرم و پلکانی کارت‌ها، عیناً همان ورود کارت‌های پنل کاربری (admin-page-in / pf-rise): از کمی پایین‌تر، کوچک‌تر و تار بالا می‌آیند و واضح می‌شوند.
+     کارت هویت (--i ۰) بعد از سربرگ صفحه می‌آید، پس هر کارت یک پله (۷۵ میلی‌ثانیه) دیرتر از شمارهٔ خودش */
   .acc-rise {
-    transform-origin: 50% 0;
-    animation: acc-rise 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+    animation: acc-rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc((var(--i, 0) + 1) * 75ms);
   }
   .acc-card::before {
     transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;

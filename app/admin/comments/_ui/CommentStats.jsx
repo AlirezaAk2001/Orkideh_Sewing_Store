@@ -8,7 +8,7 @@ import ValueBar from "@/app/admin/_ui/ValueBar";
 const fa = (n) => Number(n).toLocaleString("fa-IR");
 const fa1 = (n) => Number(n).toLocaleString("fa-IR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-const TILE = "admin-row-in flex min-h-[6.5rem] flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80 transition-shadow hover:shadow-md";
+const TILE = "admin-page-in flex min-h-[6.5rem] flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-200/80 transition-shadow hover:shadow-md";
 const ICON = "relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl ring-1";
 
 // نوار آمار بالای صفحهٔ نظرها: دو کاشی از داده‌های واقعی همین فهرست (نه تخمین): میانگین امتیاز با توزیع ستاره‌ها، و درصد نظرهای تأییدشده‌ای که پاسخ مدیر دارند
@@ -51,7 +51,7 @@ export default function CommentStats({ comments, loading }) {
 
   return (
     <section aria-label="آمار نظرها" className="mb-3 grid shrink-0 gap-3 @3xl:grid-cols-2 [@media(max-height:43.75rem)]:hidden">
-      <div className={TILE} style={{ animationDelay: "0ms" }}>
+      <div className={TILE} style={{ "--i": 1 }}>
         <div className="flex items-center gap-3">
           <span className={`${ICON} bg-amber-50 text-amber-500 ring-amber-200`}>
             <Star className="h-6 w-6 fill-current" aria-hidden="true" />
@@ -81,7 +81,7 @@ export default function CommentStats({ comments, loading }) {
         </ul>
       </div>
 
-      <div className={TILE} style={{ animationDelay: "70ms" }}>
+      <div className={TILE} style={{ "--i": 2 }}>
         <span className={`${ICON} bg-brand-50 text-brand-600 ring-brand-200`}>
           <Reply className="h-6 w-6" aria-hidden="true" />
         </span>

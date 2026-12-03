@@ -63,7 +63,8 @@ export default function FormNav({ items }) {
   };
 
   return (
-    <nav aria-label="بخش‌های فرم" className="afm-nav">
+    // admin-page-in: ورود نرم، همراه اولین کارت فرم (بعد از سربرگ صفحه)
+    <nav aria-label="بخش‌های فرم" className="afm-nav admin-page-in" style={{ "--i": 1 }}>
       <span className="afm-ring" data-full={full ? "" : undefined} role="img" aria-label={`${fa(doneCount)} از ${fa(required.length)} مورد الزامی کامل است`}>
         <svg viewBox="0 0 36 36" aria-hidden="true">
           <circle className="afm-ring-bg" cx="18" cy="18" r="15" pathLength="100" />

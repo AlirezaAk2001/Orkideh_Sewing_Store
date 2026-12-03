@@ -163,7 +163,7 @@ export default function EditProduct() {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
       toast.success("محصول با موفقیت ویرایش شد");
-      navigate("/admin/products"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
+      navigate("/admin/products"); // با گذار نرم به فهرست (_shell/pageTransition.js)
     } catch (err) {
       toast.error("خطا در ویرایش محصول");
     } finally {

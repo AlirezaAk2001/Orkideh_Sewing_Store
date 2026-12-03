@@ -113,7 +113,7 @@ export default function AddProduct() {
       );
 
       toast.success("محصول با موفقیت اضافه شد");
-      navigate("/admin/products"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
+      navigate("/admin/products"); // با گذار نرم به فهرست (_shell/pageTransition.js)
     } catch (err) {
       console.error(err);
       toast.error("خطا در افزودن محصول");

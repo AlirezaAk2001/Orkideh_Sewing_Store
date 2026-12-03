@@ -84,7 +84,7 @@ export default function EditCategory() {
       });
 
       toast.success("دسته‌بندی با موفقیت ویرایش شد");
-      navigate("/admin/categories"); // با گذار سه‌بعدی به فهرست (_shell/pageTransition.js)
+      navigate("/admin/categories"); // با گذار نرم به فهرست (_shell/pageTransition.js)
     } catch (err) {
       console.error("Error updating category:", err.response?.data || err.message);
       toast.error(

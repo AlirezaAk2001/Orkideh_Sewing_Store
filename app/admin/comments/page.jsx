@@ -212,7 +212,8 @@ export default function AdminComments() {
 
       <CommentStats comments={comments} loading={loading} />
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+      {/* جست‌وجو و تب‌ها: ورود نرم بعد از کاشی‌های آمار (admin-page-in) */}
+      <div className="admin-page-in flex shrink-0 flex-wrap items-center justify-between gap-3" style={{ "--i": 3 }}>
         <ExpandSearch
           label="جستجوی نظرها"
           placeholder="جستجو بر اساس کاربر، محصول یا متن نظر..."

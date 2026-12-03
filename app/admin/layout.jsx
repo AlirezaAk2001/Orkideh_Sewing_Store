@@ -32,7 +32,7 @@ export default function AdminLayout({ children }) {
   const [headerSlot, setHeaderSlot] = useState(null);
   // نشان‌های «منتظر شما» روی آیتم‌های سایدبار (سفارش جاری، نظر تأییدنشده)
   const counts = useAdminCounts(pathname, isAdminUser);
-  // گذار سه‌بعدی میان صفحه‌های پنل (کلیک لینک‌های سایدبار، کارت‌ها و دکمه‌ها؛ _shell/usePageTransitions.js)
+  // گذار نرم میان صفحه‌های پنل (کلیک لینک‌های سایدبار، کارت‌ها و دکمه‌ها؛ _shell/usePageTransitions.js)
   usePageTransitions(pathname);
 
   useEffect(() => {
@@ -123,7 +123,7 @@ export default function AdminLayout({ children }) {
           {...shell}
         />
 
-        {/* adm-stage: ستون محتوا (سربرگ و صفحه) که در گذار سه‌بعدی میان صفحه‌ها جابه‌جا می‌شود؛ سایدبار ثابت می‌ماند (_shell/transition.css) */}
+        {/* adm-stage: ستون محتوا (سربرگ و صفحه) که در گذار نرم میان صفحه‌ها جابه‌جا می‌شود؛ سایدبار ثابت می‌ماند (_shell/transition.css) */}
         <div className="adm-stage relative z-10 flex min-w-0 flex-1 flex-col">
           <AdminTopBar
             title={findNavItem(pathname)?.label ?? "پنل مدیریت"}
@@ -140,7 +140,8 @@ export default function AdminLayout({ children }) {
             {/* min-h-full و نه h-full: با h-full لفاف همیشه هم‌قد پنجره می‌ماند و محتوای بلندتر از آن بیرون می‌زند، پس فاصلهٔ پایینِ p-4 در اسکرول حساب نمی‌شد و کارت‌های آخر هر صفحه (مثل دو کارت آخر داشبورد) به لبهٔ پنجره می‌چسبیدند و پایینشان بریده دیده می‌شد */}
             <HeaderSlotContext.Provider value={headerSlot}>
               <ShellActionsContext.Provider value={shellActions}>
-                <div key={pathname} className="admin-page-in min-h-full">
+                {/* key: هر صفحه از نو ساخته می‌شود تا سربرگ و کارت‌هایش (admin-page-in / admin-row-in) یکی‌یکی و نرم وارد شوند، مثل بخش‌های پنل کاربری؛ خود لفاف حرکتی ندارد */}
+                <div key={pathname} className="min-h-full">
                   {children}
                 </div>
               </ShellActionsContext.Provider>

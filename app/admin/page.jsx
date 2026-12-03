@@ -211,19 +211,19 @@ export default function AdminHome() {
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="مدیریت بخش‌ها">
             {quick.map((card, i) => (
               <li key={card.name}>
-                <ShortcutCard {...card} index={i} />
+                <ShortcutCard {...card} index={1 + i} />
               </li>
             ))}
           </ul>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {tiles.map((t, i) => (
-              <StatTile key={t.id} {...t} index={5 + i} days={shown} busy={refreshing} />
+              <StatTile key={t.id} {...t} index={6 + i} days={shown} busy={refreshing} />
             ))}
           </div>
 
           {attention.length > 0 && (
-            <Panel title="نیازمند توجه" titleId="attention-title" subtitle="کارهایی که منتظر شما هستند" icon={AttentionBell} index={9}>
+            <Panel title="نیازمند توجه" titleId="attention-title" subtitle="کارهایی که منتظر شما هستند" icon={AttentionBell} index={10}>
               <ul className={`grid grid-cols-1 divide-y divide-gray-100 lg:divide-x lg:divide-y-0 ${ATTENTION_COLS[attention.length]}`}>
                 {attention.map((a) => (
                   <li key={a.href} className="p-1 lg:px-1.5">
