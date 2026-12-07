@@ -5,7 +5,7 @@ export { api, fa, ago, dateTime } from "@/app/admin/notifications/_ui/shared";
 
 // وضعیت گفتگو از دید فروشنده (گفتگویی که مشتری بسته، هر وضعیتی داشته باشد «بسته‌شده» است)
 export const STATUS_META = {
-  ai: { label: "ارکی پاسخ می‌دهد", icon: Bot },
+  ai: { label: "اُرکی پاسخ می‌دهد", icon: Bot },
   waiting: { label: "منتظر پاسخ شما", icon: Headset },
   seller: { label: "در گفتگو با شما", icon: Store },
   closed: { label: "بسته‌شده", icon: Archive },
@@ -17,7 +17,7 @@ export const customerName = (chat) => chat.customer?.name || chat.customer?.emai
 // یک خط پیش‌نمایش آخرین پیام در فهرست
 export function previewOf(preview) {
   if (!preview) return "هنوز پیامی نیست";
-  if (preview.role === "assistant") return `ارکی: ${preview.content}`;
+  if (preview.role === "assistant") return `اُرکی: ${preview.content}`;
   if (preview.role === "seller") return `شما: ${preview.content}`;
   return preview.content;
 }

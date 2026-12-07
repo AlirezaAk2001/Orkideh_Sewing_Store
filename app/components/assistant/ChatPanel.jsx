@@ -31,8 +31,8 @@ import { ASSISTANT_NAME, EVENTS, MAX_MESSAGE_LENGTH, STATUS } from "@/lib/assist
 import OrkiMark from "./OrkiMark";
 import RichText from "./RichText";
 
-// پنل گفتگوی ارکی (فقط بعد از اولین باز شدن بار می‌شود؛ Assistant.jsx). استایل و حرکت‌ها در assistant.css (پیشوند oa-).
-// سربرگ شفق‌گون با چهرهٔ ارکی و وضعیت، خوش‌آمد با پیشنهاد سؤال، پیام‌ها (مشتری، ارکی با کارت محصول و لایک/دیسلایک، فروشنده، رویدادها)،
+// پنل گفتگوی اُرکی (فقط بعد از اولین باز شدن بار می‌شود؛ Assistant.jsx). استایل و حرکت‌ها در assistant.css (پیشوند oa-).
+// سربرگ شفق‌گون با چهرهٔ اُرکی و وضعیت، خوش‌آمد با پیشنهاد سؤال، پیام‌ها (مشتری، اُرکی با کارت محصول و لایک/دیسلایک، فروشنده، رویدادها)،
 // کارت «اتصال به فروشنده» و نوار نوشتن پیام. روی گوشی تمام‌صفحه است.
 
 const fa = (n) => Number(n).toLocaleString("fa-IR");
@@ -128,7 +128,7 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }) {
             <div className="oa-head-text">
               <h2 id={titleId} className="oa-name">
                 {ASSISTANT_NAME}
-                {/* برچسب «هوش مصنوعی» فقط با موتور Claude؛ موتور خود سایت (rules) هوش مصنوعی نیست و وقتی ارکی خاموش است پیام‌ها مستقیم به فروشنده می‌روند */}
+                {/* برچسب «هوش مصنوعی» فقط با موتور Claude؛ موتور خود سایت (rules) هوش مصنوعی نیست و وقتی اُرکی خاموش است پیام‌ها مستقیم به فروشنده می‌روند */}
                 {bot.enabled && bot.engine === "claude" && (
                   <span className="oa-ai-chip">
                     <Sparkles aria-hidden="true" />
@@ -310,7 +310,7 @@ function Message({ m, bot, onNavigate }) {
       </div>
     );
   }
-  // پاسخ ارکی؛ پاسخی که همین حالا جریانی نوشته شد بی‌انیمیشن ورود جای حباب زنده می‌نشیند
+  // پاسخ اُرکی؛ پاسخی که همین حالا جریانی نوشته شد بی‌انیمیشن ورود جای حباب زنده می‌نشیند
   return (
     <div className={`oa-row${m.streamed ? "" : " oa-in"}`} data-role="assistant">
       <span className="oa-ava-sm">
@@ -327,16 +327,17 @@ function Message({ m, bot, onNavigate }) {
   );
 }
 
-// پاسخ در حال نوشتن: تا رسیدن اولین کلمه، سوزن چرخ خیاطی روی پارچه می‌دوزد (با برچسب کاری که ارکی در حال انجامش است)، بعد متن با نشانگر چشمک‌زن
+// پاسخ در حال نوشتن: تا رسیدن اولین کلمه کارت «فکر کردن» (Thinking) و هالهٔ تپنده دور آواتار، بعد متن با نشانگر چشمک‌زن
 function LiveReply({ live, onNavigate }) {
+  const thinking = !live.content;
   return (
-    <div className="oa-row oa-in" data-role="assistant" aria-hidden="true">
+    <div className="oa-row oa-in" data-role="assistant" data-thinking={thinking ? "" : undefined} aria-hidden="true">
       <span className="oa-ava-sm">
         <OrkiMark size={24} mood="think" />
       </span>
       <div className="oa-col">
         <div className="oa-bubble" data-live="">
-          {live.content ? <RichText text={live.content} caret onNavigate={onNavigate} /> : <Typing status={live.status} />}
+          {thinking ? <Thinking steps={live.steps} /> : <RichText text={live.content} caret onNavigate={onNavigate} />}
         </div>
         {live.products?.length > 0 && <ProductStrip items={live.products} onNavigate={onNavigate} animate />}
       </div>
@@ -344,20 +345,44 @@ function LiveReply({ live, onNavigate }) {
   );
 }
 
-function Typing({ status }) {
+// «در حال فکر کردن» (حباب با قاب گرادیانی چرخان): مرحله‌های کار اُرکی (رویدادهای status) پله‌پله زیر هم؛ مرحلهٔ جاری با حلقهٔ دوخت چرخان و برچسب درخشان،
+// مرحله‌های تمام‌شده با تیک و متن «انجام شد» (done)، و زیر همه نوار پارچه‌ای که سوزن رویش یکسره می‌دوزد. تا رسیدن اولین مرحله: «اُرکی در حال فکر کردن…»
+function Thinking({ steps }) {
+  const list = steps?.length ? steps : [{ text: `${ASSISTANT_NAME} در حال فکر کردن…` }];
+  const last = list.length - 1;
   return (
-    <div className="oa-typing">
-      <svg viewBox="0 0 78 22" className="oa-stitch" aria-hidden="true">
-        <path className="oa-stitch-fabric" d="M2 16H74" />
-        <path className="oa-stitch-line" d="M2 16H62" />
-        <path className="oa-stitch-thread" d="M66 4.2C71 1.6 76 5.5 74 11" />
-        <g className="oa-needle">
-          <path d="M66 1V16.5" />
-          <circle cx="66" cy="4.2" r="1.15" />
-        </g>
-      </svg>
-      <span key={status || "think"} className="oa-typing-text">
-        {status || `${ASSISTANT_NAME} در حال فکر کردن…`}
+    <div className="oa-think">
+      <ol className="oa-steps">
+        {list.map((s, i) => {
+          const done = i < last;
+          return (
+            <li key={i} className="oa-step" data-done={done ? "" : undefined}>
+              {done ? (
+                <span className="oa-step-ic oa-step-check">
+                  <Check strokeWidth={3.2} />
+                </span>
+              ) : (
+                <span className="oa-step-ic">
+                  <svg viewBox="0 0 20 20" className="oa-ring-spin">
+                    <circle cx="10" cy="10" r="7.5" className="oa-ring-track" />
+                    <circle cx="10" cy="10" r="7.5" pathLength="100" className="oa-ring-arc" />
+                    <circle cx="10" cy="10" r="2.1" className="oa-ring-core" />
+                  </svg>
+                </span>
+              )}
+              <span key={done ? `${s.text}-done` : s.text} className={done ? "oa-step-text" : "oa-step-text oa-step-live"}>
+                {done ? (s.done ?? s.text.replace(/…$/, "")) : s.text}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <span className="oa-think-seam">
+        <svg viewBox="0 0 12 26" className="oa-think-needle">
+          <path className="oa-think-thread" d="M6 5C10.5 1.8 14 5.8 11.5 11" />
+          <path d="M6 1V21" />
+          <circle cx="6" cy="5" r="1.3" />
+        </svg>
       </span>
     </div>
   );
@@ -413,7 +438,7 @@ function Feedback({ m, onRate }) {
   );
 }
 
-// کارت‌های محصولی که ارکی پیشنهاد داده: ردیف افقی با اسکرول و چسبیدن کارت‌ها؛ کل کارت لینک صفحهٔ محصول است
+// کارت‌های محصولی که اُرکی پیشنهاد داده: ردیف افقی با اسکرول و چسبیدن کارت‌ها؛ کل کارت لینک صفحهٔ محصول است
 function ProductStrip({ items, onNavigate, animate }) {
   return (
     <div className="oa-cards" data-animate={animate || undefined}>
@@ -442,7 +467,7 @@ function ProductStrip({ items, onNavigate, animate }) {
   );
 }
 
-// پیشنهاد اتصال به فروشنده: بعد از چند پاسخ دیسلایک‌شده، وقتی ارکی جوابی برای پیام مشتری نداشت، یا وقتی ارکی در دسترس نیست
+// پیشنهاد اتصال به فروشنده: بعد از چند پاسخ دیسلایک‌شده، وقتی اُرکی جوابی برای پیام مشتری نداشت، یا وقتی اُرکی در دسترس نیست
 function HandoffCard({ off = false, onHandoff }) {
   const [busy, setBusy] = useState(false);
   return (

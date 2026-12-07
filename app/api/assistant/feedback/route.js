@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { limitByIp, tooManyRequests } from "@/lib/rateLimit";
 import { chatIdentity, ownsChat, shapeChat } from "@/lib/assistant/chats";
 
-// بازخورد مشتری به یک پاسخ ارکی: value = 1 (لایک)، -1 (دیسلایک) یا 0 (برداشتن بازخورد). شمار دیسلایک‌های گفتگو دوباره شمرده می‌شود؛
+// بازخورد مشتری به یک پاسخ اُرکی: value = 1 (لایک)، -1 (دیسلایک) یا 0 (برداشتن بازخورد). شمار دیسلایک‌های گفتگو دوباره شمرده می‌شود؛
 // با رسیدنش به HANDOFF_AFTER_DISLIKES گزینهٔ «اتصال به فروشنده» در پاسخ (chat.canHandoff) باز می‌شود
 export async function POST(req) {
   try {
@@ -23,7 +23,7 @@ export async function POST(req) {
     }
 
     await prisma.supportMessage.update({ where: { id: messageId }, data: { feedback: value || null } });
-    // فقط دیسلایک‌های بعد از آخرین «پایان گفتگو با فروشنده» شمرده می‌شوند (بعد از برگشت گفتگو به ارکی شمارش از نو شروع می‌شود)
+    // فقط دیسلایک‌های بعد از آخرین «پایان گفتگو با فروشنده» شمرده می‌شوند (بعد از برگشت گفتگو به اُرکی شمارش از نو شروع می‌شود)
     const reset = await prisma.supportMessage.findFirst({ where: { chatId: message.chatId, role: "event", content: "seller_left" }, orderBy: { id: "desc" }, select: { id: true } });
     const dislikes = await prisma.supportMessage.count({
       where: { chatId: message.chatId, role: "assistant", feedback: -1, ...(reset ? { id: { gt: reset.id } } : null) },
@@ -31,7 +31,7 @@ export async function POST(req) {
     const chat = await prisma.supportChat.update({ where: { id: message.chatId }, data: { dislikes } });
     return NextResponse.json({ feedback: value || null, chat: shapeChat(chat) });
   } catch (error) {
-    console.error("ارکی: ثبت بازخورد انجام نشد:", error.message);
+    console.error("اُرکی: ثبت بازخورد انجام نشد:", error.message);
     return NextResponse.json({ error: "ثبت بازخورد انجام نشد." }, { status: 500 });
   }
 }

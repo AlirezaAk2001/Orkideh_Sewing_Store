@@ -6,7 +6,7 @@ import RichText from "@/app/components/assistant/RichText";
 import OrkiMark from "@/app/components/assistant/OrkiMark";
 import { api } from "../../_ui/shared";
 
-// منبع جواب ارکی (source.kind از موتور) با آیکون و رنگ
+// منبع جواب اُرکی (source.kind از موتور) با آیکون و رنگ
 const SOURCES = {
   faq: { icon: BookOpenText, tone: "faq", prefix: "پاسخ آماده" },
   intent: { icon: Bot, tone: "intent", prefix: "جواب داخلی" },
@@ -15,7 +15,7 @@ const SOURCES = {
   miss: { icon: CircleHelp, tone: "miss", prefix: "" },
 };
 
-// «امتحان ارکی»: یک پرسش دلخواه به موتور خود سایت (بدون ذخیره، مثل مشتری مهمان). نشان می‌دهد جواب از کجا آمد؛ اگر از پاسخ آماده بود دکمهٔ ویرایش همان،
+// «امتحان اُرکی»: یک پرسش دلخواه به موتور خود سایت (بدون ذخیره، مثل مشتری مهمان). نشان می‌دهد جواب از کجا آمد؛ اگر از پاسخ آماده بود دکمهٔ ویرایش همان،
 // و اگر بی‌جواب بود دکمهٔ نوشتن پاسخ برایش
 export default function TryBox({ onEdit, onWrite }) {
   const [text, setText] = useState("");
@@ -41,14 +41,14 @@ export default function TryBox({ onEdit, onWrite }) {
   const SourceIcon = meta?.icon;
 
   return (
-    <section className="asp-pane asf-try" aria-label="امتحان ارکی">
+    <section className="asp-pane asf-try" aria-label="امتحان اُرکی">
       <header className="asf-side-head">
         <span className="asf-side-ic" data-tone="try" aria-hidden="true">
           <FlaskConical />
         </span>
         <div className="min-w-0">
-          <h2 className="asf-side-title">امتحان ارکی</h2>
-          <p className="asf-side-hint">یک پرسش بنویسید و ببینید ارکی چه جوابی می‌دهد.</p>
+          <h2 className="asf-side-title">امتحان اُرکی</h2>
+          <p className="asf-side-hint">یک پرسش بنویسید و ببینید اُرکی چه جوابی می‌دهد.</p>
         </div>
       </header>
       <form className="asf-try-form" onSubmit={run}>

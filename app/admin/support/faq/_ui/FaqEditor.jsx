@@ -20,7 +20,7 @@ function suggestKeywords(question) {
 }
 
 // پنجرهٔ نوشتن یا ویرایش پاسخ آماده: پرسش نمونه، کلیدواژه‌ها (با پیش‌نمایش چیپ‌ها)، متن پاسخ (با پیش‌نمایش در حباب گفتگو) و فعال بودن.
-// faq: ویرایش؛ draft: پر کردن فرم تازه (از «پرسش‌های بی‌جواب» یا «امتحان ارکی»)؛ onSave(values) → true اگر ذخیره شد
+// faq: ویرایش؛ draft: پر کردن فرم تازه (از «پرسش‌های بی‌جواب» یا «امتحان اُرکی»)؛ onSave(values) → true اگر ذخیره شد
 export default function FaqEditor({ faq, draft, fromQuestion = false, onClose, onSave }) {
   const [question, setQuestion] = useState(() => (faq?.question ?? draft?.question ?? "").slice(0, LIMITS.question));
   const [keywords, setKeywords] = useState(() => faq?.keywords ?? (draft?.question ? suggestKeywords(draft.question) : ""));
@@ -64,7 +64,7 @@ export default function FaqEditor({ faq, draft, fromQuestion = false, onClose, o
               {faq ? "ویرایش پاسخ آماده" : "پاسخ آمادهٔ تازه"}
             </h2>
             <p className="text-[12.5px] leading-6 text-gray-500">
-              {fromQuestion ? "برای پرسشی که ارکی جوابی برایش نداشت؛ با ذخیره، از فهرست بی‌جواب‌ها برداشته می‌شود." : "اگر پیام مشتری یکی از کلیدواژه‌ها را داشته باشد، ارکی همین پاسخ را می‌دهد."}
+              {fromQuestion ? "برای پرسشی که اُرکی جوابی برایش نداشت؛ با ذخیره، از فهرست بی‌جواب‌ها برداشته می‌شود." : "اگر پیام مشتری یکی از کلیدواژه‌ها را داشته باشد، اُرکی همین پاسخ را می‌دهد."}
             </p>
           </div>
           <button type="button" className="asf-x btn-flat" onClick={onClose} disabled={saving} aria-label="بستن" {...tip("بستن", "bottom")}>
@@ -113,7 +113,7 @@ export default function FaqEditor({ faq, draft, fromQuestion = false, onClose, o
             required
             rows={6}
             maxLength={LIMITS.answer}
-            placeholder="پاسخی که ارکی به مشتری می‌دهد…"
+            placeholder="پاسخی که اُرکی به مشتری می‌دهد…"
             value={answer}
             error={tried ? errors.answer : undefined}
             hint={`قالب ساده: **پررنگ**، فهرست با «- » اول خط، و لینک داخل سایت مثل [سبد خرید](/profile?tab=cart). ${fa(answer.length)} از ${fa(LIMITS.answer)} نویسه.`}
@@ -139,7 +139,7 @@ export default function FaqEditor({ faq, draft, fromQuestion = false, onClose, o
 
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-gray-50 px-4 py-3 ring-1 ring-gray-200">
             <span className="text-sm leading-6 text-gray-700">
-              <b className="text-gray-900">فعال</b>؛ ارکی از این پاسخ استفاده کند
+              <b className="text-gray-900">فعال</b>؛ اُرکی از این پاسخ استفاده کند
             </span>
             <Switch checked={active} onChange={setActive} label="فعال بودن پاسخ" />
           </div>

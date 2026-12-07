@@ -19,9 +19,9 @@ import "@/app/admin/shipping/switch.css";
 import "../support.css";
 import "./faq.css";
 
-// صفحهٔ «پاسخ‌های آمادهٔ ارکی» پنل (زیر «گفتگوی مشتریان»؛ استایل در faq.css با پیشوند asf-).
+// صفحهٔ «پاسخ‌های آمادهٔ اُرکی» پنل (زیر «گفتگوی مشتریان»؛ استایل در faq.css با پیشوند asf-).
 // مدیر برای پرسش‌های رایج (گارانتی، مرجوعی، ساعت کاری، نکته‌های خیاطی و ...) پاسخ می‌نویسد؛ هر پیامی که یکی از کلیدواژه‌های پاسخ را داشته باشد همان را می‌گیرد.
-// ستون کنار: «امتحان ارکی» (جواب موتور به یک پرسش دلخواه، بدون ذخیره) و «پرسش‌های بی‌جواب» (پیام‌هایی که ارکی جوابی برایشان نداشت؛ با «نوشتن پاسخ» فرم پر شده باز می‌شود).
+// ستون کنار: «امتحان اُرکی» (جواب موتور به یک پرسش دلخواه، بدون ذخیره) و «پرسش‌های بی‌جواب» (پیام‌هایی که اُرکی جوابی برایشان نداشت؛ با «نوشتن پاسخ» فرم پر شده باز می‌شود).
 // از lg به بالا صفحه هم‌ارتفاع ناحیهٔ محتواست و فقط داخل ستون‌ها اسکرول می‌خورد؛ زیر آن ستون‌ها زیر هم‌اند و خود صفحه اسکرول می‌خورد
 export default function AdminAssistantAnswers() {
   const [data, setData] = useState(null); // { items, unanswered: { items, total }, assistant }
@@ -63,7 +63,7 @@ export default function AdminAssistantAnswers() {
         ? await api(`/api/admin/support/faq/${editing.id}`, { method: "PATCH", body: values })
         : await api("/api/admin/support/faq", { method: "POST", body: { ...values, resolveIds: editor?.resolveIds ?? [] } });
       setData((d) => d && { ...d, items: editing ? d.items.map((f) => (f.id === res.item.id ? res.item : f)) : [res.item, ...d.items] });
-      toast.success(editing ? "پاسخ ذخیره شد." : "پاسخ تازه اضافه شد؛ ارکی از همین حالا از آن استفاده می‌کند.");
+      toast.success(editing ? "پاسخ ذخیره شد." : "پاسخ تازه اضافه شد؛ اُرکی از همین حالا از آن استفاده می‌کند.");
       setEditor(null);
       if (editor?.resolveIds?.length) load();
       return true;
@@ -110,7 +110,7 @@ export default function AdminAssistantAnswers() {
     <>
       <PageHeader
         icon={<BookOpenText className="h-6 w-6" aria-hidden="true" />}
-        title="پاسخ‌های آمادهٔ ارکی"
+        title="پاسخ‌های آمادهٔ اُرکی"
         loading={!data}
         subtitleKey={`${activeCount}-${pending}`}
         subtitle={
@@ -120,7 +120,7 @@ export default function AdminAssistantAnswers() {
             </>
           ) : (
             <>
-              <b>{fa(activeCount)}</b> پاسخ فعال؛ ارکی برای پرسش‌های رایج از این‌ها جواب می‌دهد
+              <b>{fa(activeCount)}</b> پاسخ فعال؛ اُرکی برای پرسش‌های رایج از این‌ها جواب می‌دهد
             </>
           )
         }
@@ -161,7 +161,7 @@ export default function AdminAssistantAnswers() {
             <EmptyState
               icon={query ? Search : BookOpenText}
               title={query ? "پاسخی با این جستجو نیست" : "هنوز پاسخ آماده‌ای ننوشته‌اید"}
-              hint={query ? "کلمهٔ دیگری امتحان کنید." : "برای پرسش‌های رایج مشتریان (گارانتی، مرجوعی، ساعت کاری، ...) پاسخ بنویسید تا ارکی خودش جواب بدهد."}
+              hint={query ? "کلمهٔ دیگری امتحان کنید." : "برای پرسش‌های رایج مشتریان (گارانتی، مرجوعی، ساعت کاری، ...) پاسخ بنویسید تا اُرکی خودش جواب بدهد."}
               action={
                 !query && (
                   <button type="button" className="asf-add" onClick={() => setEditor({})}>
@@ -202,7 +202,7 @@ export default function AdminAssistantAnswers() {
       <ConfirmDialog open={Boolean(removing)} onClose={() => setRemoving(null)} onConfirm={remove} title="حذف این پاسخ؟" confirmLabel="حذف پاسخ" icon={Trash2}>
         {removing && (
           <>
-            پاسخ «{removing.question}» حذف می‌شود و ارکی دیگر از آن استفاده نمی‌کند. اگر فقط می‌خواهید موقتاً کنار برود، آن را غیرفعال کنید.
+            پاسخ «{removing.question}» حذف می‌شود و اُرکی دیگر از آن استفاده نمی‌کند. اگر فقط می‌خواهید موقتاً کنار برود، آن را غیرفعال کنید.
           </>
         )}
       </ConfirmDialog>

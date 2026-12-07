@@ -14,7 +14,7 @@ export async function POST(req) {
     if (chat) await prisma.supportChat.update({ where: { id: chat.id }, data: { closedAt: new Date() } });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error("ارکی: شروع گفتگوی تازه انجام نشد:", error.message);
+    console.error("اُرکی: شروع گفتگوی تازه انجام نشد:", error.message);
     return NextResponse.json({ error: "شروع گفتگوی تازه انجام نشد." }, { status: 500 });
   }
 }

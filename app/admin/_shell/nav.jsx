@@ -25,7 +25,7 @@ export const NAV_GROUPS = [
       // هر ردیف یک نشان دارد: اگر چیزی منتظر شماست همان (رنگی)، وگرنه تعداد کل
       { href: "/admin/comments", label: "نظرات کاربران", icon: <Icon path={mdiCommentAccountOutline} size="20px" aria-hidden="true" />, badge: { key: "pendingComments", tone: "amber", text: "نظر در انتظار تأیید" }, total: { key: "comments", text: "نظر" } },
       { href: "/admin/orders", label: "سفارش‌های کاربران", icon: <Icon path={mdiAccountFileText} size="20px" aria-hidden="true" />, badge: { key: "processingOrders", tone: "blue", text: "سفارش جاری" }, total: { key: "orders", text: "سفارش" } },
-      // گفتگوهای ویجت «ارکی» و پاسخ فروشنده؛ نشان صورتی = گفتگوهایی که منتظر فروشنده‌اند
+      // گفتگوهای ویجت «اُرکی» و پاسخ فروشنده؛ نشان صورتی = گفتگوهایی که منتظر فروشنده‌اند
       { href: "/admin/support", label: "گفتگوی مشتریان", icon: <MessagesSquare className="h-5 w-5" aria-hidden="true" />, badge: { key: "waitingChats", tone: "pink", text: "گفتگوی منتظر فروشنده" }, total: { key: "chats", text: "گفتگو" } },
       { href: "/admin/notifications", label: "اعلان‌ها", icon: <Bell className="h-5 w-5" aria-hidden="true" />, total: { key: "notifications", text: "اعلان ارسال‌شده" } },
     ],

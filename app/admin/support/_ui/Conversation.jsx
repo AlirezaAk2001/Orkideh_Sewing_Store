@@ -13,8 +13,8 @@ import { api, customerName, dateTime, fa, mergeMessages, STATUS_META, statusOf, 
 const POLL_MS = 4000;
 const EVENT_ICONS = { handoff: Info, seller_joined: Store, seller_left: Bot };
 
-// یک گفتگو در پنل: سربرگ مشتری و وضعیت، پیام‌ها (مشتری و ارکی سمت راست، پاسخ‌های شما سمت چپ، رویدادها وسط) و کادر پاسخ.
-// هر ۴ ثانیه پیام‌های تازه خوانده می‌شود. با اولین پاسخ شما ارکی کنار می‌رود و گفتگو دست شما می‌افتد؛ «بازگرداندن به ارکی» آن را پس می‌دهد.
+// یک گفتگو در پنل: سربرگ مشتری و وضعیت، پیام‌ها (مشتری و اُرکی سمت راست، پاسخ‌های شما سمت چپ، رویدادها وسط) و کادر پاسخ.
+// هر ۴ ثانیه پیام‌های تازه خوانده می‌شود. با اولین پاسخ شما اُرکی کنار می‌رود و گفتگو دست شما می‌افتد؛ «بازگرداندن به اُرکی» آن را پس می‌دهد.
 // والد با key={id} آن را می‌سازد، پس با عوض شدن گفتگو همه‌چیز از نو شروع می‌شود. onChange(chat): وضعیت تازه برای فهرست
 export default function Conversation({ id, onChange, onBack }) {
   const [chat, setChat] = useState(null);
@@ -85,7 +85,7 @@ export default function Conversation({ id, onChange, onBack }) {
       setChat(data.chat);
       take(data.messages);
       onChange(data.chat);
-      toast.success("گفتگو به ارکی برگشت.");
+      toast.success("گفتگو به اُرکی برگشت.");
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -119,7 +119,7 @@ export default function Conversation({ id, onChange, onBack }) {
               {meta.label}
             </span>
             {chat.dislikes > 0 && (
-              <span className="asp-pill" data-tone="down" {...tip("پاسخ‌های دیسلایک‌شدهٔ ارکی در این گفتگو")}>
+              <span className="asp-pill" data-tone="down" {...tip("پاسخ‌های دیسلایک‌شدهٔ اُرکی در این گفتگو")}>
                 <ThumbsDown aria-hidden="true" />
                 {fa(chat.dislikes)}
               </span>
@@ -130,10 +130,10 @@ export default function Conversation({ id, onChange, onBack }) {
                 onClick={end}
                 disabled={ending}
                 className="flex h-9 items-center gap-2 rounded-xl bg-white px-3 text-sm font-bold text-brand-700 shadow-sm ring-1 ring-brand-200 hover:bg-brand-50 disabled:opacity-60"
-                {...tip("پاسخ‌گویی دوباره به ارکی سپرده می‌شود و شمارش دیسلایک‌ها از نو شروع می‌شود", "bottom")}
+                {...tip("پاسخ‌گویی دوباره به اُرکی سپرده می‌شود و شمارش دیسلایک‌ها از نو شروع می‌شود", "bottom")}
               >
                 <Bot className="h-4 w-4" aria-hidden="true" />
-                بازگرداندن به ارکی
+                بازگرداندن به اُرکی
               </button>
             )}
           </>
@@ -174,7 +174,7 @@ export default function Conversation({ id, onChange, onBack }) {
       {chat?.closed ? (
         <p className="asp-closed px-4 py-3 text-center text-[13px] leading-7 text-gray-500">مشتری این گفتگو را بسته و گفتگوی تازه‌ای شروع کرده است؛ پاسخ به آن دیگر به دستش نمی‌رسد.</p>
       ) : (
-        <ReplyBox busy={sending || !chat} hint={chat?.status === "seller" ? null : "با اولین پاسخ شما ارکی کنار می‌رود و گفتگو دست شما می‌افتد."} onSend={reply} />
+        <ReplyBox busy={sending || !chat} hint={chat?.status === "seller" ? null : "با اولین پاسخ شما اُرکی کنار می‌رود و گفتگو دست شما می‌افتد."} onSend={reply} />
       )}
     </section>
   );
@@ -201,7 +201,7 @@ function Line({ m, chat }) {
       </li>
     );
   }
-  const who = m.role === "user" ? (chat ? customerName(chat) : "مشتری") : m.role === "assistant" ? "ارکی" : "شما";
+  const who = m.role === "user" ? (chat ? customerName(chat) : "مشتری") : m.role === "assistant" ? "اُرکی" : "شما";
   return (
     <li className="asp-msg" data-role={m.role}>
       <span className="asp-who">
@@ -211,12 +211,12 @@ function Line({ m, chat }) {
         <time {...tip(dateTime(m.at))}>{timeOf(m.at)}</time>
       </span>
       <div className="asp-bubble">{m.content}</div>
-      {/* پرسشی که ارکی جوابی برایش نداشت: با نوشتن پاسخ آماده دفعهٔ بعد جواب می‌دهد */}
+      {/* پرسشی که اُرکی جوابی برایش نداشت: با نوشتن پاسخ آماده دفعهٔ بعد جواب می‌دهد */}
       {m.role === "user" && m.unanswered && (
         <div className="asp-extra">
-          <Link href="/admin/support/faq" className="asp-pill asp-miss" {...tip("ارکی جوابی برای این پرسش نداشت؛ در «پاسخ‌های آمادهٔ ارکی» برایش پاسخ بنویسید")}>
+          <Link href="/admin/support/faq" className="asp-pill asp-miss" {...tip("اُرکی جوابی برای این پرسش نداشت؛ در «پاسخ‌های آمادهٔ اُرکی» برایش پاسخ بنویسید")}>
             <BookOpenText aria-hidden="true" />
-            ارکی جوابی نداشت
+            اُرکی جوابی نداشت
           </Link>
         </div>
       )}
@@ -235,7 +235,7 @@ function Line({ m, chat }) {
             </span>
           )}
           {m.products?.map((p) => (
-            <Link key={p.id} href={`/products/${p.slug}`} target="_blank" className="asp-pill asp-product" {...tip("محصولی که ارکی پیشنهاد داد (در زبانهٔ تازه)")}>
+            <Link key={p.id} href={`/products/${p.slug}`} target="_blank" className="asp-pill asp-product" {...tip("محصولی که اُرکی پیشنهاد داد (در زبانهٔ تازه)")}>
               <Package aria-hidden="true" />
               {p.name}
             </Link>

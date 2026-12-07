@@ -19,7 +19,7 @@ export async function GET(req) {
       getShippingMethods(),
       // تا migration جدول اعلان‌ها اجرا نشده، نبودِ جدول بقیهٔ شمارنده‌ها را از کار نیندازد
       prisma.notification.count().catch(() => undefined),
-      // گفتگوهای ویجت ارکی: منتظر فروشنده (نشان رنگی «گفتگوی مشتریان») و تعداد کل؛ تا migration گفتگوها اجرا نشده بی‌اثر
+      // گفتگوهای ویجت اُرکی: منتظر فروشنده (نشان رنگی «گفتگوی مشتریان») و تعداد کل؛ تا migration گفتگوها اجرا نشده بی‌اثر
       prisma.supportChat.count({ where: { status: "waiting", closedAt: null } }).catch(() => undefined),
       prisma.supportChat.count().catch(() => undefined),
     ]);

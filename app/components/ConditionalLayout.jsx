@@ -20,7 +20,7 @@ export default function ConditionalLayout({ children }) {
       <Header />
       <main className="flex-grow">{children}</main>
       <Footer />
-      {/* ارکی، دستیار هوشمند فروشگاه: دکمهٔ گوشهٔ پایین راست و پنل گفتگو (برای مدیر نمایش داده نمی‌شود) */}
+      {/* اُرکی، دستیار هوشمند فروشگاه: دکمهٔ گوشهٔ پایین راست و پنل گفتگو (برای مدیر نمایش داده نمی‌شود) */}
       <Assistant />
     </>
   );

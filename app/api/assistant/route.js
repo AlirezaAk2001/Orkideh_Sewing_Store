@@ -10,8 +10,8 @@ export const maxDuration = 120;
 const NO_STORE = { "Cache-Control": "no-store" };
 const bad = (error, status = 400) => NextResponse.json({ error }, { status });
 
-// ویجت ارکی، گفتگوی جاری مشتری (کاربر واردشده با توکن یا مهمان با هدر x-orki-guest).
-// GET: وضعیت ارکی (روشن بودن و موتور: rules یا claude) و پیام‌های گفتگو (?after=<id> فقط پیام‌های تازه؛ برای سرزدن ویجت وقتی منتظر جواب فروشنده است)
+// ویجت اُرکی، گفتگوی جاری مشتری (کاربر واردشده با توکن یا مهمان با هدر x-orki-guest).
+// GET: وضعیت اُرکی (روشن بودن و موتور: rules یا claude) و پیام‌های گفتگو (?after=<id> فقط پیام‌های تازه؛ برای سرزدن ویجت وقتی منتظر جواب فروشنده است)
 export async function GET(req) {
   try {
     const poll = limitByIp(req, "orki-read", 400, 600);
@@ -25,15 +25,15 @@ export async function GET(req) {
     const messages = chat ? await listMessages(chat.id, { after }) : [];
     return NextResponse.json({ enabled, engine, chat: shapeChat(chat), messages }, { headers: NO_STORE });
   } catch (error) {
-    console.error("ارکی: خطا در خواندن گفتگو:", error.message);
+    console.error("اُرکی: خطا در خواندن گفتگو:", error.message);
     return bad("دریافت گفتگو انجام نشد.", 500);
   }
 }
 
 // پیام تازهٔ مشتری. پاسخ یک جریان NDJSON است (هر خط یک رویداد JSON):
-//   user: پیام ذخیره‌شدهٔ مشتری | status: کاری که ارکی در حال انجامش است | delta: تکهٔ تازهٔ متن پاسخ | rewind: متن تا این‌جا (بعد از تکرار یک نوبت)
+//   user: پیام ذخیره‌شدهٔ مشتری | status: کاری که اُرکی در حال انجامش است | delta: تکهٔ تازهٔ متن پاسخ | rewind: متن تا این‌جا (بعد از تکرار یک نوبت)
 //   products: کارت‌های محصول | event: رویداد گفتگو (مثل درخواست اتصال به فروشنده) | done: پایان، با وضعیت گفتگو و پاسخ ذخیره‌شده | error: خطا
-// وقتی گفتگو دست فروشنده است (waiting / seller) ارکی جواب نمی‌دهد و پیام فقط برای فروشنده ذخیره می‌شود
+// وقتی گفتگو دست فروشنده است (waiting / seller) اُرکی جواب نمی‌دهد و پیام فقط برای فروشنده ذخیره می‌شود
 export async function POST(req) {
   const identity = await chatIdentity(req);
   if (!identity) return bad("شناسهٔ گفتگو نامعتبر است.");
@@ -62,7 +62,7 @@ export async function POST(req) {
     chat = await currentChat(identity, { create: true });
     userMessage = await addMessage(chat.id, { role: "user", content: text });
   } catch (error) {
-    console.error("ارکی: ذخیرهٔ پیام انجام نشد:", error.message);
+    console.error("اُرکی: ذخیرهٔ پیام انجام نشد:", error.message);
     return bad("فرستادن پیام انجام نشد.", 500);
   }
 
@@ -87,7 +87,7 @@ export async function POST(req) {
           send({ t: "event", message: shapeMessage(handoff.event) });
           send({ t: "done", chat: shapeChat(handoff.chat), message: null });
         } else if (!ready) {
-          // ارکی خاموش است: ویجت کارت «اتصال به فروشنده» را نشان می‌دهد
+          // اُرکی خاموش است: ویجت کارت «اتصال به فروشنده» را نشان می‌دهد
           send({ t: "done", chat: shapeChat(chat), message: null });
         } else {
           try {
@@ -101,7 +101,7 @@ export async function POST(req) {
           }
         }
       } catch (error) {
-        console.error("ارکی: خطا در گفتگو:", error.message);
+        console.error("اُرکی: خطا در گفتگو:", error.message);
         send({ t: "error", error: "پاسخ‌دادن با مشکل روبه‌رو شد؛ لطفاً دوباره تلاش کنید.", chat: shapeChat(chat) });
       }
       try {

@@ -8,7 +8,7 @@ import { engineInfo } from "@/lib/assistant/engine";
 const NO_STORE = { "Cache-Control": "no-store" };
 const fail = (error, status) => NextResponse.json({ error }, { status });
 
-// پرسش‌های بی‌جواب ارکی: پیام‌های مشتری که ارکی جوابی برایشان نداشت، یکی‌شده بر اساس متن (پرسش تکراری یک ردیف با شمار)، جدیدترین اول
+// پرسش‌های بی‌جواب اُرکی: پیام‌های مشتری که اُرکی جوابی برایشان نداشت، یکی‌شده بر اساس متن (پرسش تکراری یک ردیف با شمار)، جدیدترین اول
 async function unansweredGroups() {
   const rows = await prisma.supportMessage.findMany({
     where: { role: "user", unanswered: true },
@@ -30,7 +30,7 @@ async function unansweredGroups() {
   return { items: [...groups.values()].slice(0, 60), total: rows.length };
 }
 
-// صفحهٔ «پاسخ‌های آمادهٔ ارکی» پنل (فقط ادمین): همهٔ پاسخ‌ها (جدیدترین اول)، پرسش‌های بی‌جواب و وضعیت موتور
+// صفحهٔ «پاسخ‌های آمادهٔ اُرکی» پنل (فقط ادمین): همهٔ پاسخ‌ها (جدیدترین اول)، پرسش‌های بی‌جواب و وضعیت موتور
 export async function GET(req) {
   try {
     const auth = await requireAdmin(req);
@@ -39,7 +39,7 @@ export async function GET(req) {
     return NextResponse.json({ items: faqs.map(shapeFaq), unanswered, assistant: engineInfo(), limits: FAQ_LIMITS }, { headers: NO_STORE });
   } catch (error) {
     console.error("Error listing assistant answers:", error.message);
-    return fail("دریافت پاسخ‌های آماده انجام نشد. اگر migration تازهٔ ارکی را اجرا نکرده‌اید، اول آن را اجرا کنید.", 500);
+    return fail("دریافت پاسخ‌های آماده انجام نشد. اگر migration تازهٔ اُرکی را اجرا نکرده‌اید، اول آن را اجرا کنید.", 500);
   }
 }
 

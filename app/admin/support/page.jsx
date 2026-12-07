@@ -26,8 +26,8 @@ const TAB_DEFS = [
 
 const EMPTY = {
   live: { title: "گفتگویی منتظر شما نیست", hint: "وقتی مشتری بخواهد به فروشنده وصل شود، گفتگویش این‌جا می‌آید و شمارش آن کنار «گفتگوی مشتریان» در سایدبار دیده می‌شود." },
-  disliked: { title: "پاسخ دیسلایک‌شده‌ای نیست", hint: "گفتگوهایی که مشتری به پاسخ ارکی دیسلایک داده این‌جا جمع می‌شوند تا ببینید کجا کمک نکرده است." },
-  all: { title: "هنوز گفتگویی نیست", hint: "پرسش‌های مشتریان از ارکی (ویجت گوشهٔ پایین سایت) این‌جا دیده می‌شود." },
+  disliked: { title: "پاسخ دیسلایک‌شده‌ای نیست", hint: "گفتگوهایی که مشتری به پاسخ اُرکی دیسلایک داده این‌جا جمع می‌شوند تا ببینید کجا کمک نکرده است." },
+  all: { title: "هنوز گفتگویی نیست", hint: "پرسش‌های مشتریان از اُرکی (ویجت گوشهٔ پایین سایت) این‌جا دیده می‌شود." },
 };
 
 // صفحهٔ «گفتگوی مشتریان»: آمار کوتاه، فیلترها، فهرست گفتگوها و گفتگوی انتخاب‌شده کنار هم (روی گوشی یکی‌یکی). فهرست هر ۱۰ ثانیه تازه می‌شود
@@ -63,7 +63,7 @@ export default function AdminSupport() {
     return () => clearInterval(timer);
   }, [filter, load]);
 
-  // تغییر وضعیت از داخل گفتگو (پاسخ، بازگرداندن به ارکی): ردیف فهرست همان لحظه به‌روز می‌شود
+  // تغییر وضعیت از داخل گفتگو (پاسخ، بازگرداندن به اُرکی): ردیف فهرست همان لحظه به‌روز می‌شود
   const onChange = useCallback((chat) => {
     setData((d) => d && { ...d, items: d.items.map((it) => (it.id === chat.id ? { ...it, ...chat, preview: it.preview, messageCount: it.messageCount, unread: 0 } : it)) });
   }, []);
@@ -88,7 +88,7 @@ export default function AdminSupport() {
               <b>{fa(stats.waiting)}</b> گفتگو منتظر پاسخ شماست
             </>
           ) : (
-            "پرسش‌های مشتریان از ارکی و گفتگوهایی که به شما سپرده شده"
+            "پرسش‌های مشتریان از اُرکی و گفتگوهایی که به شما سپرده شده"
           )
         }
         actions={
@@ -96,11 +96,11 @@ export default function AdminSupport() {
             <>
               <span className="asp-ai" data-on={assistant.enabled || undefined} {...tip(engineHint(assistant), "bottom")}>
                 <Bot aria-hidden="true" />
-                {assistant.enabled ? "ارکی فعال است" : "ارکی خاموش است"}
+                {assistant.enabled ? "اُرکی فعال است" : "اُرکی خاموش است"}
               </span>
-              <Link href="/admin/support/faq" className="asp-faq-link" {...tip("پاسخ‌هایی که ارکی به پرسش‌های رایج می‌دهد، و پرسش‌هایی که جوابی برایشان نداشت", "bottom")}>
+              <Link href="/admin/support/faq" className="asp-faq-link" {...tip("پاسخ‌هایی که اُرکی به پرسش‌های رایج می‌دهد، و پرسش‌هایی که جوابی برایشان نداشت", "bottom")}>
                 <BookOpenText aria-hidden="true" />
-                پاسخ‌های آمادهٔ ارکی
+                پاسخ‌های آمادهٔ اُرکی
                 {stats?.unanswered > 0 && (
                   <span className="asp-faq-badge" aria-label={`${fa(stats.unanswered)} پرسش بی‌جواب`}>
                     {fa(stats.unanswered)}
@@ -122,7 +122,7 @@ export default function AdminSupport() {
               icon={Smile}
               tone="up"
               value={rated ? `${fa(Math.round((stats.likes / rated) * 100))}٪` : stats ? "—" : undefined}
-              label="رضایت از پاسخ‌های ارکی"
+              label="رضایت از پاسخ‌های اُرکی"
               hint={stats ? `${fa(stats.likes)} لایک و ${fa(stats.dislikes)} دیسلایک` : undefined}
             />
           </div>
@@ -155,7 +155,7 @@ export default function AdminSupport() {
             <Conversation key={picked} id={picked} onChange={onChange} onBack={() => setPicked(null)} />
           ) : (
             <section className="asp-pane asp-none hidden min-h-0 flex-col items-center justify-center md:flex" aria-label="گفتگو">
-              <EmptyState icon={MessagesSquare} title="یک گفتگو را انتخاب کنید" hint="پیام‌های مشتری، پاسخ‌های ارکی با لایک و دیسلایک مشتری و پاسخ‌های شما این‌جا دیده می‌شود." />
+              <EmptyState icon={MessagesSquare} title="یک گفتگو را انتخاب کنید" hint="پیام‌های مشتری، پاسخ‌های اُرکی با لایک و دیسلایک مشتری و پاسخ‌های شما این‌جا دیده می‌شود." />
             </section>
           )}
         </div>
@@ -164,7 +164,7 @@ export default function AdminSupport() {
   );
 }
 
-// راهنمای برچسب وضعیت ارکی: کدام موتور جواب می‌دهد (خود سایت یا Claude) یا چرا خاموش است
+// راهنمای برچسب وضعیت اُرکی: کدام موتور جواب می‌دهد (خود سایت یا Claude) یا چرا خاموش است
 function engineHint(assistant) {
   if (!assistant.enabled) return "ASSISTANT_DISABLED در .env روشن است؛ پیام‌های مشتریان مستقیم برای شما می‌آیند";
   if (assistant.engine === "claude") return `هوش مصنوعی Claude (مدل: ${assistant.model})`;

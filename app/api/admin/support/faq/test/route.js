@@ -4,7 +4,7 @@ import { MAX_MESSAGE_LENGTH } from "@/lib/assistant/config";
 import { invalidateFaqs } from "@/lib/assistant/faq";
 import { runRulesTurn } from "@/lib/assistant/rules";
 
-// «امتحان ارکی» در پنل: جواب موتور خود سایت به یک پرسش، بدون ذخیره در هیچ گفتگو و بدون شمردن استفادهٔ پاسخ آماده (مثل مشتری مهمان، بدون صفحهٔ محصول).
+// «امتحان اُرکی» در پنل: جواب موتور خود سایت به یک پرسش، بدون ذخیره در هیچ گفتگو و بدون شمردن استفادهٔ پاسخ آماده (مثل مشتری مهمان، بدون صفحهٔ محصول).
 // source می‌گوید جواب از کجا آمد (پاسخ آماده، جواب داخلی، جستجوی محصول یا «متوجه نشد»)
 export async function POST(req) {
   try {

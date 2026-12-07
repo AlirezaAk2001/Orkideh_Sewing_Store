@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { GUEST_KEY_PATTERN, STATUS } from "@/lib/assistant/config";
 
-// منطق ویجت ارکی: بارگذاری گفتگو، فرستادن پیام و خواندن پاسخ جریانی، بازخورد، اتصال به فروشنده، گفتگوی تازه، و سرزدن دوره‌ای وقتی گفتگو دست فروشنده است.
+// منطق ویجت اُرکی: بارگذاری گفتگو، فرستادن پیام و خواندن پاسخ جریانی، بازخورد، اتصال به فروشنده، گفتگوی تازه، و سرزدن دوره‌ای وقتی گفتگو دست فروشنده است.
 // مشتری مهمان با یک شناسهٔ تصادفی در localStorage شناخته می‌شود (هدر x-orki-guest) و کاربر واردشده با توکن؛ با ورود به حساب گفتگوی مهمانی به حسابش منتقل می‌شود.
 
 const GUEST_KEY = "orki:guest";
@@ -86,7 +86,7 @@ export function useAssistant({ open, userId, active }) {
   const [engine, setEngine] = useState(null); // rules (موتور خود سایت) یا claude (هوش مصنوعی)
   const [chat, setChat] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [live, setLive] = useState(null); // پاسخ در حال نوشتن ارکی: { content, products, status }
+  const [live, setLive] = useState(null); // پاسخ در حال نوشتن اُرکی: { content, products, steps: [{ text, done }] } (steps = مرحله‌های «فکر کردن»)
   const [busy, setBusy] = useState(false);
   const [unread, setUnread] = useState(0);
   // آخرین مقدارها برای سرزدن دوره‌ای و پاسخ‌های ناهمگام (بدون ساختن دوبارهٔ تایمرها)
@@ -182,7 +182,7 @@ export function useAssistant({ open, userId, active }) {
       const tempId = `tmp-${Date.now()}`;
       setMessages((list) => [...list, { id: tempId, role: "user", content: text, pending: true }]);
       const expectsReply = enabled && (chat?.status ?? STATUS.ai) === STATUS.ai;
-      setLive(expectsReply ? { content: "", products: null, status: null } : null);
+      setLive(expectsReply ? { content: "", products: null, steps: [] } : null);
 
       let content = "";
       let frame = 0;
@@ -217,7 +217,8 @@ export function useAssistant({ open, userId, active }) {
               setMessages((list) => list.map((m) => (m.id === tempId ? event.message : m)));
               break;
             case "status":
-              setLive((l) => (l ? { ...l, status: event.text } : l));
+              // مرحلهٔ تازهٔ «فکر کردن» (done = متن همان مرحله بعد از تمام شدن؛ موتور Claude آن را ندارد)
+              setLive((l) => (!l || l.steps.at(-1)?.text === event.text ? l : { ...l, steps: [...l.steps, { text: event.text, done: event.done ?? null }] }));
               break;
             case "delta":
               content += event.text;
