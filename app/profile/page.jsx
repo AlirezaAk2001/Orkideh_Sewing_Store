@@ -103,6 +103,10 @@ function ProfileView() {
   }, []);
 
   const [logoutOpen, setLogoutOpen] = useState(false);
+  // بعد از تأیید خروج تا رسیدن به صفحهٔ اصلی، نه لودینگ «در حال بارگذاری اطلاعات کاربر» نشان داده می‌شود و نه صفحهٔ خالی
+  const [leaving, setLeaving] = useState(false);
+  // آخرین تصویر پنل؛ بعد از خروج تا رسیدن به صفحهٔ اصلی همین نشان داده می‌شود
+  const frozen = useRef(null);
   const [askFav, setAskFav] = useState(null);
   const [leavingFav, setLeavingFav] = useState(null);
 
@@ -135,6 +139,17 @@ function ProfileView() {
     window.history.replaceState(null, "", tabHref(tab));
   }, [paid, currentUser, tab]);
 
+  // پیش‌بارگذاری صفحهٔ اصلی تا پس از تأیید خروج، انتقال بدون مکث انجام شود
+  useEffect(() => {
+    router.prefetch("/");
+  }, [router]);
+
+  // لودینگ هم‌قد خود پنل (همان min-height: calc(100vh - 5rem) در .pf که زیر هدر چسبانِ ۵rem است) تا وسط صفحه بنشیند، نه بالای آن
+  // به محض تأیید خروج، پنل فوراً از صفحه برداشته می‌شود تا اطلاعات کاربر تا رسیدن به صفحهٔ اصلی باقی نماند
+  if (leaving || loggedOut.current) {
+    return <PageLoader className="min-h-[calc(100vh-5rem)]" label="در حال انتقال به صفحه اصلی..." />;
+  }
+
   // لودینگ هم‌قد خود پنل (همان min-height: calc(100vh - 5rem) در .pf که زیر هدر چسبانِ ۵rem است) تا وسط صفحه بنشیند، نه بالای آن
   if (loading || !currentUser) {
     return <PageLoader className="min-h-[calc(100vh-5rem)]" label="در حال بارگذاری اطلاعات کاربر..." />;
@@ -155,12 +170,15 @@ function ProfileView() {
 
   const confirmLogout = async () => {
     setLogoutOpen(false);
+    setLeaving(true);
+    // ناوبری فوری با replace تا دکمهٔ برگشت مرورگر کاربر را به پروفایل برنگرداند
+    router.replace("/");
     try {
       await logout();
       toast.success("شما با موفقیت از حساب خود خارج شدید.");
-      router.push("/");
     } catch (error) {
       console.error("Logout error:", error);
+      setLeaving(false);
       toast.error("در خروج از حساب مشکلی پیش آمد.");
     }
   };
@@ -208,8 +226,9 @@ function ProfileView() {
     settings: <SettingsView user={currentUser} placedOrders={placed} onLogout={() => setLogoutOpen(true)} />,
   };
 
-  return (
-    <div className="pf" dir="rtl" data-tab={tab} onPointerMove={spotlight}>
+  // بدنهٔ پنل جدا از دیالوگ‌ها ساخته می‌شود تا بعد از خروج همین تصویر (بدون دیالوگ‌ها) نگه داشته و نشان داده شود
+  const page = (
+    <>
       <ProfileBackdrop />
 
       <Dock tab={tab} counts={counts} onNav={go} onLogout={() => setLogoutOpen(true)} />
@@ -221,6 +240,13 @@ function ProfileView() {
       </div>
 
       <TabBar tab={tab} counts={counts} onNav={go} />
+    </>
+  );
+  frozen.current = page;
+
+  return (
+    <div className="pf" dir="rtl" data-tab={tab} onPointerMove={spotlight}>
+      {page}
 
       <LogoutDialog open={logoutOpen} onClose={() => setLogoutOpen(false)} onConfirm={confirmLogout} title="خروج از حساب" confirmLabel="بله، خروج" icon={LogOut}>
         آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟

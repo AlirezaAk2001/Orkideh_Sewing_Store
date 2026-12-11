@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpenText, Bot, CircleHelp, FlaskConical, Package, PenLine, Play, Smile } from "lucide-react";
+import { BookOpenText, Bot, CircleHelp, FlaskConical, Package, PenLine, Play, Smile, X } from "lucide-react";
 import RichText from "@/app/components/assistant/RichText";
 import OrkiMark from "@/app/components/assistant/OrkiMark";
+import { tip } from "@/lib/tip";
 import { api } from "../../_ui/shared";
 
 // منبع جواب اُرکی (source.kind از موتور) با آیکون و رنگ
@@ -15,18 +16,23 @@ const SOURCES = {
   miss: { icon: CircleHelp, tone: "miss", prefix: "" },
 };
 
+// پرسش‌های نمونه برای حالت خالی؛ با کلیک در input می‌نشینند
+const EXAMPLES = ["گارانتی چرخ‌ها چه مدته؟", "ارسال رایگان دارید؟", "ساعت کاری فروشگاه به چه صورته؟", "مرجوعی کالا به چه صورته؟"];
+
 // «امتحان اُرکی»: یک پرسش دلخواه به موتور خود سایت (بدون ذخیره، مثل مشتری مهمان). نشان می‌دهد جواب از کجا آمد؛ اگر از پاسخ آماده بود دکمهٔ ویرایش همان،
 // و اگر بی‌جواب بود دکمهٔ نوشتن پاسخ برایش
 export default function TryBox({ onEdit, onWrite }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null); // { question, text, cards, source, unanswered } یا { error }
+  const [closing, setClosing] = useState(false);
 
   const run = async (e) => {
     e.preventDefault();
     const q = text.trim();
     if (!q || busy) return;
     setBusy(true);
+    setClosing(false);
     try {
       const r = await api("/api/admin/support/faq/test", { method: "POST", body: { text: q } });
       setResult({ ...r, question: q });
@@ -35,6 +41,17 @@ export default function TryBox({ onEdit, onWrite }) {
     } finally {
       setBusy(false);
     }
+  };
+
+  // بستن نتیجه: اول انیمیشن خروج (data-closing) پخش می‌شود، بعد نتیجه برداشته می‌شود
+  const close = () => {
+    if (closing) return;
+    const current = result;
+    setClosing(true);
+    setTimeout(() => {
+      setResult((r) => (r === current ? null : r));
+      setClosing(false);
+    }, 260);
   };
 
   const meta = result?.source ? SOURCES[result.source.kind] ?? SOURCES.intent : null;
@@ -52,7 +69,7 @@ export default function TryBox({ onEdit, onWrite }) {
         </div>
       </header>
       <form className="asf-try-form" onSubmit={run}>
-        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="مثلاً: گارانتی چرخ‌ها چقدره؟" aria-label="پرسش آزمایشی" />
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="مثلاً: گارانتی چرخ‌ها چه مدته؟" aria-label="پرسش آزمایشی" />
         <button type="submit" className="asf-btn asf-btn-primary" disabled={!text.trim() || busy}>
           <Play aria-hidden="true" />
           {busy ? "…" : "امتحان"}
@@ -60,12 +77,15 @@ export default function TryBox({ onEdit, onWrite }) {
       </form>
 
       {result && (
-        <div key={result.question + (result.text ?? result.error)} className="asf-try-result">
+        <div key={result.question + (result.text ?? result.error)} className="asf-try-result" data-closing={closing || undefined}>
+          <button type="button" className="asf-close btn-flat" onClick={close} aria-label="بستن نتیجه" {...tip("بستن نتیجه", "bottom")}>
+            <X aria-hidden="true" strokeWidth={2.6} />
+          </button>
           {result.error ? (
-            <p className="text-sm text-red-600">{result.error}</p>
+            <p className="pe-9 text-sm text-red-600">{result.error}</p>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 pe-9">
                 <span className="asf-source" data-tone={meta.tone}>
                   <SourceIcon aria-hidden="true" />
                   {result.source.kind === "miss" ? "متوجه نشد" : `${meta.prefix}: ${result.source.label}`}
@@ -108,6 +128,23 @@ export default function TryBox({ onEdit, onWrite }) {
               )}
             </>
           )}
+        </div>
+      )}
+
+      {!result && (
+        <div className="asf-un-empty" data-tone="try">
+          <span aria-hidden="true">
+            <FlaskConical />
+          </span>
+          <b>نتیجه این‌جا نشان داده می‌شود</b>
+          <p>جواب و منبع آن بعد از امتحان این‌جا می‌آید.</p>
+          <div className="asf-examples">
+            {EXAMPLES.map((q) => (
+              <button key={q} type="button" className="asf-example btn-flat" onClick={() => setText(q)}>
+                {q}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </section>

@@ -52,7 +52,7 @@ export default function FaqEditor({ faq, draft, fromQuestion = false, onClose, o
       onClose={saving ? undefined : onClose}
       dir="rtl"
       aria-labelledby="asf-editor-title"
-      PaperProps={{ sx: { borderRadius: "24px", width: "100%", maxWidth: 680, m: 2, boxShadow: "0 30px 70px -20px rgb(0 0 0 / 0.35)" } }}
+      PaperProps={{ sx: { overflow: "hidden", borderRadius: "24px", width: "100%", maxWidth: 680, m: 2, boxShadow: "0 30px 70px -20px rgb(0 0 0 / 0.35)" } }}
     >
       <form onSubmit={submit} noValidate className="asf-editor">
         <header className="asf-editor-head">
@@ -77,7 +77,7 @@ export default function FaqEditor({ faq, draft, fromQuestion = false, onClose, o
             label="پرسش نمونه"
             required
             maxLength={LIMITS.question}
-            placeholder="مثلاً: گارانتی چرخ‌ها چقدر است؟"
+            placeholder="مثلاً: گارانتی چرخ‌ها چه مدت است؟"
             value={question}
             error={tried ? errors.question : undefined}
             hint="همان‌طور که مشتری می‌پرسد؛ کلمه‌های مهمش هم به پیدا شدن این پاسخ کمک می‌کنند."

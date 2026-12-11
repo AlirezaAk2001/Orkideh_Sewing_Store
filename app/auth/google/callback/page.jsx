@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "../../../../lib/context";
 import toast from "react-hot-toast";
@@ -11,8 +11,12 @@ function GoogleCallbackContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { login } = useAuth();
+    const exchanged = useRef(false);
 
     useEffect(() => {
+        if (exchanged.current) return;
+        exchanged.current = true;
+
         const code = searchParams.get("code");
         if (!code) {
             toast.error("خطا در ورود با گوگل");

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { BookOpenText, MessagesSquare, Plus, Search, Trash2 } from "lucide-react";
+import { BookOpenText, CircleHelp, FlaskConical, MessagesSquare, Plus, Search, Trash2 } from "lucide-react";
 import PageHeader from "@/app/admin/_shell/PageHeader";
 import ConfirmDialog from "@/app/admin/_shell/ConfirmDialog";
 import EmptyState from "@/app/admin/_list/EmptyState";
@@ -28,6 +28,7 @@ export default function AdminAssistantAnswers() {
   const [query, setQuery] = useState("");
   const [editor, setEditor] = useState(null); // { faq?, draft?, resolveIds? }
   const [removing, setRemoving] = useState(null);
+  const [sideTab, setSideTab] = useState("try");
   const [now, setNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
@@ -181,19 +182,35 @@ export default function AdminAssistantAnswers() {
         </section>
 
         <div className="asf-side">
-          <TryBox
-            onEdit={(id) => {
-              const faq = items?.find((f) => f.id === id);
-              if (faq) setEditor({ faq });
-            }}
-            onWrite={(text) => setEditor({ draft: { question: text } })}
-          />
-          <Unanswered
-            groups={data?.unanswered?.items ?? null}
-            now={now}
-            onWrite={(group) => setEditor({ draft: { question: group.text }, resolveIds: group.ids })}
-            onDismiss={dismiss}
-          />
+          <div className="asf-tabs" role="tablist" aria-label="ابزارهای کناری">
+            <button type="button" role="tab" id="asf-tab-try" aria-selected={sideTab === "try"} aria-controls="asf-panel-try" className="asf-tab btn-flat" onClick={() => setSideTab("try")}>
+              <FlaskConical aria-hidden="true" />
+              امتحان اُرکی
+            </button>
+            <button type="button" role="tab" id="asf-tab-un" aria-selected={sideTab === "un"} aria-controls="asf-panel-un" className="asf-tab btn-flat" onClick={() => setSideTab("un")}>
+              <CircleHelp aria-hidden="true" />
+              پرسش‌های بی‌جواب
+              {pending > 0 && <span className="asp-faq-badge">{fa(pending)}</span>}
+            </button>
+          </div>
+
+          <div id="asf-panel-try" role="tabpanel" aria-labelledby="asf-tab-try" className="asf-tabpanel" hidden={sideTab !== "try"}>
+            <TryBox
+              onEdit={(id) => {
+                const faq = items?.find((f) => f.id === id);
+                if (faq) setEditor({ faq });
+              }}
+              onWrite={(text) => setEditor({ draft: { question: text } })}
+            />
+          </div>
+          <div id="asf-panel-un" role="tabpanel" aria-labelledby="asf-tab-un" className="asf-tabpanel" hidden={sideTab !== "un"}>
+            <Unanswered
+              groups={data?.unanswered?.items ?? null}
+              now={now}
+              onWrite={(group) => setEditor({ draft: { question: group.text }, resolveIds: group.ids })}
+              onDismiss={dismiss}
+            />
+          </div>
         </div>
       </div>
 

@@ -2,7 +2,7 @@
    رنگ‌ها همان خانوادهٔ ویجت اُرکی: صورتی تا بنفش برای پاسخ‌ها، کهربایی برای پرسش‌های بی‌جواب، بنفش برای «امتحان اُرکی» */
 
 /* ═════════ چیدمان ═════════
-   از lg به بالا: فهرست پاسخ‌ها و ستون کناری (امتحان + بی‌جواب‌ها) کنار هم و هم‌ارتفاع ناحیهٔ محتوا (100cqh)؛ زیر lg زیر هم با ارتفاع آزاد و ستون کناری اول */
+   از lg به بالا: فهرست پاسخ‌ها و ستون کناری (تب‌های امتحان و بی‌جواب‌ها) کنار هم و هم‌ارتفاع ناحیهٔ محتوا (100cqh)؛ زیر lg زیر هم با ارتفاع آزاد و ستون کناری اول */
 .asf-grid {
   display: flex;
   flex-direction: column;
@@ -19,6 +19,63 @@
 .asf-un-pane {
   max-height: 30rem;
 }
+
+/* تب‌های ستون کناری: امتحان اُرکی / پرسش‌های بی‌جواب */
+.asf-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(80 30 90 / 0.08);
+}
+.asf-tab {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 12px;
+  color: var(--color-gray-500);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.asf-tab svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.asf-tab:hover {
+  background: var(--color-gray-50);
+}
+.asf-tab[aria-selected="true"] {
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+  box-shadow: inset 0 0 0 1px var(--color-brand-100);
+}
+.asf-tabpanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.asf-tabpanel[hidden] {
+  display: none;
+}
+
+/* قاب «امتحان اُرکی» ستونی است تا حالت خالی بتواند باقی ارتفاع را بگیرد و وسط‌چین شود */
+.asf-try {
+  display: flex;
+  flex-direction: column;
+}
+
 @media (min-width: 64rem) {
   .asf-grid {
     display: grid;
@@ -29,13 +86,32 @@
   }
   .asf-side {
     order: 0;
+    overflow-y: auto;
+    padding: 2px; /* تا حلقهٔ box-shadow کارت‌ها بریده نشود */
+    margin: -2px;
+    direction: ltr;
+  }
+  .asf-side > * {
+    direction: rtl;
+  }
+  .asf-tabpanel {
+    flex: 1;
   }
   .asf-try {
-    flex: none;
+    flex: 1 0 auto; /* فضا را پر می‌کند، ولی با نتیجهٔ بلند بزرگ می‌شود و ستون اسکرول می‌خورد */
   }
   .asf-un-pane {
-    flex: 1;
+    flex: 1 0 16rem; /* هیچ‌وقت کوچک‌تر از ۱۶rem نمی‌شود، ولی فضای خالی را پر می‌کند */
     max-height: none;
+  }
+  /* سقف ارتفاع حباب پاسخ در کارت امتحان؛ چیپ منبع و دکمهٔ «نوشتن پاسخ» همیشه دیده می‌شوند (اختیاری) */
+  .asf-try-result .asf-bubble {
+    max-height: 11rem;
+    overflow-y: auto;
+    direction: ltr;
+  }
+  .asf-try-result .asf-bubble > * {
+    direction: rtl;
   }
 }
 
@@ -61,6 +137,14 @@
 .asf-add:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* اسکرول‌بار سمت راست برای ScrollArea (ظرف اسکرول ltr، محتوای داخلش rtl) */
+.asf-sbr {
+  direction: ltr;
+}
+.asf-sbr-in {
+  direction: rtl;
 }
 
 /* ═════════ فهرست پاسخ‌ها ═════════ */
@@ -313,8 +397,62 @@
     0 0 0 4px rgb(167 139 250 / 0.18);
 }
 .asf-try-result {
+  position: relative;
   padding: 0 14px 14px;
 }
+
+/* دکمهٔ بستن نتیجهٔ امتحان: همان گرادیان دکمهٔ «امتحان» */
+.asf-close {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--color-brand-600), #c026d3);
+  box-shadow:
+    0 8px 16px -8px rgb(190 24 93 / 0.8),
+    inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  cursor: pointer;
+  transition:
+    scale 0.2s,
+    rotate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s,
+    filter 0.2s;
+}
+.asf-close::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.asf-close svg {
+  width: 15px;
+  height: 15px;
+}
+.asf-close:hover {
+  rotate: 90deg;
+  scale: 1.1;
+  filter: brightness(1.06);
+  box-shadow:
+    0 12px 22px -8px rgb(190 24 93 / 0.9),
+    inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+.asf-close:active {
+  scale: 0.9;
+}
+.asf-close:focus-visible {
+  outline: 2px solid #c026d3;
+  outline-offset: 2px;
+}
+.asf-try-result[data-closing] {
+  pointer-events: none;
+}
+
 .asf-source {
   display: inline-flex;
   align-items: center;
@@ -478,18 +616,23 @@
   width: 13px;
   height: 13px;
 }
+
+/* حالت خالی (هم برای «پرسش بی‌جوابی نیست» و هم برای «امتحان اُرکی» پیش از اولین نتیجه): تمام ارتفاع قاب را می‌گیرد و وسط‌چین است */
 .asf-un-empty {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 26px 18px 30px;
+  padding: 26px 18px 56px;
   color: var(--color-gray-500);
   font-size: 12.5px;
   line-height: 1.8;
   text-align: center;
 }
 .asf-un-empty > span {
+  position: relative;
   display: grid;
   place-items: center;
   width: 46px;
@@ -500,13 +643,61 @@
   background: #ecfdf5;
   box-shadow: 0 0 0 6px rgb(236 253 245 / 0.6);
 }
+/* حلقهٔ پالس: المانی جدا که فقط scale و opacity آن انیمیشن می‌گیرد (بدون نویز box-shadow)؛ رنگش از currentColor می‌آید */
+.asf-un-empty > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
 .asf-un-empty > span svg {
   width: 22px;
   height: 22px;
 }
+.asf-un-empty[data-tone="try"] > span {
+  color: #7c3aed;
+  background: #f5f3ff;
+  box-shadow: 0 0 0 6px rgb(245 243 255 / 0.7);
+}
+.asf-un-empty[data-tone="try"] > p {
+  white-space: nowrap;
+}
 .asf-un-empty b {
   color: var(--color-gray-800);
   font-size: 14px;
+}
+
+/* پرسش‌های نمونه در حالت خالی امتحان */
+.asf-examples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+.asf-example {
+  padding: 0 12px;
+  height: 30px;
+  border-radius: 999px;
+  color: #6d28d9;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f5f3ff;
+  box-shadow: inset 0 0 0 1px #ddd6fe;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    translate 0.2s;
+}
+.asf-example:hover {
+  background: #ede9fe;
+  translate: 0 -2px;
+}
+.asf-example:active {
+  translate: 0 0;
 }
 
 /* ═════════ دکمه‌های کوچک ═════════ */
@@ -565,6 +756,7 @@
    پنجرهٔ MUI ستونی است و حداکثر هم‌قد صفحه؛ فقط بدنه اسکرول می‌خورد و سربرگ و دکمه‌ها سر جایشان می‌مانند */
 .asf-editor {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
 }
@@ -618,6 +810,14 @@
   display: grid;
   gap: 20px;
   padding: 22px 22px 18px;
+  flex: 1 1 auto;            /* اضافه شد */
+  min-height: 0;             /* اضافه شد */
+  overflow-y: auto;          /* اضافه شد: فقط بدنه اسکرول می‌خورد */
+  overscroll-behavior: contain;
+  direction: ltr;            /* اسکرول‌بار سمت راست */
+}
+.asf-editor-body > * {
+  direction: rtl;
 }
 .asf-editor-foot {
   display: flex;
@@ -646,6 +846,59 @@
   .asf-kw-pop {
     animation: asf-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
   }
+
+  /* ورود پنل هر تب: خود قاب فقط محو و کمی بزرگ می‌شود (جابه‌جایی نمی‌کند تا نوار اسکرول ستون برای لحظه‌ای ظاهر نشود)؛
+     حرکت از پایین به بالا برای محتوای داخل قاب است که overflow: hidden آن را نگه می‌دارد */
+  .asf-tabpanel > .asp-pane {
+    transform-origin: top center;
+    animation: asf-fade 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+  .asf-tabpanel .asf-side-ic {
+    animation: asf-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s backwards;
+  }
+  .asf-un-pane .asf-count {
+    animation: asf-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s backwards;
+  }
+  .asf-try-form {
+    animation: asf-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.12s backwards;
+  }
+
+  /* پرسش‌های بی‌جواب: آیتم‌ها با فاصله از پایین می‌آیند */
+  .asf-un {
+    animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+  }
+
+  /* حالت خالی: آیکون جهش می‌کند، حلقهٔ نرم پخش می‌شود، تیک کشیده می‌شود و متن‌ها پشت‌سرهم بالا می‌آیند */
+  .asf-un-empty > span {
+    animation: asf-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s backwards;
+  }
+  .asf-un-empty > span::after {
+    animation: asf-pulse 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) 1s infinite;
+  }
+  .asf-un-empty:not([data-tone]) > span svg path {
+    stroke-dasharray: 30;
+    animation: asf-draw 0.5s ease 0.5s backwards;
+  }
+  .asf-un-empty > b {
+    animation: asf-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.28s backwards;
+  }
+  .asf-un-empty > p {
+    animation: asf-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.36s backwards;
+  }
+    .asf-examples {
+    animation: asf-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.44s backwards;
+  }
+
+  /* دکمهٔ بستن: با نتیجه جهش می‌کند، با هاور حلقهٔ نرم پخش می‌کند، و نتیجه موقع بستن پایین می‌نشیند */
+  .asf-close {
+    animation: asf-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s backwards;
+  }
+  .asf-close:hover::after {
+    animation: asf-ring 0.9s ease-out infinite;
+  }
+  .asf-try-result[data-closing] {
+    animation: asf-out 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
 }
 @keyframes asf-in {
   from {
@@ -657,5 +910,42 @@
   from {
     opacity: 0;
     scale: 0.7;
+  }
+}
+@keyframes asf-fade {
+  from {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes asf-out {
+  to {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.97;
+  }
+}
+@keyframes asf-ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(192 38 211 / 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 10px rgb(192 38 211 / 0);
+  }
+}
+@keyframes asf-pulse {
+  0% {
+    opacity: 0.5;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+@keyframes asf-draw {
+  from {
+    stroke-dashoffset: 30;
   }
 }

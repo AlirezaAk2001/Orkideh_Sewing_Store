@@ -36,10 +36,10 @@ export default function Unanswered({ groups, now, onWrite, onDismiss }) {
           <p>هر پرسشی که اُرکی جوابی برایش نداشته باشد این‌جا می‌آید.</p>
         </div>
       ) : (
-        <ScrollArea className="min-h-0 flex-1" innerClassName="p-2.5">
+        <ScrollArea className="min-h-0 flex-1 asf-sbr" innerClassName="p-2.5 asf-sbr-in">
           <ul className="flex flex-col gap-2">
-            {groups.map((g) => (
-              <li key={g.key} className="asf-un">
+            {groups.map((g, i) => (
+              <li key={g.key} className="asf-un" style={{ "--i": Math.min(i, 8) }}>
                 <p className="asf-un-text">{g.text}</p>
                 <div className="asf-un-meta">
                   {g.count > 1 && <b>{fa(g.count)} بار پرسیده شده</b>}

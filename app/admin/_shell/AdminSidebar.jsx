@@ -16,12 +16,14 @@ const fa = (n) => Number(n).toLocaleString("fa-IR");
 // ترتیب آیتم‌ها در منو (برای تأخیر ورود پلکانی)
 const ORDER = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href));
 
+// ارتفاع ردیف با ارتفاع پنجره کم و زیاد می‌شود: ۴۴ پیکسل در پنجرهٔ بلند تا ۳۶ پیکسل در پنجرهٔ کوتاه، تا همهٔ ردیف‌ها بی‌اسکرول جا شوند
+const ROW_H = "h-[clamp(2.25rem,calc((100dvh_-_19rem)/11),2.75rem)]";
 // همهٔ ردیف‌های منو یک قالب دارند: آیکون ۲۰ پیکسلی همیشه در همان جای خودش می‌ماند (با عرض جمع‌شده درست وسط می‌افتد: ۱۲ + ۱۶ پیکسل از لبه)،
 // فقط برچسب با کم‌رنگ‌شدن کنار می‌رود و از لبه بریده می‌شود
 const ITEM =
-  "btn-flat group relative flex h-11 w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-4 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
+  `btn-flat group relative flex ${ROW_H} w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-4 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500`;
 // ردیف حساب پایین سایدبار: همان قالب ردیف‌ها، فقط بلندتر (دو خط) و با فاصلهٔ کمتر تا کاشی ۳۶ پیکسلی‌اش در حالت جمع‌شده وسط بیفتد
-const ACCOUNT_ROW = ITEM.replace(" h-11 ", " h-14 ").replace(" px-4 ", " px-2 ");
+const ACCOUNT_ROW = ITEM.replace(` ${ROW_H} `, " h-14 ").replace(" px-4 ", " px-2 ");
 const ICON = "grid shrink-0 place-items-center transition-transform duration-200 group-hover:scale-110";
 // راهنمای آیتم‌ها فقط در حالت جمع‌شده است (برچسب دیده نمی‌شود): بالای آیکون و به‌اندازهٔ عرض خود سایدبار (کلاس app-tip--rail در globals.css)، تا روی کارت‌های کنار پنل نیفتد.
 // در حالت باز راهنما نیست چون نام هر آیتم روی خودش نوشته شده
