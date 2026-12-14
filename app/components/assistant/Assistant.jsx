@@ -25,7 +25,7 @@ const GREET_FOR_MS = 12000;
 const fa = (n) => Number(n).toLocaleString("fa-IR");
 const isPhone = () => window.matchMedia("(max-width: 40rem)").matches;
 
-export default function Assistant() {
+export default function Assistant({ children }) {
   const pathname = usePathname();
   const { currentUser, loading } = useAuth();
   const hidden = pathname === "/maintenance" || Boolean(currentUser?.is_admin);
@@ -96,7 +96,7 @@ export default function Assistant() {
     if (hidden) setOpen(false);
   }, [hidden]);
 
-  if (hidden) return null;
+  if (hidden) return children ?? null;
 
   const unread = open ? 0 : bot.unread;
   const label = open ? `بستن گفتگو با ${ASSISTANT_NAME}` : unread ? `${fa(unread)} پیام تازه از فروشنده` : `گفتگو با ${ASSISTANT_NAME}، دستیار هوشمند فروشگاه`;
@@ -148,6 +148,7 @@ export default function Assistant() {
           </span>
         )}
       </button>
+      {children}
     </div>
   );
 }

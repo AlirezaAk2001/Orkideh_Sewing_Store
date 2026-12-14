@@ -1,11 +1,15 @@
 "use client";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
+import BackToTop from "./BackToTop";
 import Header from "./Header";
 import Footer from "./Footer";
 import Assistant from "./assistant/Assistant";
 
 export default function ConditionalLayout({ children }) {
   const pathname = usePathname();
+  const mainRef = useRef(null);
+  const showBackToTop = pathname === "/" || pathname === "/products" || /^\/categories\/[^/]+\/?$/.test(pathname);
   const isAdmin = pathname?.startsWith("/admin");
 
   // لایهٔ ادمین خودش <main> دارد؛ دور آن <main> دوم نمی‌پیچیم تا تودرتو نشود
@@ -25,10 +29,12 @@ export default function ConditionalLayout({ children }) {
   return (
     <>
       <Header />
-      <main className="flex-grow">{children}</main>
+      <main ref={mainRef} tabIndex={showBackToTop ? -1 : undefined} className="flex-grow">{children}</main>
       <Footer />
       {/* اُرکی، دستیار هوشمند فروشگاه: دکمهٔ گوشهٔ پایین راست و پنل گفتگو */}
-      <Assistant />
+      <Assistant>
+        {showBackToTop && <BackToTop key={pathname} mainRef={mainRef} />}
+      </Assistant>
     </>
   );
 }
