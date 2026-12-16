@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { requireUser } from "@/lib/auth";
 import { tracksStock } from "@/lib/stock";
 import { getMerchant, zibalVerify } from "@/lib/zibal";
 import { limitByIp, tooManyRequests } from "@/lib/rateLimit";
@@ -29,9 +30,6 @@ export async function POST(req) {
     return NextResponse.json({ error: "شناسه تراکنش الزامی است" }, { status: 400 });
   }
 
-  const alreadyDone = () =>
-    NextResponse.json({ result: 100, message: "این پرداخت قبلاً تأیید شده است", already: true });
-
   try {
     const order = await prisma.order.findUnique({
       where: { paymentTrackId: trackId },
@@ -42,16 +40,44 @@ export async function POST(req) {
       return NextResponse.json({ error: "تراکنشی با این شناسه یافت نشد" }, { status: 404 });
     }
 
-    // قبلاً تکمیل شده (رفرش صفحه، کلیک دوباره، ...): بدون هیچ اثر جانبی موفق برمی‌گردد
-    if (order.status !== "pending") return alreadyDone();
-
-    // اگر وسط کار درخواست هم‌زمان دیگری سفارش را تکمیل کرده باشد، خطا نیست
-    const completedMeanwhile = async () => {
-      const fresh = await prisma.order.findUnique({ where: { id: order.id }, select: { status: true } });
-      return fresh && fresh.status !== "pending";
+    const merchant = getMerchant();
+    // تأیید درگاه به نشست مرورگر وابسته نیست. فقط صاحب سفارش می‌تواند جزئیات فیش را بگیرد.
+    const success = async (already) => {
+      const auth = req.headers.has("authorization") ? await requireUser(req) : null;
+      const response = {
+        result: 100,
+        message: already ? "این پرداخت قبلاً تأیید شده است" : "پرداخت موفق",
+        already,
+        receipt: null,
+      };
+      if (auth?.user?.id === order.userId) {
+        response.orderId = order.id;
+        response.receipt = {
+          orderId: order.id,
+          paymentTrackId: order.paymentTrackId,
+          totalPrice: order.totalPrice,
+          createdAt: order.createdAt,
+          itemCount: order.OrderItems.reduce((sum, item) => sum + item.quantity, 0),
+          shippingMethod: order.shippingMethod,
+          shippingCost: order.shippingCost,
+          testMode: merchant === "zibal",
+        };
+      }
+      return NextResponse.json(response, { headers: { "Cache-Control": "private, no-store" } });
     };
 
-    const merchant = getMerchant();
+    const paidStatuses = ["processing", "delivered", "returned"];
+    if (paidStatuses.includes(order.status)) return success(true);
+    if (order.status !== "pending") {
+      return NextResponse.json({ error: "این سفارش قابل پرداخت نیست" }, { status: 409 });
+    }
+
+    // درخواست هم‌زمان فقط در صورتی موفق است که همین تراکنش روی همین سفارش تکمیل شده باشد.
+    const completedMeanwhile = () => prisma.order.findFirst({
+      where: { id: order.id, paymentTrackId: trackId, status: { in: paidStatuses } },
+      select: { id: true },
+    });
+
     if (!merchant) {
       console.error("ZIBAL_MERCHANT_ID تنظیم نشده است");
       return NextResponse.json({ error: "درگاه پرداخت پیکربندی نشده است" }, { status: 500 });
@@ -61,7 +87,7 @@ export async function POST(req) {
 
     // 100 = تأیید شد، 201 = قبلاً (توسط خود ما) تأیید شده؛ در هر دو حالت باید با سفارش بخواند
     if (data.result !== 100 && data.result !== 201) {
-      if (await completedMeanwhile()) return alreadyDone();
+      if (await completedMeanwhile()) return success(true);
       return NextResponse.json(
         { result: data.result, error: data.message || "پرداخت تأیید نشد" },
         { status: 400 }
@@ -74,7 +100,7 @@ export async function POST(req) {
       data.orderId === undefined || data.orderId === null || String(data.orderId) === String(order.id);
 
     if (paid !== expected || !sameOrder) {
-      if (await completedMeanwhile()) return alreadyDone();
+      if (await completedMeanwhile()) return success(true);
       console.error("⚠️ مبلغ یا شناسهٔ سفارش پرداخت با سفارش نمی‌خواند؛ سفارش تکمیل نشد:", {
         orderId: order.id,
         trackId,
@@ -90,7 +116,7 @@ export async function POST(req) {
 
     const completed = await prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
-        where: { id: order.id, status: "pending" },
+        where: { id: order.id, paymentTrackId: trackId, status: "pending" },
         data: { status: "processing" },
       });
       if (count === 0) return false; // درخواست هم‌زمان دیگری سفارش را تکمیل کرد
@@ -121,8 +147,10 @@ export async function POST(req) {
       return true;
     });
 
-    if (!completed) return alreadyDone();
-    return NextResponse.json({ result: 100, message: "پرداخت موفق ✅", orderId: order.id });
+    if (!completed && !(await completedMeanwhile())) {
+      return NextResponse.json({ error: "وضعیت سفارش تغییر کرده است. با پشتیبانی تماس بگیرید." }, { status: 409 });
+    }
+    return success(!completed);
   } catch (error) {
     console.error("Verify error:", error.response?.data || error.message);
     const gatewayDown = Boolean(error.isAxiosError);

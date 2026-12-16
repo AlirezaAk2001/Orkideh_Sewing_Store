@@ -56,6 +56,7 @@ export function haystack(order) {
     order.phoneNumber,
     order.userOrderNumber,
     order.id,
+    order.status !== "pending" ? order.paymentTrackId : null,
     formatAddress(order.Address),
     order.Address?.postalCode,
     order.shippingMethod,

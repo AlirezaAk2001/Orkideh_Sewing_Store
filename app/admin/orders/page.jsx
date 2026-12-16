@@ -226,7 +226,7 @@ export default function AdminOrders() {
       <div className="admin-page-in flex shrink-0 flex-wrap items-center justify-between gap-3" style={{ "--i": 4 }}>
         <ExpandSearch
           label="جستجوی سفارش‌ها"
-          placeholder="جستجو بر اساس نام کاربر، شماره تماس، نام کالا، آدرس سفارش، کد پستی..."
+          placeholder="جستجو با کد پیگیری سفارش یا پرداخت، نام کاربر، تلفن، کالا یا آدرس…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onClear={() => setQuery("")}

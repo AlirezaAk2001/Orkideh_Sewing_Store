@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, LogIn, MailCheck, RefreshCw, UserPlus } from "lucide-react";
+import SuccessMark from "../SuccessMark";
 
 // تکه‌های ظاهری کارت تأیید ایمیل (VerifyPage.jsx)؛ استایل و حرکتشان در verify.css
 
@@ -109,21 +110,11 @@ export function ResendButton({ cooldown, total, sending, onClick }) {
   );
 }
 
-const CONFETTI = ["var(--color-brand-500)", "#10b981", "#f59e0b"];
-
 // نمای موفقیت: تیک کشیده می‌شود، تکه‌بخیه‌های رنگی بیرون می‌پرند و نوار تا لحظهٔ رفتن به صفحهٔ ورود پر می‌شود (ms همان تأخیر واقعی انتقال)
 export function VerifySuccess({ ms }) {
   return (
     <div className="vf-done" role="status">
-      <span className="vf-done-mark" aria-hidden="true">
-        {Array.from({ length: 12 }, (_, i) => (
-          <i key={i} style={{ "--a": `${i * 30}deg`, background: CONFETTI[i % CONFETTI.length] }} />
-        ))}
-        <svg viewBox="0 0 52 52" fill="none">
-          <circle className="vf-done-disc" cx="26" cy="26" r="24" />
-          <path className="vf-done-tick" d="M15.5 27l7 7L37 19.5" pathLength="1" />
-        </svg>
-      </span>
+      <SuccessMark />
       <p className="vf-done-title">ایمیل شما تأیید شد!</p>
       <p className="vf-done-text">در حال انتقال به صفحهٔ ورود…</p>
       <span className="vf-done-bar" aria-hidden="true">

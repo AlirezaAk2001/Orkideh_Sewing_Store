@@ -1,0 +1,328 @@
+.pay-page {
+  --pay-ink: #301f36;
+  --pay-muted: #716779;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  min-height: 100dvh;
+  overflow: clip;
+  padding: clamp(1rem, 4vh, 3rem) 1rem;
+  color: var(--pay-ink);
+  background:
+    radial-gradient(ellipse at 87% 0%, #fce1ed 0, transparent 50%),
+    radial-gradient(ellipse at 2% 92%, #ece3ff 0, transparent 46%),
+    #fcf8fb;
+}
+
+/* دوختِ زمینه، با فاصله از خود رسید */
+.pay-page::before,
+.pay-page::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 66vw;
+  height: 56vh;
+  border-radius: 50%;
+  border: 2px dashed #d842862f;
+  outline: 1px solid #d842861a;
+  outline-offset: 9px;
+  transform: rotate(-24deg);
+}
+.pay-page::before {
+  top: -25vh;
+  left: -20vw;
+}
+.pay-page::after {
+  bottom: -27vh;
+  right: -24vw;
+}
+
+.pay-receipt {
+  --gutter: clamp(1.05rem, 5vw, 2rem);
+  position: relative;
+  width: min(100%, 31.5rem);
+  min-width: 0;
+  padding: 1.35rem var(--gutter) 1.75rem;
+  border-radius: 1.75rem;
+  background: linear-gradient(175deg, #fff8fc, white 25%);
+  box-shadow:
+    0 30px 75px -30px #6b325a40,
+    0 8px 18px -8px #70194d12,
+    0 0 0 1px #fff;
+}
+
+.pay-head,
+.pay-brand,
+.pay-test,
+.pay-total,
+.pay-row,
+.pay-row dt,
+.pay-row dd,
+.pay-dashboard {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.pay-head,
+.pay-total,
+.pay-row {
+  justify-content: space-between;
+}
+
+.pay-brand {
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.pay-test {
+  flex-shrink: 0;
+  padding: 0.3rem 0.65rem;
+  gap: 0.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-brand-100);
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.pay-success {
+  padding: 1.75rem 0 1.3rem;
+  text-align: center;
+}
+
+.pay-mark {
+  --success-size: 5.5rem;
+  /* رسم تیک پس از ۰٫۵۵ ثانیه شروع می‌شود و ۰٫۴۵ ثانیه طول می‌کشد. */
+  --pay-drawn: 1s;
+  position: relative;
+  width: var(--success-size);
+  margin: 0 auto 1.5rem;
+}
+
+.pay-mark::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #def9ef, 0 0 0 10px #f1fcf8;
+}
+
+.pay-orbit {
+  position: absolute;
+  inset: -18.5%;
+  rotate: -45deg;
+  pointer-events: none;
+}
+.pay-orbit svg,
+.pay-orbit::before,
+.pay-orbit::after {
+  position: absolute;
+  translate: -50% -50%;
+}
+.pay-orbit svg {
+  fill: currentColor;
+  stroke-width: 1.25;
+}
+.pay-orbit svg:first-child {
+  left: 50%;
+  top: 0;
+  color: var(--color-brand-400);
+}
+.pay-orbit svg:last-child {
+  left: 50%;
+  top: 100%;
+  color: #e6ac46;
+}
+.pay-orbit::before,
+.pay-orbit::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.pay-orbit::before {
+  left: 0;
+  top: 50%;
+  background: #d7adf7;
+}
+.pay-orbit::after {
+  left: 100%;
+  top: 50%;
+  background: #64d9bd;
+}
+
+.pay-success h1 {
+  font-size: clamp(1.4rem, 5vw, 1.65rem);
+  font-weight: 900;
+}
+.pay-success p {
+  margin-top: 0.3rem;
+  color: var(--pay-muted);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+.pay-total {
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  color: #14624d;
+  background: linear-gradient(105deg, #e1f8ef, #f3fcf8);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.pay-total strong {
+  margin-inline-start: auto;
+  font-size: clamp(1.15rem, 4vw, 1.4rem);
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+.pay-total small {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pay-seam {
+  position: relative;
+  margin: 1.4rem calc(-1 * var(--gutter));
+  height: 1px;
+  background: repeating-linear-gradient(to right, #e2d9e3 0 6px, transparent 6px 11px);
+}
+.pay-seam::before,
+.pay-seam::after {
+  content: "";
+  position: absolute;
+  top: -0.65rem;
+  width: 0.7rem;
+  height: 1.3rem;
+  background: #f9f4fb;
+  box-shadow: inset 0 1px 5px #70205610;
+}
+.pay-seam::before {
+  right: -1px;
+  border-radius: 1rem 0 0 1rem;
+}
+.pay-seam::after {
+  left: -1px;
+  border-radius: 0 1rem 1rem 0;
+}
+
+.pay-details {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.85rem;
+}
+.pay-row {
+  min-height: 2.85rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0;
+  gap: 0.3rem 0.65rem;
+}
+.pay-row + .pay-row {
+  border-top: 1px solid #f3eef4;
+}
+.pay-row dt {
+  color: var(--pay-muted);
+}
+.pay-row dt svg {
+  color: var(--color-brand-600);
+}
+.pay-row dd {
+  min-width: 0;
+  margin-inline-start: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.pay-row bdi {
+  user-select: all;
+  font-size: 0.95rem;
+  letter-spacing: 0.035em;
+}
+.pay-row button {
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-brand-700);
+  background: var(--color-brand-50);
+}
+.pay-dashboard {
+  width: 100%;
+  justify-content: center;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background: linear-gradient(115deg, var(--color-brand-700), var(--color-brand-600));
+  box-shadow: inset 0 1px 1px #ffffff50, 0 9px 18px -9px #bd175c88;
+  color: white;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+.pay-dashboard svg:last-child {
+  margin-inline-start: auto;
+}
+.pay-dashboard:focus-visible {
+  outline: 3px solid var(--color-brand-400);
+  outline-offset: 4px;
+}
+.pay-dashboard:hover {
+  background: var(--color-brand-700);
+}
+
+@media (max-width: 26rem) {
+  .pay-receipt { padding-block: 1rem 1.15rem; }
+  .pay-brand, .pay-success p, .pay-total, .pay-details { font-size: 0.79rem; }
+  .pay-total { padding: 0.7rem; }
+  .pay-row dt { gap: 0.3rem; }
+  .pay-row dd { gap: 0.25rem; }
+}
+
+@media (max-height: 46rem) {
+  .pay-page { padding-block: 0.75rem; }
+  .pay-receipt { padding-block: 1rem; }
+  .pay-success { padding: 1.15rem 0 0.8rem; }
+  .pay-mark { --success-size: 4.25rem; margin-bottom: 1.25rem; }
+  .pay-seam { margin-block: 1rem; }
+  .pay-row { min-height: 2.5rem; padding-block: 0.3rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pay-receipt { animation: pay-arrive 380ms ease-out; }
+  .pay-mark::before {
+    animation: pay-fade-in 450ms ease-out var(--pay-drawn) backwards;
+  }
+  .pay-mark .success-mark svg {
+    animation: pay-pulse 4.5s ease-in-out var(--pay-drawn) infinite;
+  }
+  .pay-orbit {
+    animation:
+      pay-fade-in 550ms ease-out var(--pay-drawn) backwards,
+      pay-orbit 16s linear var(--pay-drawn) infinite;
+  }
+  .pay-orbit svg {
+    animation: pay-float 2.8s ease-in-out infinite alternate;
+  }
+  .pay-orbit svg:last-child {
+    animation-delay: -2.8s;
+  }
+  .pay-dashboard svg:last-child { transition: transform 180ms ease; }
+  .pay-dashboard:hover svg:last-child { transform: translateX(-4px); }
+}
+@keyframes pay-fade-in {
+  from { opacity: 0; }
+}
+@keyframes pay-pulse {
+  0%, 20%, 100% { transform: scale(1); }
+  7% { transform: scale(1.07); }
+}
+@keyframes pay-orbit {
+  to { transform: rotate(1turn); }
+}
+@keyframes pay-float {
+  from { transform: translateY(-2px) scale(0.9); }
+  to { transform: translateY(2px) scale(1.08); }
+}
+@keyframes pay-arrive {
+  from { opacity: 0; transform: translateY(12px); }
+}

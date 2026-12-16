@@ -1,113 +1,90 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+
+import { Suspense, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CircleAlert } from "lucide-react";
 import axios from "axios";
-import { useRouter } from "next/navigation";
-import { useCart } from "@/lib/context"; // مسیر واقعی خودت رو قرار بده
+import { useCart } from "@/lib/context";
+import { authUrl } from "@/lib/redirect";
 import PageLoader from "@/app/components/PageLoader";
 import { tabHref } from "@/app/profile/_ui/tabs";
+import PaymentReceipt from "./PaymentReceipt";
+import "./payment.css";
 
-// مقصدهای بعد از درگاه همه در پنل کاربری‌اند: پرداخت موفق ← نمای کلی (با پیام موفقیت)، ناموفق ← سبد، سفارش ذخیره‌شده ← بخش سفارش‌ها
-const AFTER_PAID = "/profile?paid=1";
+function Verifying() {
+  return <PageLoader label="در حال تأیید پرداخت…" className="rounded-3xl bg-white px-14 py-10 shadow-xl shadow-brand-100/60" />;
+}
 
-export default function PaymentResultPage() {
-  const [status, setStatus] = useState("در حال بررسی پرداخت...");
+async function verifyPayment(trackId) {
+  if (!trackId) return { error: "شناسهٔ تراکنش پیدا نشد." };
+
+  const token = localStorage.getItem("token");
+  const { data } = await axios.post("/api/payment/verify", { trackId }, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  // فقط سرور پس از تطبیق مبلغ و سفارش، تأیید زیبال را به نتیجهٔ موفق تبدیل می‌کند.
+  if (data.result !== 100) return { error: data.error || "پرداخت تأیید نشد." };
+  return data;
+}
+
+function PaymentResult({ trackId }) {
   const router = useRouter();
-  const { clearCart } = useCart();
-  const calledRef = useRef(false); // جلوگیری از فراخوانی چندباره
+  const { refreshCart } = useCart();
+  const [result, setResult] = useState(null);
+  const request = useRef(null);
 
   useEffect(() => {
-    if (calledRef.current) return; // اگر قبلاً اجرا شده، بیرون می‌زنیم
-    calledRef.current = true;
-
-    const verifyPayment = async () => {
-      const params = new URLSearchParams(window.location.search);
-      const trackId = params.get("trackId");
-
-      if (!trackId) {
-        setStatus("شناسه تراکنش یافت نشد!");
-        setTimeout(() => router.push(tabHref("cart")), 2000);
-        return;
-      }
-
-      setStatus("در حال تایید تراکنش... لطفاً صبور باشید.");
-
-      try {
-        const res = await axios.post("/api/payment/verify", { trackId });
-        const data = res.data;
-
-        // موفقیت اگر 100 یا 201 باشه
-        if (data?.result === 100 || data?.result === 201) {
-          await handleSuccess();
-          return;
-        }
-
-        // اگر پاسخ 200 ولی نتیجه غیر از 100/201
-        console.warn("Payment verification returned unexpected result:", data);
-        setStatus(`پرداخت ناموفق ❌ (${data?.message || data?.error || "تراکنش نامعتبر"})`);
-        setTimeout(() => router.push(tabHref("cart")), 2500);
-      } catch (err) {
-        // اگر سرور با 400 برگردونده اما داخل body نتیجه 201 هست => treat as success
-        const respData = err?.response?.data;
-        if (respData && (respData.result === 201 || /previously verif/i.test(respData.message || ""))) {
-          console.log("Verify error thrown but server body indicates previously verified => treating as success", respData);
-          await handleSuccess();
-          return;
-        }
-
-        // در غیر این صورت خطای واقعی است
-        console.error("Verify error:", err);
-        setStatus(`پرداخت ناموفق ❌ ${respData?.error || "سفارش شما ذخیره شده، می‌توانید بعداً تکمیل کنید."}`);
-        setTimeout(() => router.push(tabHref("orders")), 4000); // سفارش ذخیره شده؛ از بخش سفارش‌ها می‌شود دوباره پرداختش کرد
-      }
+    let active = true;
+    // اجرای دوبارهٔ افکت در حالت توسعه همان درخواست در حال انجام را دنبال می‌کند.
+    request.current ??= verifyPayment(trackId);
+    request.current.then((data) => {
+      if (!active) return;
+      if (data.receipt) refreshCart();
+      setResult(data);
+    }).catch((error) => {
+      if (active) setResult({ error: error.response?.data?.error || "بررسی تراکنش ممکن نشد. وضعیت سفارش را در حساب خود بررسی کنید." });
+    });
+    return () => {
+      active = false;
     };
+  }, [trackId, refreshCart]);
 
-    const handleSuccess = async () => {
-      setStatus("✅ پرداخت موفق! در حال تکمیل سفارش ...");
-      // 1) پاکسازی سبد در کلاینت (در صورتی که Context داشته باشیم)
-      try {
-        if (typeof clearCart === "function") clearCart();
-      } catch (e) {
-        console.error("clearCart client error:", e);
-      }
+  const fallback = tabHref(trackId ? "orders" : "cart");
+  useEffect(() => {
+    if (!result?.error) return;
+    const timer = setTimeout(() => router.replace(fallback), trackId ? 4000 : 2000);
+    return () => clearTimeout(timer);
+  }, [result, fallback, router, trackId]);
 
-      // 2) پاکسازی سبد در سرور (اگر توکن و userId موجود باشد)
-      try {
-        const token = localStorage.getItem("token");
-        const userId = localStorage.getItem("userId");
-        if (token && userId) {
-          await axios.delete("/api/cart/clear", {
-            headers: { Authorization: `Bearer ${token}` },
-            data: { userId },
-            timeout: 8000,
-          });
-          console.log("سبد خرید سرور خالی شد");
-        }
-      } catch (e) {
-        console.error("server cart clear error:", e);
-        // خطا در پاکسازی سرور نباید مانع نمایش موفقیت یا هدایت شود
-      }
+  if (!result) return <Verifying />;
+  if (result.receipt) return <PaymentReceipt receipt={result.receipt} />;
 
-      // 3) هدایت به پنل کاربری؛ نمای کلی پیام «پرداخت موفق» را نشان می‌دهد
-      setTimeout(() => {
-        router.push(AFTER_PAID);
-      }, 1200);
-    };
-
-    verifyPayment();
-    // دقت: قرار ندادیم clearCart یا cartItems در dependency چون می‌خوایم فقط یکبار اجرا بشه
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router]);
-
-  // تا وقتی پیام «در حال ...» است (بررسی، تأیید، تکمیل سفارش) حلقهٔ لودینگ نشان داده می‌شود؛ پیام‌های پایانی (موفق/ناموفق) بدون آن می‌آیند
-  const busy = status.includes("در حال");
-
+  const failed = Boolean(result.error);
+  const login = authUrl(`/payment-result?trackId=${encodeURIComponent(trackId)}`);
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 text-center px-4 fixed inset-0">
-      <div className="bg-white p-6 rounded-lg shadow-md max-w-sm w-full">
-        {busy && <PageLoader size="md" className="mb-5" />}
-        <h2 className="text-xl font-bold mb-4">{status}</h2>
-        <p className="text-gray-600">لطفاً تا زمان انتقال به پنل کاربری صبر کنید...</p>
-      </div>
+    <section className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-xl shadow-brand-100/60" role="status">
+      {failed && <CircleAlert className="mx-auto mb-3 size-10 text-amber-600" aria-hidden="true" />}
+      <h1 className="text-xl font-extrabold text-gray-900">{failed ? "پرداخت تأیید نشد" : "پرداخت تأیید شد"}</h1>
+      <p className="my-4 text-sm leading-7 text-gray-600">{result.error || "برای دیدن رسید، با حسابی که سفارش را ثبت کرده وارد شوید."}</p>
+      <Link replace href={failed ? fallback : login} className="pay-dashboard">
+        {failed ? (trackId ? "مشاهدهٔ سفارش‌ها" : "بازگشت به سبد خرید") : "ورود و مشاهدهٔ رسید"}
+      </Link>
+    </section>
+  );
+}
+
+function PaymentCallback() {
+  const trackId = useSearchParams().get("trackId")?.trim() || "";
+  return <PaymentResult key={trackId} trackId={trackId} />;
+}
+
+export default function PaymentResultPage() {
+  return (
+    <div className="pay-page" dir="rtl">
+      <Suspense fallback={<Verifying />}>
+        <PaymentCallback />
+      </Suspense>
     </div>
   );
 }

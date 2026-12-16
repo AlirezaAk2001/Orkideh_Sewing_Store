@@ -209,6 +209,9 @@ function OrderCard({ order, index, open, leaving, busy, onToggle, onPay, onAskDe
                   <span>{costLabel(order.shippingCost, fa)}</span>
                 </DInfo>
               )}
+              <DInfo icon="bag" label="کد پیگیری سفارش">
+                <bdi dir="ltr">{faDigits(order.id)}</bdi>
+              </DInfo>
               <DInfo icon="cal" label="زمان ثبت سفارش">
                 {dateTimeFa(order.createdAt)}
               </DInfo>

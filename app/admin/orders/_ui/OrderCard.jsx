@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, Hourglass, History, MapPin, Mailbox, PackageCheck, Phone, ShoppingBag, Truck, Undo2, X } from "lucide-react";
+import { ChevronDown, Hourglass, History, MapPin, Mailbox, PackageCheck, Phone, ReceiptText, Hash, ShoppingBag, Truck, Undo2, X } from "lucide-react";
 import Highlight from "@/app/admin/_list/Highlight";
 import StatusChip from "@/app/admin/_list/StatusChip";
 import Thumb from "@/app/admin/_list/Thumb";
@@ -253,7 +253,7 @@ export default function OrderCard({ order, index, terms, onStatus, onPatch }) {
                 سفارش {fa(number)} — <Highlight text={name} terms={terms} />
               </h3>
               <p className="text-[11px] leading-4 text-gray-400">
-                {faDate(order.createdAt)}، ساعت {faTime(order.createdAt)} | شناسه <Highlight text={fa(order.id)} terms={terms} />#
+                {faDate(order.createdAt)}، ساعت {faTime(order.createdAt)}
               </p>
             </div>
           </div>
@@ -264,6 +264,19 @@ export default function OrderCard({ order, index, terms, onStatus, onPatch }) {
         </header>
 
         <OrderTimeline status={status} />
+
+        <dl className="grid gap-x-4 gap-y-1 rounded-xl bg-brand-50/60 p-2 ring-1 ring-brand-100 @xl:grid-cols-2">
+          <Info icon={Hash} label="کد پیگیری سفارش" copy={String(order.id)} what="کد پیگیری سفارش">
+            <bdi dir="ltr" className="font-bold tabular-nums"><Highlight text={faDigits(order.id)} terms={terms} /></bdi>
+          </Info>
+          {status !== "pending" && (
+            <Info icon={ReceiptText} label="کد پیگیری پرداخت" copy={order.paymentTrackId} what="کد پیگیری پرداخت">
+              {order.paymentTrackId ? (
+                <bdi dir="ltr" className="break-all font-bold tabular-nums"><Highlight text={faDigits(order.paymentTrackId)} terms={terms} /></bdi>
+              ) : "ثبت نشده"}
+            </Info>
+          )}
+        </dl>
 
         <div className="grid gap-2.5 @4xl:grid-cols-2 @4xl:items-start @4xl:gap-4">
         <section aria-label="اطلاعات ارسال">

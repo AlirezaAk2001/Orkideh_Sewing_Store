@@ -84,10 +84,14 @@ export async function POST(req) {
       );
     }
 
-    await prisma.order.update({
-      where: { id: order.id },
+    // پاسخ دیرهنگام درخواست دوم نباید شناسهٔ پرداخت تأییدشده را عوض کند.
+    const saved = await prisma.order.updateMany({
+      where: { id: order.id, status: "pending", paymentTrackId: order.paymentTrackId },
       data: { paymentTrackId: String(data.trackId) },
     });
+    if (!saved.count) {
+      return NextResponse.json({ error: "وضعیت پرداخت تغییر کرده است. سفارش را دوباره بررسی کنید." }, { status: 409 });
+    }
 
     return NextResponse.json({ result: 100, trackId: data.trackId, payUrl: payUrl(data.trackId) });
   } catch (error) {
