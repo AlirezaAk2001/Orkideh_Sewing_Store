@@ -1214,14 +1214,14 @@ html.sb-dragging * {
    روی صفحهٔ لمسی hover نداریم و با «کاهش حرکت» دکمه از جایش تکان نمی‌خورد. */
 :is(button, a.btn, .btn-lift):not(
     .btn-flat, .icon-action, .seg-tab, .tab-3d, .chip-3d, [role="tab"], [role="switch"], [role="option"], [role="radio"], .nb, .pen, .hb, .newa, .pk-tile, .fseg button, .step button, .qty-step button,
-    .delete-btn, .img-slider-dot, .img-slider-arrow, .xs-rest, .xs-btn, .xs-x, .hs-trigger, .sp-close, .sp-clear, .sp-recent, .MuiButton-text, .MuiIconButton-root
+    .img-slider-dot, .img-slider-arrow, .xs-rest, .xs-btn, .xs-x, .hs-trigger, .sp-close, .sp-clear, .sp-recent, .MuiButton-text, .MuiIconButton-root
   ) {
   transition: translate 0.2s, transform 0.2s, scale 0.15s, color 0.2s, background-color 0.2s, border-color 0.2s, box-shadow 0.3s, opacity 0.2s;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(button, a.btn, .btn-lift):not(
       .btn-flat, .icon-action, .seg-tab, .tab-3d, .chip-3d, [role="tab"], [role="switch"], [role="option"], [role="radio"], .nb, .pen, .hb, .newa, .pk-tile, .fseg button, .step button, .qty-step button,
-      .delete-btn, .img-slider-dot, .img-slider-arrow, .xs-rest, .xs-btn, .xs-x, .hs-trigger, .sp-close, .sp-clear, .sp-recent, .MuiButton-text, .MuiIconButton-root,
+      .img-slider-dot, .img-slider-arrow, .xs-rest, .xs-btn, .xs-x, .hs-trigger, .sp-close, .sp-clear, .sp-recent, .MuiButton-text, .MuiIconButton-root,
       :disabled, [aria-disabled="true"]
     ):hover {
     translate: 0 -2px;
@@ -1762,11 +1762,6 @@ textarea {
   to { clip-path: inset(0 0 0 0); }
 }
 
-@keyframes dash-sweep {
-  from { stroke-dasharray: 0 var(--circ); }
-  to { stroke-dasharray: var(--len) var(--rest); }
-}
-
 /* حلقهٔ نشانگر اوج نمودار فروش: دو حلقهٔ توخالی (لبهٔ ۲ پیکسلی ثابت با non-scaling-stroke) که تا ۴٫۲ برابر بزرگ می‌شوند و محو می‌شوند؛ دومی ۰٫۳ ثانیه دیرتر. جمع
    ۱٫۶ ثانیه = PULSE_MS در usePulseClock.js */
 @keyframes peak-ping {
@@ -1898,14 +1893,6 @@ textarea {
   [data-in] .tbl-bar {
     animation: dash-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(var(--i, 0) * 40ms);
-  }
-  /* حلقهٔ وضعیت سفارش‌ها: هر قطعه به نوبت و پشت سر هم دور حلقه کشیده می‌شود (طول و تأخیر هر قطعه از --len و --delay می‌آید) */
-  .dash-seg {
-    stroke-dasharray: 0 var(--circ);
-    transition: stroke-width 0.15s ease-out, opacity 0.15s ease-out;
-  }
-  [data-in] .dash-seg {
-    animation: dash-sweep var(--dur) linear var(--delay) both;
   }
   /* نمودار کوچک روند: خط کشیده می‌شود، ناحیهٔ زیرش محو و نقطهٔ پایانی در آخر ظاهر می‌شود */
   .spark-line {

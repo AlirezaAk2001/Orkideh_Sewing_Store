@@ -11,7 +11,7 @@ const NO_STORE = { "Cache-Control": "no-store" };
 const bad = (error, status = 400) => NextResponse.json({ error }, { status });
 
 // ویجت اُرکی، گفتگوی جاری مشتری (کاربر واردشده با توکن یا مهمان با هدر x-orki-guest).
-// GET: وضعیت اُرکی (روشن بودن و موتور: rules یا claude) و پیام‌های گفتگو (?after=<id> فقط پیام‌های تازه؛ برای سرزدن ویجت وقتی منتظر جواب فروشنده است)
+// GET: وضعیت اُرکی و پیام‌های گفتگو (?after=<id> فقط پیام‌های تازه؛ برای سرزدن ویجت وقتی منتظر جواب فروشنده است)
 export async function GET(req) {
   try {
     const poll = limitByIp(req, "orki-read", 400, 600);
@@ -31,7 +31,7 @@ export async function GET(req) {
 }
 
 // پیام تازهٔ مشتری. پاسخ یک جریان NDJSON است (هر خط یک رویداد JSON):
-//   user: پیام ذخیره‌شدهٔ مشتری | status: کاری که اُرکی در حال انجامش است | delta: تکهٔ تازهٔ متن پاسخ | rewind: متن تا این‌جا (بعد از تکرار یک نوبت)
+//   user: پیام ذخیره‌شدهٔ مشتری | status: کاری که اُرکی در حال انجامش است | delta: تکهٔ تازهٔ متن پاسخ
 //   products: کارت‌های محصول | event: رویداد گفتگو (مثل درخواست اتصال به فروشنده) | done: پایان، با وضعیت گفتگو و پاسخ ذخیره‌شده | error: خطا
 // وقتی گفتگو دست فروشنده است (waiting / seller) اُرکی جواب نمی‌دهد و پیام فقط برای فروشنده ذخیره می‌شود
 export async function POST(req) {
@@ -48,7 +48,7 @@ export async function POST(req) {
   if (!text) return bad("پیام خالی است.");
   if (text.length > MAX_MESSAGE_LENGTH) return bad(`پیام حداکثر ${MAX_MESSAGE_LENGTH.toLocaleString("fa-IR")} نویسه می‌تواند باشد.`);
 
-  // سقف پیام: هر IP، و هر مشتری در ۱۰ دقیقه و در روز (جلوی پیام انبوه؛ با موتور claude هر پاسخ هزینه هم دارد)
+  // سقف پیام: هر IP، و هر مشتری در ۱۰ دقیقه و در روز
   const who = identity.user ? `u${identity.user.id}` : `g${identity.guestKey}`;
   const ipLimit = limitByIp(req, "orki", 40, 600);
   if (ipLimit) return tooManyRequests(ipLimit.retryAfter, "پیام‌های زیادی فرستاده‌اید.");
@@ -97,7 +97,7 @@ export async function POST(req) {
             const updated = typeof answer.unanswered === "boolean" ? await recordOutcome(chat, userMessage.id, answer.unanswered) : chat;
             send({ t: "done", chat: shapeChat(updated), message: shapeMessage(saved) });
           } catch (error) {
-            send({ t: "error", error: await turnErrorText(error), chat: shapeChat(chat) });
+            send({ t: "error", error: turnErrorText(error), chat: shapeChat(chat) });
           }
         }
       } catch (error) {

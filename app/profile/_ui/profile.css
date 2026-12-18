@@ -266,10 +266,6 @@
 .pf .trk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 .pf .trk-id { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
 .pf .trk-eta { color: rgb(255 255 255 / 0.72); font-size: 13.5px; }
-.pf .trk-code { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding-inline: 12px; border-radius: 10px; font-size: 12.5px; color: rgb(255 255 255 / 0.85); background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); transition: background 0.2s; }
-.pf .trk-code:hover { background: rgb(255 255 255 / 0.16); }
-.pf .trk-code b { direction: ltr; font-weight: 700; letter-spacing: 0.04em; color: #fff; }
-.pf .trk-code svg { width: 15px; height: 15px; }
 .pf .trk-eta b { color: #fff; }
 .pf .t-track .chip { --c: #f9a8d4; background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); color: #fff; }
 /* مراحل سفارش (pipeline): هر مرحله یک نقطه با آیکون خودش است و بین هر دو نقطه یک رشتهٔ بخیه (.cn) هست که دقیقاً به اندازهٔ همان فاصله بریده و به تعداد صحیح خط‌چین تقسیم می‌شود
@@ -950,8 +946,6 @@
 .pf .note > svg { flex: none; width: 16px; height: 16px; }
 .pf .note > span { min-width: 0; white-space: nowrap; }
 .pf .note .btn { padding-inline: 10px; }
-.pf .lnk { color: var(--brand-700); font-weight: 700; }
-.pf .lnk:hover { text-decoration: underline; text-underline-offset: 3px; }
 .pf .drow .nm a:hover, .pf .citem h3 a:hover, .pf .pcard h3 a:hover { color: var(--brand-700); }
 .pf .field .hint.warn { color: #b45309; }
 

@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcrypt";
 import prisma from "@/lib/prisma";
 import nodemailer from "nodemailer";
 import { v4 as uuidv4 } from "uuid";

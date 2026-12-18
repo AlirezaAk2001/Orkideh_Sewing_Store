@@ -164,11 +164,9 @@ export default function AdminSupport() {
   );
 }
 
-// راهنمای برچسب وضعیت اُرکی: کدام موتور جواب می‌دهد (خود سایت یا Claude) یا چرا خاموش است
 function engineHint(assistant) {
   if (!assistant.enabled) return "ASSISTANT_DISABLED در .env روشن است؛ پیام‌های مشتریان مستقیم برای شما می‌آیند";
-  if (assistant.engine === "claude") return `هوش مصنوعی Claude (مدل: ${assistant.model})`;
-  return assistant.note || "موتور پاسخ خود سایت: از روی محصولات، ارسال، سفارش‌ها و پاسخ‌های آمادهٔ شما جواب می‌دهد (بدون هزینه و سرویس بیرونی)";
+  return "موتور پاسخ خود سایت: از روی محصولات، ارسال، سفارش‌ها و پاسخ‌های آمادهٔ شما جواب می‌دهد (بدون هزینه و سرویس بیرونی)";
 }
 
 function Stat({ icon: Icon, tone, value, label, hint }) {

@@ -83,7 +83,6 @@ function merge(list, incoming) {
 export function useAssistant({ open, userId, active }) {
   const [loaded, setLoaded] = useState(false);
   const [enabled, setEnabled] = useState(true);
-  const [engine, setEngine] = useState(null); // rules (موتور خود سایت) یا claude (هوش مصنوعی)
   const [chat, setChat] = useState(null);
   const [messages, setMessages] = useState([]);
   const [live, setLive] = useState(null); // پاسخ در حال نوشتن اُرکی: { content, products, steps: [{ text, done }] } (steps = مرحله‌های «فکر کردن»)
@@ -107,7 +106,6 @@ export function useAssistant({ open, userId, active }) {
     try {
       const data = await call("/api/assistant");
       setEnabled(data.enabled);
-      setEngine(data.engine ?? null);
       remember(data.chat);
       setMessages(data.messages);
       setLoaded(true);
@@ -157,7 +155,6 @@ export function useAssistant({ open, userId, active }) {
         const data = await call(`/api/assistant?after=${lastSavedId(messagesRef.current)}`);
         if (stopped) return;
         setEnabled(data.enabled);
-        setEngine(data.engine ?? null);
         remember(data.chat);
         if (data.messages.length) {
           setMessages((list) => merge(list, data.messages));
@@ -217,16 +214,12 @@ export function useAssistant({ open, userId, active }) {
               setMessages((list) => list.map((m) => (m.id === tempId ? event.message : m)));
               break;
             case "status":
-              // مرحلهٔ تازهٔ «فکر کردن» (done = متن همان مرحله بعد از تمام شدن؛ موتور Claude آن را ندارد)
+              // مرحلهٔ تازهٔ «فکر کردن» (done = متن همان مرحله بعد از تمام شدن)
               setLive((l) => (!l || l.steps.at(-1)?.text === event.text ? l : { ...l, steps: [...l.steps, { text: event.text, done: event.done ?? null }] }));
               break;
             case "delta":
               content += event.text;
               if (!frame) frame = requestAnimationFrame(flush);
-              break;
-            case "rewind":
-              content = event.text;
-              flush();
               break;
             case "products":
               setLive((l) => (l ? { ...l, products: event.items } : l));
@@ -317,5 +310,5 @@ export function useAssistant({ open, userId, active }) {
     }
   }, [remember]);
 
-  return { loaded, enabled, engine, chat, messages, live, busy, unread, send, retry, rate, handoff, reset };
+  return { loaded, enabled, chat, messages, live, busy, unread, send, retry, rate, handoff, reset };
 }

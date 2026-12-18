@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { CircleCheck, PackageX, TriangleAlert } from "lucide-react";
-import { fa } from "./format";
 import ValueBar from "@/app/admin/_ui/ValueBar";
 import { usePulseClock } from "@/app/admin/_ui/usePulseClock";
 

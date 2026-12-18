@@ -429,31 +429,6 @@
   line-height: 1.5;
   text-shadow: 0 1px 8px rgb(80 0 60 / 0.3);
 }
-.oa-ai-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  overflow: hidden;
-  padding: 2px 8px 2px 7px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 700;
-  text-shadow: none;
-  background: rgb(255 255 255 / 0.2);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
-}
-.oa-ai-chip svg {
-  width: 12px;
-  height: 12px;
-}
-.oa-ai-chip::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
-  translate: -120% 0;
-}
 .oa-sub {
   display: flex;
   align-items: center;
@@ -1521,9 +1496,6 @@
   .oa-ava-dot[data-tone="wait"]::after {
     animation: oa-ping 2.2s var(--oa-ease) infinite;
   }
-  .oa-ai-chip::after {
-    animation: oa-sweep 4.5s var(--oa-ease) 1s infinite;
-  }
   .oa-sub {
     animation: oa-fade-up 0.35s var(--oa-ease);
   }
@@ -1734,15 +1706,6 @@
   100% {
     opacity: 0;
     scale: 2.4;
-  }
-}
-@keyframes oa-sweep {
-  0% {
-    translate: -120% 0;
-  }
-  25%,
-  100% {
-    translate: 120% 0;
   }
 }
 @keyframes oa-fade-up {

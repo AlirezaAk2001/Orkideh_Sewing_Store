@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { Heart, Info, LogIn, LogOut } from "lucide-react";
 import Icon from '@mdi/react';
 import { mdiAccountTieOutline, mdiCartOutline } from '@mdi/js';
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useAuth, useFavorites, useCart } from "../../lib/context";
 import { AnimatePresence, motion } from "framer-motion";
 import { Tooltip } from 'react-tooltip';
@@ -29,7 +29,6 @@ const FAVORITES_HREF = tabHref("favorites");
 const ConfirmDialog = dynamic(() => import("@/app/admin/_shell/ConfirmDialog"), { ssr: false });
 
 export default function Header() {
-  const router = useRouter();
   const pathname = usePathname(); // دریافت مسیر فعلی
   const isMaintenance = pathname === '/maintenance'; // بررسی اینکه آیا در صفحه تعمیرات هستیم یا خیر
   const { currentUser, loading: authLoading, logout } = useAuth();
@@ -65,20 +64,6 @@ export default function Header() {
   // اعلان‌ها فقط برای مشتری واردشده است (مدیر فروشگاه اعلان‌ها را از پنل می‌فرستد)؛ زنگوله هم‌زمان با دکمهٔ حساب ظاهر می‌شود
   const notifyUser = !loading && currentUser && !currentUser.is_admin ? currentUser : null;
   useNotificationsSync(notifyUser);
-
-  // مدیریت کلیک کاربر
-  const handleUserClick = () => {
-    if (loading) return;
-    if (!currentUser) {
-      router.push("/auth");
-    } else {
-      if (currentUser.is_admin) {
-        router.push("/admin");
-      } else {
-        router.push("/profile");
-      }
-    }
-  };
 
   return (
     <>

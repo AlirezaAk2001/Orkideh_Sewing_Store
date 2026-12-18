@@ -126,16 +126,7 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }) {
               <span className="oa-ava-dot" data-tone={tone} />
             </span>
             <div className="oa-head-text">
-              <h2 id={titleId} className="oa-name">
-                {ASSISTANT_NAME}
-                {/* برچسب «هوش مصنوعی» فقط با موتور Claude؛ موتور خود سایت (rules) هوش مصنوعی نیست و وقتی اُرکی خاموش است پیام‌ها مستقیم به فروشنده می‌روند */}
-                {bot.enabled && bot.engine === "claude" && (
-                  <span className="oa-ai-chip">
-                    <Sparkles aria-hidden="true" />
-                    هوش مصنوعی
-                  </span>
-                )}
-              </h2>
+              <h2 id={titleId} className="oa-name">{ASSISTANT_NAME}</h2>
               <p key={statusText} className="oa-sub">
                 <span className="oa-sub-dot" data-tone={tone} aria-hidden="true" />
                 {statusText}
@@ -217,9 +208,7 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }) {
           note={
             withSeller || !bot.enabled
               ? "پیامتان مستقیم برای فروشنده فرستاده می‌شود."
-              : bot.engine === "claude"
-                ? `${ASSISTANT_NAME} هوش مصنوعی است و ممکن است اشتباه کند.`
-                : `${ASSISTANT_NAME} از روی اطلاعات خود فروشگاه جواب می‌دهد.`
+              : `${ASSISTANT_NAME} از روی اطلاعات خود فروشگاه جواب می‌دهد.`
           }
         />
       </div>
@@ -497,7 +486,6 @@ function HandoffCard({ off = false, onHandoff }) {
 }
 
 // کادر پیام: بلند شونده تا ۵ خط، Enter = فرستادن و Shift+Enter = خط تازه؛ دکمهٔ فرستادن با هر پیام پرواز می‌کند.
-// note: یادداشت کوچک زیر کادر (پیام به فروشنده می‌رود، هشدار هوش مصنوعی برای موتور Claude، یا جواب از اطلاعات خود فروشگاه)
 function Composer({ inputRef, busy, onSend, placeholder, note }) {
   const [text, setText] = useState("");
   const [flights, setFlights] = useState(0);
