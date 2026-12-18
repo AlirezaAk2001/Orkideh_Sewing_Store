@@ -96,8 +96,13 @@ export default function AdminLayout({ children }) {
   // مقدار ثابت (تابع setter ثابت است) تا صفحه‌هایی که از آن استفاده می‌کنند با هر رندر layout دوباره رندر نشوند
   const [shellActions] = useState(() => ({ requestLogout: () => setLogoutDialogOpen(true) }));
 
+  // پنل مدیریت هدر فروشگاه را ندارد، پس لودینگ خروج تمام ارتفاع صفحه را می‌گیرد.
+  if (isLoggingOut) {
+    return <PageLoader className="min-h-dvh" label="در حال انتقال به صفحه اصلی..." />;
+  }
+
   // تا مشخص نشدن دسترسی، پنل نمایش داده نمی‌شود (غیرادمین پنل را حتی لحظه‌ای نمی‌بیند)
-  if (!isLoggingOut && (authLoading || !isAdminUser)) {
+  if (authLoading || !isAdminUser) {
     return (
       <div className="admin-canvas relative grid min-h-dvh place-items-center" dir="rtl">
         <PageLoader className="relative z-10" label="در حال بررسی دسترسی..." />
