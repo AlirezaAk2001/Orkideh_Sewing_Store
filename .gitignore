@@ -20,7 +20,7 @@
 # production
 /build
 
-# تصویرهای آپلودشدهٔ ادمین (lib/uploads.js)؛ مثل دیتابیس باید جدا پشتیبان‌گیری شود و داخل گیت نمی‌رود
+# تصویرهای آپلودشدهٔ ادمین (lib/uploads.ts)؛ مثل دیتابیس باید جدا پشتیبان‌گیری شود و داخل گیت نمی‌رود
 /uploads/
 
 .npm-cache/
@@ -50,3 +50,6 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
+
+# Generated from public/sw.ts
+/public/sw.js

@@ -43,10 +43,10 @@
   background: color-mix(in srgb, var(--od-c) 14%, white);
 }
 
-/* خط زمان: چهار ستون هم‌عرض (راست‌به‌چپ، پس مرحلهٔ اول سمت راست است)، در هر ستون دایرهٔ مرحله وسط و برچسب زیرش؛ خط هر مرحله از لبهٔ دایرهٔ خودش تا لبهٔ دایرهٔ بعدی */
+/* خط زمان: پنج ستون هم‌عرض (راست‌به‌چپ، پس مرحلهٔ اول سمت راست است)، در هر ستون دایرهٔ مرحله وسط و برچسب زیرش؛ خط هر مرحله از لبهٔ دایرهٔ خودش تا لبهٔ دایرهٔ بعدی */
 .od-line {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .od-step {
   position: relative;
@@ -146,10 +146,11 @@
   background-repeat: round;
 }
 
-/* کارت باریک (گوشی): چهار مرحله جا می‌شوند؛ برچسب‌ها می‌شکنند و فاصله‌ها کم می‌شود (ظرف container همان کارت است) */
+/* کارت باریک (گوشی): پنج مرحله جا می‌شوند؛ برچسب‌ها می‌شکنند و فاصله‌ها کم می‌شود (ظرف container همان کارت است) */
 @container (max-width: 26rem) {
   .od-label {
-    max-width: 4rem;
+    max-width: 100%;
+    text-wrap: balance;
     text-align: center;
     white-space: normal;
   }
@@ -240,7 +241,7 @@
   .od-halo {
     animation: od-halo 2.2s ease-out infinite;
   }
-  .od-step[data-state="now"] .od-icon {
+  .od-step[data-state="now"] .od-icon.lucide-truck {
     animation: od-nudge 2.2s ease-in-out infinite;
   }
   .od-card:hover .od-num {
