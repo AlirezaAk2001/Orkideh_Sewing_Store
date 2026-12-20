@@ -11,16 +11,18 @@ import SaveBar from "@/app/admin/_form/SaveBar";
 import UnsavedGuard from "@/app/admin/_form/UnsavedGuard";
 import ImagePreviewField from "@/app/admin/_form/ImagePreviewField";
 import { useImagePreview } from "@/app/admin/_form/useImagePreview";
+import BannerProductSelect from "@/app/admin/banners/BannerProductSelect";
 
 export default function AddBannerPage() {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
+  const [link, setLink] = useState("/products");
   const preview = useImagePreview(); // مقدار فیلد بلادرنگ، آدرس پیش‌نمایش نیم ثانیه بعد از آخرین تایپ
   const [isSaving, setIsSaving] = useState(false);
   const [uploading, setUploading] = useState(false); // آپلود تصویر در جریان است: ذخیره قفل می‌ماند
 
   const img = preview.value;
-  const isFormFilled = title.trim() || desc.trim() || img.trim();
+  const isFormFilled = title.trim() || desc.trim() || img.trim() || link !== "/products";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -32,7 +34,7 @@ export default function AddBannerPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
-        body: JSON.stringify({ title, desc, img }),
+        body: JSON.stringify({ title, desc, img, link }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -60,6 +62,7 @@ export default function AddBannerPage() {
             <div className="grid gap-4">
               <TextInput label="عنوان" placeholder="مثال: چرخ خیاطی ۱" value={title} onChange={(e) => setTitle(e.target.value)} />
               <TextInput label="توضیحات" placeholder="مثال: هم‌اکنون با قیمت فوق‌العاده!" value={desc} onChange={(e) => setDesc(e.target.value)} />
+              <BannerProductSelect title={title} value={link} onChange={setLink} disabled={isSaving} />
             </div>
           </FormSection>
 

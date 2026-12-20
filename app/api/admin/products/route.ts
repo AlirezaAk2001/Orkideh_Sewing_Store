@@ -3,7 +3,7 @@ import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { parseStock } from "@/lib/stock";
 import { toLatinSlug } from "@/lib/slug";
-import { shapeProduct } from "@/lib/products";
+import { listProductLinks, shapeProduct } from "@/lib/products";
 import { MAX_PRODUCT_IMAGES, parseImageList, productImages } from "@/lib/productImages";
 import { parseVideoRef } from "@/lib/productVideo";
 import { removeUnusedUploads } from "@/lib/uploads";
@@ -21,6 +21,9 @@ function checkGallery(image, images) {
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
+    if (searchParams.get("view") === "banner") {
+      return NextResponse.json(await listProductLinks());
+    }
     const categorySlug = searchParams.get("category");
 
     let whereClause: import("@prisma/client").Prisma.ProductWhereInput = {};

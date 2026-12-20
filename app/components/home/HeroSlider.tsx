@@ -82,7 +82,7 @@ export default function HeroSlider({ banners, error }: HeroSliderProps) {
                 <h2 style={{ "--k": 0 }}>{banner.title}</h2>
                 <p style={{ "--k": 1 }}>{banner.desc}</p>
                 <div className="hh-act" style={{ "--k": 2 }}>
-                  <Link href={banner.link || "/products"} className="hh-btn hh-btn--pri btn-lift">
+                  <Link href={banner.link} aria-label={`خرید ${banner.title}`} className="hh-btn hh-btn--pri btn-lift">
                     <ShoppingCart size={20} aria-hidden="true" />
                     خرید
                   </Link>

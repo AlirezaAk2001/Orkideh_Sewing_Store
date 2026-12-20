@@ -122,6 +122,27 @@ function resample(points, step) {
   return out;
 }
 
+// موج پایه همان منحنی بزیهٔ مکعبی بین ۹۵٪ و ۵٪ عرض است. نقاط را یک بار به‌ترتیب
+// محاسبه می‌کنیم تا مرورگر برای هر نمونه مجبور به پیمایش دوبارهٔ مسیر SVG نشود.
+function sampleWave(width: number, height: number) {
+  const segments = Math.ceil((width * 0.9 + STEP) / SAMPLE);
+  const points = [{ x: width * 0.95, y: -10 }];
+  let from = width * 0.95;
+  for (let y = -10; y < height; y += STEP) {
+    const to = width - from;
+    for (let i = 1; i <= segments; i++) {
+      const t = i / segments;
+      const u = 1 - t;
+      points.push({
+        x: from + (to - from) * t * t * (3 - 2 * t),
+        y: y + STEP * (3 * u * t * (0.45 * u + 0.55 * t) + t * t * t),
+      });
+    }
+    from = to;
+  }
+  return resample(points, SAMPLE);
+}
+
 // میانگین‌گیری متحرک چندبارهٔ نقطه‌ها: گوشه‌های مسیر دورزننده را گرد می‌کند و ابتدا و انتها را ثابت می‌گذارد
 function smooth(points, passes = 3) {
   let cur = points;
@@ -207,24 +228,7 @@ export default function HomeThread() {
       const rootBox = root.getBoundingClientRect();
       svgEl.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-      // موج پایه: همان مسیر اولیه (از ۹۵٪ عرض تا ۵٪ و برعکس، هر ۶۴۰ پیکسل)
-      const xs = [width * 0.95, width * 0.05];
-      let base = `M ${xs[0]} -10`;
-      let turn = 0;
-      for (let y = -10; y < height; y += STEP, turn++) {
-        const from = xs[turn % 2];
-        const to = xs[(turn + 1) % 2];
-        base += ` C ${from} ${y + STEP * 0.45}, ${to} ${y + STEP * 0.55}, ${to} ${y + STEP}`;
-      }
-      drawnEl.setAttribute("d", base);
-      const baseLength = drawnEl.getTotalLength();
-      let points = [];
-      for (let t = 0; t < baseLength; t += SAMPLE) {
-        const p = drawnEl.getPointAtLength(t);
-        points.push({ x: p.x, y: p.y });
-      }
-      const end = drawnEl.getPointAtLength(baseLength);
-      points.push({ x: end.x, y: end.y });
+      let points = sampleWave(width, height);
 
       // مستطیل‌های دورزدن: دور متن هر عنوان. مکان از متن خودش (Range) می‌آید، نه از بلوکِ تمام‌عرض. بخشی که هنوز در حال ظاهرشدن است
       // (Reveal: translateY موقت) به‌اندازهٔ همان جابه‌جایی برمی‌گردد؛ با پایان ظاهرشدن دوباره ساخته می‌شود

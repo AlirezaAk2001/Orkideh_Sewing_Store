@@ -13,17 +13,19 @@ import SaveBar from "@/app/admin/_form/SaveBar";
 import UnsavedGuard from "@/app/admin/_form/UnsavedGuard";
 import ImagePreviewField from "@/app/admin/_form/ImagePreviewField";
 import { useImagePreview } from "@/app/admin/_form/useImagePreview";
+import BannerProductSelect from "@/app/admin/banners/BannerProductSelect";
 
 export default function EditBannerPage() {
   const { id } = useParams();
 
   const [title,   setTitle]   = useState("");
   const [desc,    setDesc]    = useState("");
+  const [link, setLink] = useState("/products");
   const preview = useImagePreview();
   const [loading,  setLoading]  = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [uploading, setUploading] = useState(false); // آپلود تصویر در جریان است: ذخیره قفل می‌ماند
-  const [initialData, setInitialData] = useState({ title: "", desc: "", img: "" });
+  const [initialData, setInitialData] = useState({ title: "", desc: "", img: "", link: "/products" });
   const { init: initImage } = preview;
 
   const img = preview.value;
@@ -38,7 +40,8 @@ export default function EditBannerPage() {
         setTitle(data.title || "");
         setDesc(data.desc   || "");
         initImage(data.img  || "");
-        setInitialData({ title: data.title || "", desc: data.desc || "", img: data.img || "" });
+        setLink(data.link || "/products");
+        setInitialData({ title: data.title || "", desc: data.desc || "", img: data.img || "", link: data.link || "/products" });
       } catch {
         toast.error("خطا در دریافت اطلاعات بنر");
       } finally {
@@ -51,7 +54,8 @@ export default function EditBannerPage() {
   const hasChanged =
     title !== initialData.title ||
     desc  !== initialData.desc  ||
-    img   !== initialData.img;
+    img   !== initialData.img ||
+    link  !== initialData.link;
 
   // 💾 ذخیره تغییرات
   const handleSubmit = async (e) => {
@@ -64,7 +68,7 @@ export default function EditBannerPage() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
-        body: JSON.stringify({ title, desc, img }),
+        body: JSON.stringify({ title, desc, img, link }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -102,6 +106,7 @@ export default function EditBannerPage() {
             <div className="grid gap-4">
               <TextInput label="عنوان" placeholder="مثال: چرخ خیاطی ۱" value={title} onChange={(e) => setTitle(e.target.value)} />
               <TextInput label="توضیحات" placeholder="مثال: هم‌اکنون با قیمت فوق‌العاده!" value={desc} onChange={(e) => setDesc(e.target.value)} />
+              <BannerProductSelect title={title} value={link} onChange={setLink} disabled={isSaving} />
             </div>
           </FormSection>
 

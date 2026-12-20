@@ -133,10 +133,15 @@ export async function countProductsByCategory() {
   return counts;
 }
 
+// بنرها و نوار برندها در یک درخواست صفحهٔ اصلی همین فهرست سبک را به اشتراک می‌گذارند.
+export const listProductLinks = cache(async () =>
+  prisma.product.findMany({ select: { name: true, slug: true } })
+);
+
 // برندهای موجود در فروشگاه برای نوار برندهای صفحهٔ اصلی: [{ name, count, logo }]؛ برند از نام محصول حدس زده می‌شود (lib/brands.ts)
-// و فقط نام محصول‌ها خوانده می‌شود، نه کل ردیف‌ها. logo: { src, width, height } از lib/brandLogos.ts یا null (کارت نشان حرف اول را نشان می‌دهد)
+// logo: { src, width, height } از lib/brandLogos.ts یا null (کارت نشان حرف اول را نشان می‌دهد)
 export const listBrandSummaries = cache(async () => {
-  const brands = listBrands(await prisma.product.findMany({ select: { name: true } }));
+  const brands = listBrands(await listProductLinks());
   return brands.map((brand) => ({ ...brand, logo: brandLogo(brand.name) }));
 });
 
