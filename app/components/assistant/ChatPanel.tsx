@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import AppImage from "@/app/components/AppImage";
+import ScrollArea from "@/app/components/ScrollArea";
 import { tip } from "@/lib/tip";
 import { ASSISTANT_NAME, EVENTS, MAX_MESSAGE_LENGTH, STATUS } from "@/lib/assistant/config";
 import OrkiMark from "./OrkiMark";
@@ -170,7 +171,7 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
           </div>
         )}
 
-        <div ref={listRef} className="oa-body" onScroll={onScroll}>
+        <ScrollArea className="oa-body" innerClassName="oa-messages" innerRef={listRef} onScroll={onScroll}>
           {empty ? (
             <div className="oa-welcome">
               <div className="oa-hero">
@@ -206,7 +207,7 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
               {showHandoff && <HandoffCard off={!bot.enabled} onHandoff={bot.handoff} />}
             </div>
           )}
-        </div>
+        </ScrollArea>
 
         <Composer
           inputRef={inputRef}

@@ -1986,6 +1986,13 @@ textarea {
   60%, 100% { transform: translateX(110%); }
 }
 
+/* حرکت مستقل از ساعت دوره‌ای تا با ورود به هر ردیف از نو شروع شود.
+   با شروع از ۰٫۴ ثانیه، مرکز برق از همان فریم اول روی لبهٔ چپ بخش پر است. */
+@keyframes vbar-row-shine {
+  from { transform: translateX(-80%); }
+  45%, 100% { transform: translateX(80%); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .vbar-fill {
     transition: width 1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms), filter 0.2s ease;
@@ -2028,7 +2035,7 @@ textarea {
 /* ───── فهرست نوارها: کارت‌های وضعیت سفارش‌ها، پرفروش‌ترین‌ها و رو به اتمام (bar-list روی فهرست، bar-row روی هر ردیف) ─────
    در حالت عادی، هر ۶ ثانیه یک برق نرم از چپ به راست روی بخش پر هر نوار می‌گذرد (همان ::after نوار که درون fill بریده می‌شود). برق روی همهٔ نوارها
    هم‌زمان است: useShineClock صفت data-bar-shine را روی <html> می‌گذارد و همهٔ نوارهای دارای data-shine در همان پنجره برق می‌زنند؛ بین دو برق هیچ انیمیشنی
-   اجرا نمی‌شود. برق دوره‌ای و برق هاور یک انیمیشن‌اند (vbar-shine، همان سرعت و منحنی چیپ تخفیف: ۲٫۶۴ ثانیه حرکت در چرخهٔ ۴٫۴ ثانیه)؛ هاور فقط تکرارش می‌کند.
+   اجرا نمی‌شود. روی نوارهای هاشوردار کالاها، هاور و فوکوس برق مستقلی را بی‌درنگ شروع می‌کنند.
    با هاور (یا فوکوس صفحه‌کلید) روی یک ردیف یا نوارش، ردیف‌های دیگر کم‌رنگ می‌شوند و برقشان خاموش می‌شود؛ فقط نوارِ همان ردیف برق می‌زند و تا وقتی
    موس آنجاست هر ۴٫۴ ثانیه تکرار می‌شود. هاور فقط برای ابزار ورودی دارای هاور (در لمسی :hover می‌چسبد و ردیف‌ها کم‌رنگ می‌ماندند)؛ با «کاهش حرکت»
    برق و انتقال نیست و فقط کم‌رنگ‌شدن ردیف‌های دیگر می‌ماند. */
@@ -2057,14 +2064,20 @@ textarea {
   }
   .bar-row:focus-visible .vbar[data-in] .vbar-fill::after,
   .bar-row:has(:focus-visible) .vbar[data-in] .vbar-fill::after {
-    animation: vbar-shine 4.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    animation: var(--row-shine);
+  }
+  .bar-row .vbar {
+    --row-shine: vbar-shine 4.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
+  .bar-row .vbar[data-shine]:not([data-plain]) {
+    --row-shine: vbar-row-shine 4.4s linear -0.4s infinite;
   }
   @media (hover: hover) {
     .bar-list:has(.bar-row:hover) .bar-row:not(:hover) .vbar-fill::after {
       animation: none;
     }
     .bar-list .bar-row:hover .vbar[data-in] .vbar-fill::after {
-      animation: vbar-shine 4.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+      animation: var(--row-shine);
     }
   }
 }

@@ -275,6 +275,8 @@
   transition: opacity 0.4s 0.15s;
 }
 .oa-sheet {
+  /* رنگ سربرگ باید تا انتهای قوس هر دو گوشه ادامه داشته باشد. */
+  --oa-overlap: 22px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -328,7 +330,7 @@
   flex: none;
   isolation: isolate;
   overflow: hidden;
-  padding: 16px 16px 34px;
+  padding: 16px 16px calc(18px + var(--oa-overlap));
   color: #fff;
   background: linear-gradient(135deg, #db2777 0%, #c026d3 55%, #7c3aed 100%);
 }
@@ -498,7 +500,7 @@
 .oa-seam {
   position: absolute;
   right: 18px;
-  bottom: 25px;
+  bottom: calc(9px + var(--oa-overlap));
   left: 18px;
   height: 2px;
   background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.7) 0 8px, transparent 8px 14px);
@@ -510,8 +512,8 @@
 .oa-head + * {
   position: relative;
   z-index: 1;
-  margin-top: -16px;
-  border-radius: 22px 22px 0 0;
+  margin-top: calc(-1 * var(--oa-overlap));
+  border-radius: var(--oa-overlap) var(--oa-overlap) 0 0;
 }
 
 /* ═════════ نوار وضعیت فروشنده ═════════ */
@@ -566,16 +568,35 @@
 .oa-body {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 18px 14px 10px;
-  scrollbar-width: thin;
-  scrollbar-color: #f9a8d4 transparent;
   background:
     radial-gradient(rgb(190 24 93 / 0.06) 1px, transparent 1.3px) 0 0 / 16px 16px,
     radial-gradient(120% 55% at 100% 0%, #fdf2f8 0, transparent 60%),
     radial-gradient(110% 55% at 0% 100%, #f5f3ff 0, transparent 60%),
     #fff;
+}
+.oa-messages {
+  direction: ltr; /* اسکرول بومی در دستگاه‌های لمسی هم سمت راست می‌ماند */
+  overscroll-behavior: contain;
+  padding: 18px 14px 10px;
+}
+.oa-messages > * {
+  direction: rtl;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* همان فضای قبلی نوار بومی را برای نوار مشترک صفحه نگه می‌داریم. */
+  .oa-body[data-sb-on] > .oa-messages {
+    margin-right: 10px;
+  }
+}
+/* اسکرول از لبهٔ داخلی کادر شروع می‌شود. از پدینگ کم می‌کنیم تا پیام‌ها جابه‌جا نشوند. */
+.oa-head + .oa-body {
+  border-top: 14px solid transparent;
+  border-right: 4px solid transparent;
+  background-origin: border-box;
+}
+.oa-head + .oa-body > .oa-messages {
+  padding-top: 4px;
+  padding-right: 10px;
 }
 .oa-thread {
   display: flex;
@@ -1382,8 +1403,6 @@
   font-size: 13.5px;
   line-height: 1.8;
   background: transparent;
-  scrollbar-width: thin;
-  scrollbar-color: #f9a8d4 transparent;
 }
 .oa-field textarea::placeholder {
   color: #b48aa5;
