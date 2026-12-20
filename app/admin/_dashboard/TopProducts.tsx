@@ -17,7 +17,12 @@ const PLAIN_MEDAL = "bg-gray-100 text-gray-600 ring-gray-200";
 
 export default function TopProducts({ items }: { items: { id?: number; name: string; quantity: number; revenue: number }[] }) {
   if (!items.length) {
-    return <Empty icon={Trophy} className="h-40">در این بازه فروشی ثبت نشده است.</Empty>;
+    // دو ردیف هم‌ارتفاع بالا و پایین، متن را مستقل از آیکون و راهنمای توسعه در مرکز نگه می‌دارند.
+    return (
+      <Empty icon={Trophy} className="grid! h-full min-h-40 grid-rows-[1fr_auto_1fr] justify-items-center [&>span]:self-end [&>p]:self-start">
+        در این بازه فروشی ثبت نشده است.
+      </Empty>
+    );
   }
   const max = Math.max(...items.map((p) => p.quantity));
 

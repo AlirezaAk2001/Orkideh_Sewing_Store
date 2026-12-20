@@ -38,7 +38,14 @@ export default function DashboardCharts({ data, busy }: DashboardChartsProps) {
         </Panel>
       </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Panel index={6} icon={Trophy} title="پرفروش‌ترین کالاها" subtitle={`بر اساس تعداد فروش در ${days} روز اخیر`} busy={busy}>
+        <Panel
+          className="grid grid-cols-1 grid-rows-[auto_1fr]"
+          index={6}
+          icon={Trophy}
+          title="پرفروش‌ترین کالاها"
+          subtitle={`بر اساس تعداد فروش در ${days} روز اخیر`}
+          busy={busy}
+        >
           <TopProducts items={data.topProducts} />
         </Panel>
         <Panel index={7} icon={PackageMinus} title="کالاهای رو به اتمام" subtitle={`موجودی ${fa(data.lowStockThreshold)} عدد یا کمتر`} busy={busy}>
