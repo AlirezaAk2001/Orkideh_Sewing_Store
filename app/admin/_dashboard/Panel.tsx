@@ -1,5 +1,3 @@
-import { demoAllowed } from "@/lib/demoFlag";
-
 // کارت سفید هر نمودار (سطح خود نمودار همیشه سفید است تا رنگ‌ها و کنتراست همان باشد که اعتبارسنجی شده)؛ busy = داده در حال تازه‌شدن است:
 // نمودار قبلی با کم‌رنگی می‌ماند و جابه‌جا نمی‌شود (بدون اسکلتون)
 type PanelProps = {
@@ -49,7 +47,7 @@ export function Empty({ icon: Icon, className = "h-48", children }) {
         <Icon className="h-6 w-6" aria-hidden="true" />
       </span>
       <p className="text-sm text-gray-500">{children}</p>
-      {demoAllowed() && <p className="text-xs text-gray-400">برای دیدن شکل نمودارها، «داده نمونه» بالای صفحه را روشن کنید.</p>}
+      {process.env.NODE_ENV === "development" && <p className="text-xs text-gray-400">برای دیدن شکل نمودارها، «داده نمونه» بالای صفحه را روشن کنید.</p>}
     </div>
   );
 }

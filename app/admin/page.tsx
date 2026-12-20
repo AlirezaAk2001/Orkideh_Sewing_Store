@@ -9,7 +9,6 @@ import Icon from '@mdi/react';
 import { mdiPanoramaVariantOutline, mdiCommentAccountOutline, mdiAccountFileText } from '@mdi/js';
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import { Banknote, ChartColumn, FlaskConical, MessageSquareText, PackageX, ShoppingBag, Truck, UserPlus, Wallet } from "lucide-react";
-import { demoAllowed } from "@/lib/demoFlag";
 import AttentionBell from "./_dashboard/AttentionBell";
 import AttentionItem from "./_dashboard/AttentionItem";
 import DashboardHero from "./_dashboard/DashboardHero";
@@ -18,9 +17,6 @@ import ScrollArea from "@/app/components/ScrollArea";
 import ShortcutCard from "./_dashboard/ShortcutCard";
 import StatTile from "./_dashboard/StatTile";
 import { fa } from "./_dashboard/format";
-
-// حالت نمونه (آمار ساختگی برای دیدن نمودارها) فقط در توسعه هست؛ انتخاب کاربر در localStorage می‌ماند و بار اول روشن است
-const DEMO_OK = demoAllowed();
 
 // ستون‌های پنل «نیازمند توجه» از lg به بالا به تعداد موردها (کلاس کامل نوشته شده تا Tailwind بشناسد)؛ پایین‌تر زیر هم‌اند
 const ATTENTION_COLS = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3" };
@@ -46,7 +42,7 @@ const money = (n) => ({ num: fa(Math.round(n)), unit: "تومان", raw: Math.ro
 
 export default function AdminHome() {
   const [days, setDays] = useState(30);
-  const [demo, setDemo] = useState(null); // null = هنوز از localStorage خوانده نشده
+  const [demo, setDemo] = useState<boolean | null>(process.env.NODE_ENV === "development" ? null : false);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true); // اولین بار: اسکلتون
   const [refreshing, setRefreshing] = useState(false); // تغییر بازه یا حالت: نمودار قبلی کم‌رنگ می‌ماند
@@ -62,7 +58,7 @@ export default function AdminHome() {
   }, []);
 
   useEffect(() => {
-    if (!DEMO_OK) return setDemo(false);
+    if (process.env.NODE_ENV !== "development") return;
     let saved = null;
     try { saved = localStorage.getItem("dashDemo"); } catch {}
     setDemo(saved === null ? true : saved === "1");
@@ -70,7 +66,9 @@ export default function AdminHome() {
 
   const toggleDemo = (on) => {
     setDemo(on);
-    try { localStorage.setItem("dashDemo", on ? "1" : "0"); } catch {}
+    if (process.env.NODE_ENV === "development") {
+      try { localStorage.setItem("dashDemo", on ? "1" : "0"); } catch {}
+    }
   };
 
   useEffect(() => {
@@ -90,7 +88,9 @@ export default function AdminHome() {
         localStorage.setItem('adminLoading', 'true');
         setRefreshing(true);
 
-        const res = await axios.get(`/api/admin/stats?days=${days}${demo ? "&demo=1" : ""}`, { headers: { Authorization: `Bearer ${token}` } });
+        const params = new URLSearchParams({ days: String(days) });
+        if (process.env.NODE_ENV === "development" && demo) params.set("demo", "1");
+        const res = await axios.get(`/api/admin/stats?${params}`, { headers: { Authorization: `Bearer ${token}` } });
         if (id !== requestId.current) return; // پاسخ بازهٔ قبلی دیر رسیده
         setData(res.data);
       } catch (err) {
@@ -168,14 +168,12 @@ export default function AdminHome() {
           days={days}
           setDays={setDays}
           loading={loading}
-          demoAvailable={DEMO_OK}
-          demo={demo}
-          setDemo={toggleDemo}
+          preview={process.env.NODE_ENV === "development" ? { active: !!demo, toggle: toggleDemo } : undefined}
         />
       </div>
 
       <ScrollArea className="min-h-0 flex-1 md:-ml-2 md:-mr-4" innerClassName="space-y-4 md:py-1 md:pl-2 md:pr-4">
-      {data?.demo && (
+      {process.env.NODE_ENV === "development" && data?.demo && (
         <div role="status" className="dash-rise grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2.5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200 sm:grid-cols-[auto_1fr_auto]">
           <FlaskConical className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
           <p className="min-w-0 leading-6">

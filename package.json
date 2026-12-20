@@ -11,7 +11,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit && tsc -p tsconfig.sw.json --noEmit",
-    "seed:banners": "node prisma/seedBanner.ts"
+    "seed:banners": "node --env-file-if-exists=.env prisma/seedBanner.ts",
+    "db:prepare": "node --env-file-if-exists=.env --env-file-if-exists=.env.production.local scripts/production.mts prepare",
+    "db:migrate:prod": "node --env-file-if-exists=.env.production.local scripts/production.mts migrate"
   },
   "dependencies": {
     "@emotion/react": "^11.11.1",

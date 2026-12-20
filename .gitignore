@@ -22,6 +22,8 @@
 
 # تصویرهای آپلودشدهٔ ادمین (lib/uploads.ts)؛ مثل دیتابیس باید جدا پشتیبان‌گیری شود و داخل گیت نمی‌رود
 /uploads/
+/uploads-production/
+*.dump
 
 .npm-cache/
 

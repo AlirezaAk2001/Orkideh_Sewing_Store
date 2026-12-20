@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client";
-const prisma = new PrismaClient();
+import { seedDatabaseUrl } from "../lib/databaseUrl.mts";
+
+const prisma = new PrismaClient({ datasourceUrl: seedDatabaseUrl() });
 
 async function main() {
   await prisma.setting.upsert({

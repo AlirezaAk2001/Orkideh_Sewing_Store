@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
+import { seedDatabaseUrl } from "../lib/databaseUrl.mts";
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ datasourceUrl: seedDatabaseUrl() });
 
 async function main() {
   console.log("Seeding banners...");

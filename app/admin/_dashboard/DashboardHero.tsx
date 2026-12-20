@@ -21,12 +21,10 @@ type DashboardHeroProps = {
   days: number;
   setDays: (days: number) => void;
   loading: boolean;
-  demoAvailable: boolean;
-  demo: boolean;
-  setDemo: (demo: boolean) => void;
+  preview?: { active: boolean; toggle: (on: boolean) => void };
 };
 
-export default function DashboardHero({ summary, days, setDays, loading, demoAvailable, demo, setDemo }: DashboardHeroProps) {
+export default function DashboardHero({ summary, days, setDays, loading, preview }: DashboardHeroProps) {
   const rangeRef = useSegmentSlide(days);
   const [today, setToday] = useState(""); // بعد از mount پر می‌شود تا تاریخ سرور و مرورگر هیدراتیشن را به‌هم نزند
   useEffect(() => setToday(dayFull(new Date())), []);
@@ -87,18 +85,18 @@ export default function DashboardHero({ summary, days, setDays, loading, demoAva
             </div>
           </div>
 
-          {demoAvailable && (
+          {process.env.NODE_ENV === "development" && preview && (
             <button
               type="button"
               role="switch"
-              aria-checked={!!demo}
-              onClick={() => setDemo(!demo)}
+              aria-checked={preview.active}
+              onClick={() => preview.toggle(!preview.active)}
               className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl bg-white/15 px-3 py-1.5 text-sm font-medium ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <FlaskConical className="h-4 w-4" aria-hidden="true" />
               داده نمونه
-              <span aria-hidden="true" className={`relative h-5 w-9 rounded-full transition-colors ${demo ? "bg-white" : "bg-white/30"}`}>
-                <span className={`absolute top-0.5 h-4 w-4 rounded-full transition-all duration-200 ${demo ? "start-[1.125rem] bg-brand-600" : "start-0.5 bg-white"}`} />
+              <span aria-hidden="true" className={`relative h-5 w-9 rounded-full transition-colors ${preview.active ? "bg-white" : "bg-white/30"}`}>
+                <span className={`absolute top-0.5 h-4 w-4 rounded-full transition-all duration-200 ${preview.active ? "start-[1.125rem] bg-brand-600" : "start-0.5 bg-white"}`} />
               </span>
             </button>
           )}
