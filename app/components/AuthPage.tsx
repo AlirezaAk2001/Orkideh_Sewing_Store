@@ -1,33 +1,41 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, LogIn, UserPlus } from "lucide-react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../lib/context";
-import { rememberRedirect, takeRedirect } from "../../lib/redirect";
+import { markSignupVerified, rememberRedirect, takeSignupVerified } from "../../lib/redirect";
 import { NON_LATIN } from "../../lib/latinInput";
+import { isSignupUsername, SIGNUP_USERNAME_RULE } from "@/lib/validation";
 import { useSegmentSlide } from "@/app/admin/_ui/useSegmentSlide";
 import AuthShell from "./auth/AuthShell";
-import { AuthCard, AuthTitle, Field, PasswordInput, SubmitButton, TextInput } from "./auth/AuthUI";
+import { SignupSteps } from "./auth/VerifyParts";
+import { useLoginRedirect } from "./auth/useLoginRedirect";
+import { AuthCard, AuthTitle, Field, PasswordInput, SubmitButton, TextInput, UsernameInput } from "./auth/AuthUI";
 
-// بدون پرانتز و نماد در انتها: در متن راست‌به‌چپ جابه‌جا نشان داده می‌شدند
-const PASSWORD_HINT = "حداقل ۸ کاراکتر شامل حرف انگلیسی، عدد و یک نماد مانند @";
-
-// نام کاربری و ایمیل (ثبت‌نام) و «ایمیل یا نام کاربری» (ورود) فقط نویسهٔ لاتین می‌گیرند: با کیبورد فارسی چیزی نوشته نمی‌شود و این خطای قرمز زیر باکس می‌آید
+// محدودیت نویسه‌های نام کاربری فقط در راهنمای خود فیلد نمایش داده می‌شود.
 const LATIN_ONLY = new Set(["username", "email"]);
 const KEYBOARD_MSG = {
-  username: "کیبورد را روی انگلیسی بگذارید؛ نام کاربری فقط می‌تواند حروف انگلیسی، عدد و خط زیر (_) داشته باشد.",
   email: "کیبورد را روی انگلیسی بگذارید؛ ایمیل فقط با حروف انگلیسی نوشته می‌شود.",
   identifier: "کیبورد را روی انگلیسی بگذارید؛ ایمیل و نام کاربری فقط با حروف انگلیسی نوشته می‌شوند.",
 };
 
 const INVALID_AUTH_RESPONSE = "پاسخ معتبری از سرور دریافت نشد. لطفاً دوباره تلاش کنید.";
 
+function usernameRules(value: string) {
+  return [
+    { id: "chars", label: SIGNUP_USERNAME_RULE, ok: isSignupUsername(value) },
+    { id: "length", label: "حداقل ۳ کاراکتر", ok: value.length >= 3 },
+  ];
+}
+
 export default function AuthPage() {
   const { login } = useAuth();
+  const { signupComplete, redirectAfterLogin } = useLoginRedirect();
   const [isLogin, setIsLogin] = useState(true);
+  const [fromVerification, setFromVerification] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [leaving, setLeaving] = useState(false); // ثبت‌نام موفق: تا باز شدن صفحهٔ تأیید ایمیل دکمه در حال بارگذاری می‌ماند
   const [formData, setFormData] = useState({
@@ -41,9 +49,10 @@ export default function AuthPage() {
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({}); // برای tracking فیلدهای لمس شده
-  const [usernameExists, setUsernameExists] = useState(false);
-  const [isCheckingUsername, setIsCheckingUsername] = useState(false);
-  const [usernameAvailable, setUsernameAvailable] = useState(false);
+  const [usernameCheck, setUsernameCheck] = useState<{
+    username: string;
+    status: "taken" | "available" | "failed";
+  } | null>(null);
   const [shakeFields, setShakeFields] = useState<Record<string, boolean>>({}); // برای افکت لرزش
   const [keyboardField, setKeyboardField] = useState(null); // فیلدی که حرف فارسی در آن تایپ یا چسبانده شد و پذیرفته نشد
   const router = useRouter();
@@ -58,6 +67,7 @@ export default function AuthPage() {
 
     const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=${responseType}&scope=${encodeURIComponent(scope)}`;
 
+    if (fromVerification) markSignupVerified("google");
     window.location.href = url;
   };
 
@@ -66,8 +76,15 @@ export default function AuthPage() {
     rememberRedirect();
   }, []);
 
+  useLayoutEffect(() => {
+    if (takeSignupVerified()) setFromVerification(true);
+  }, []);
+
   const persianRegex = /^[؀-ۿ\s]+$/;
-  const usernameRegex = /^[a-zA-Z0-9_]{3,}$/;
+  const rules = usernameRules(formData.username);
+  const validUsername = rules.every(rule => rule.ok);
+  const toCheck = !isLogin && validUsername ? formData.username : "";
+  const usernameStatus = !toCheck ? "idle" : usernameCheck?.username === toCheck ? usernameCheck.status : "checking";
   const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&_])[A-Za-z\d@$!%*#?&_]{8,}$/;
 
   // تابع ایجاد لرزش برای فیلدهای خطادار
@@ -85,6 +102,7 @@ export default function AuthPage() {
   // زبانهٔ ورود/ثبت‌نام؛ پیام‌های خطای حالت قبلی را با خود نمی‌برد
   const switchMode = (toLogin) => {
     if (toLogin === isLogin) return;
+    setFromVerification(false);
     setIsLogin(toLogin);
     setErrors({});
     setTouched({});
@@ -95,7 +113,7 @@ export default function AuthPage() {
   const blockNonLatin = (name) => (e) => {
     if (e.data && NON_LATIN.test(e.data)) {
       e.preventDefault();
-      setKeyboardField(name);
+      if (name === "email") setKeyboardField(name);
     }
   };
 
@@ -104,7 +122,7 @@ export default function AuthPage() {
     if (LATIN_ONLY.has(name)) {
       // حرف فارسی: مقدار و خطاهای قبلی فیلد دست‌نخورده می‌ماند، فقط خطای کیبورد نشان داده می‌شود
       if (NON_LATIN.test(value)) {
-        setKeyboardField(name);
+        if (name === "email") setKeyboardField(name);
         return;
       }
       setKeyboardField((cur) => (cur === name ? null : cur));
@@ -122,6 +140,9 @@ export default function AuthPage() {
     }
     setTouched((prev) => ({ ...prev, [name]: true }));
     validateField(name, value);
+    if (!isLogin && name === "password" && touched.confirmPassword) {
+      validateField("confirmPassword", formData.confirmPassword, value);
+    }
   };
 
   const handleBlur = (e) => {
@@ -132,36 +153,30 @@ export default function AuthPage() {
   };
 
   useEffect(() => {
-    if (!formData.username || formData.username.length < 3) {
-      setUsernameExists(false);
-      setUsernameAvailable(false);
-      setIsCheckingUsername(false);
-      return;
-    }
-
-    setIsCheckingUsername(true);
-    setUsernameExists(false);
-    setUsernameAvailable(false);
-
-    const checkUsernameExists = async () => {
+    setUsernameCheck(null);
+    if (!toCheck) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timeout = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/user/check-username?username=${formData.username}`);
+        const res = await fetch(`/api/user/check-username?username=${encodeURIComponent(toCheck)}`, { signal });
+        if (!res.ok) throw new Error(INVALID_AUTH_RESPONSE);
         const data = await res.json();
-        setUsernameExists(data.exists);
-        setUsernameAvailable(!data.exists);
+        if (signal.aborted) return;
+        if (typeof data?.exists !== "boolean") throw new Error(INVALID_AUTH_RESPONSE);
+        setUsernameCheck({ username: toCheck, status: data.exists ? "taken" : "available" });
         if (data.exists) triggerShake(["username"]);
-      } catch (err) {
-        console.error("خطا در بررسی نام کاربری موجود:", err);
-      } finally {
-        setIsCheckingUsername(false);
+      } catch {
+        if (!signal.aborted) setUsernameCheck({ username: toCheck, status: "failed" });
       }
+    }, 600);
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
     };
+  }, [toCheck]);
 
-    const timeout = setTimeout(checkUsernameExists, 600);
-    return () => clearTimeout(timeout);
-  }, [formData.username]);
-
-  const validateField = (name, value) => {
+  const validateField = (name, value, password = formData.password) => {
     let error = "";
     switch (name) {
       case "firstName":
@@ -184,8 +199,6 @@ export default function AuthPage() {
         break;
       case "username":
         if (!value.trim()) error = "نام کاربری نمی‌تواند خالی باشد";
-        else if (!usernameRegex.test(value))
-          error = "نام کاربری باید فقط شامل حروف، اعداد یا _ باشد و حداقل ۳ کاراکتر داشته باشد";
         break;
       case "password":
         if (!value.trim() && !isLogin) error = "رمز عبور نمی‌تواند خالی باشد";
@@ -195,7 +208,7 @@ export default function AuthPage() {
         break;
       case "confirmPassword":
         if (!value.trim()) error = "تأیید رمز عبور نمی‌تواند خالی باشد";
-        else if (value !== formData.password) error = "تأیید رمز عبور با رمز عبور مطابقت ندارد";
+        else if (value !== password) error = "تأیید رمز عبور با رمز عبور مطابقت ندارد";
         break;
       default:
         break;
@@ -237,9 +250,9 @@ export default function AuthPage() {
       if (!username.trim()) {
         newErrors.username = "نام کاربری نمی‌تواند خالی باشد";
         fieldsToValidate.push("username");
-      } else if (!usernameRegex.test(username)) {
-        newErrors.username = "نام کاربری باید فقط شامل حروف، اعداد یا _ باشد و حداقل ۳ کاراکتر داشته باشد";
+      } else if (!validUsername) {
         fieldsToValidate.push("username");
+        document.getElementById("auth-username")?.focus();
       }
 
       if (!password.trim()) {
@@ -279,12 +292,12 @@ export default function AuthPage() {
       triggerShake(fieldsToValidate);
     }
 
-    return Object.keys(newErrors).length === 0;
+    return fieldsToValidate.length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (isSubmitting || leaving || signupComplete || !validateForm()) return;
 
     setIsSubmitting(true);
 
@@ -310,15 +323,7 @@ export default function AuthPage() {
         if (!data?.user?.id || typeof data.token !== "string" || !data.token) throw new Error(INVALID_AUTH_RESPONSE);
         login(data.user, data.token);
         const userName = data.user.name || data.user.firstName + " " + data.user.lastName || "کاربر";
-        const target = takeRedirect();
-        if (target) {
-          // پیام خوش‌آمد را صفحهٔ پروفایل یا ادمین نشان می‌دهد؛ برای مقصد دیگر همین‌جا نشان می‌دهیم
-          toast.success(`خوش آمدید ${userName} عزیز 🎉`, { position: "top-center" });
-          router.push(target);
-        } else {
-          sessionStorage.setItem("welcomeMessage", userName);
-          router.push(data.user.role === "admin" ? "/admin" : "/profile");
-        }
+        redirectAfterLogin(userName, data.user.role, fromVerification);
       }
       else {
         const resp = await fetch("/api/auth/signup", {
@@ -357,19 +362,20 @@ export default function AuthPage() {
   const shown = (name) => !!(errors[name] && touched[name]);
   let nameError = shown("firstName") ? errors.firstName : shown("lastName") ? errors.lastName : "";
   if (nameError && !formData.fullName.trim()) nameError = "نام و نام خانوادگی نمی‌تواند خالی باشد";
-  const passwordError = shown("password") ? errors.password : shown("confirmPassword") ? errors.confirmPassword : "";
 
   let usernameHint = null;
-  if (isCheckingUsername && formData.username.length >= 3) {
+  if (usernameStatus === "checking") {
     usernameHint = (
       <span className="auth-message inline-flex items-center gap-1.5">
         <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
         در حال بررسی نام کاربری...
       </span>
     );
-  } else if (!isCheckingUsername && usernameExists) {
+  } else if (usernameStatus === "taken") {
     usernameHint = <span className="auth-message text-red-600">نام کاربری انتخاب شده تکراری است</span>;
-  } else if (!isCheckingUsername && usernameAvailable && formData.username.length >= 3) {
+  } else if (usernameStatus === "failed") {
+    usernameHint = <span className="auth-message text-red-600">بررسی نام کاربری انجام نشد. دوباره تلاش کنید.</span>;
+  } else if (usernameStatus === "available") {
     usernameHint = (
       <span className="auth-message inline-flex items-center gap-1.5 text-emerald-600">
         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -388,9 +394,12 @@ export default function AuthPage() {
       }
     >
       <AuthCard wide={!isLogin}>
+        {(!isLogin || fromVerification) && <SignupSteps current={signupComplete ? "complete" : isLogin ? "login" : "signup"} />}
         <AuthTitle
           title={isLogin ? "ورود به حساب کاربری" : "ساخت حساب کاربری"}
-          text={isLogin ? "برای ادامه، اطلاعات حساب خود را وارد کنید." : "چند ثانیه وقت بگذارید و عضو ارکیده شوید."}
+          text={signupComplete ? (
+            <span role="status" className="text-emerald-700">با موفقیت وارد شدید. در حال انتقال…</span>
+          ) : isLogin ? "برای ادامه، اطلاعات حساب خود را وارد کنید." : "چند ثانیه وقت بگذارید و عضو ارکیده شوید."}
         />
 
         {/* زبانهٔ ورود/ثبت‌نام: همان تب‌های قطعه‌ای پنل مدیریت (.seg و .seg-tab در globals.css): قرص سفید خود تب فعال است و هنگام هاور همراه تب بالا می‌آید */}
@@ -404,6 +413,7 @@ export default function AuthPage() {
               <button
                 key={label}
                 type="button"
+                disabled={isSubmitting || leaving || signupComplete}
                 aria-pressed={on}
                 data-on={on ? "" : undefined}
                 onClick={() => switchMode(toLogin)}
@@ -418,7 +428,7 @@ export default function AuthPage() {
           })}
         </div>
 
-        <form key={isLogin ? "login" : "register"} onSubmit={handleSubmit} noValidate className="space-y-5">
+        <form key={isLogin ? "login" : "register"} inert={signupComplete} onSubmit={handleSubmit} noValidate className="space-y-5">
           {!isLogin && (
             <div className="grid items-start gap-x-4 gap-y-5 sm:grid-cols-2">
               <Field index={0} id="auth-fullName" label="نام و نام خانوادگی" error={nameError} shake={shakeFields.firstName || shakeFields.lastName}>
@@ -454,12 +464,13 @@ export default function AuthPage() {
                 index={1}
                 id="auth-username"
                 label="نام کاربری"
-                error={keyboardField === "username" ? KEYBOARD_MSG.username : shown("username") ? errors.username : ""}
+                error={shown("username") ? errors.username : ""}
                 hint={usernameHint}
                 shake={shakeFields.username}
               >
-                <TextInput
+                <UsernameInput
                   id="auth-username"
+                  rules={[...rules, { id: "free", label: "کس دیگری آن را ندارد", ok: usernameStatus === "available" }]}
                   ltr
                   type="text"
                   name="username"
@@ -469,7 +480,7 @@ export default function AuthPage() {
                   onChange={handleChange}
                   onBeforeInput={blockNonLatin("username")}
                   onBlur={handleBlur}
-                  invalid={keyboardField === "username" || shown("username") || usernameExists}
+                  invalid={(touched.username && !validUsername) || usernameStatus === "taken"}
                 />
               </Field>
             </div>
@@ -529,20 +540,32 @@ export default function AuthPage() {
           ) : (
             <div>
               <div className="grid items-start gap-x-4 gap-y-5 sm:grid-cols-2">
-                <Field index={3} id="auth-password" label="رمز عبور" shake={shakeFields.password}>
+                <Field
+                  index={3}
+                  id="auth-password"
+                  label="رمز عبور"
+                  error={shown("password") ? errors.password : ""}
+                  shake={shakeFields.password}
+                >
                   <PasswordInput
                     id="auth-password"
                     name="password"
                     autoComplete="new-password"
                     placeholder="A@123456"
-                    meter
+                    meter="onFocus"
                     value={formData.password}
                     onChange={handleChange}
                     onBlur={handleBlur}
                     invalid={shown("password")}
                   />
                 </Field>
-                <Field index={4} id="auth-confirmPassword" label="تأیید رمز عبور" shake={shakeFields.confirmPassword}>
+                <Field
+                  index={4}
+                  id="auth-confirmPassword"
+                  label="تأیید رمز عبور"
+                  error={shown("confirmPassword") ? errors.confirmPassword : ""}
+                  shake={shakeFields.confirmPassword}
+                >
                   <PasswordInput
                     id="auth-confirmPassword"
                     name="confirmPassword"
@@ -555,13 +578,6 @@ export default function AuthPage() {
                   />
                 </Field>
               </div>
-              {passwordError ? (
-                <p role="alert" className="auth-message mt-1.5 text-xs leading-5 text-red-600">
-                  {passwordError}
-                </p>
-              ) : (
-                <p className="mt-1.5 text-xs leading-5 text-gray-500">{PASSWORD_HINT}</p>
-              )}
             </div>
           )}
 
@@ -569,9 +585,9 @@ export default function AuthPage() {
             loading={isSubmitting || leaving}
             disabled={!formComplete}
             loadingText={isLogin ? "در حال ورود..." : "در حال ثبت‌نام..."}
-            icon={isLogin ? LogIn : UserPlus}
+            icon={signupComplete ? CheckCircle2 : isLogin ? LogIn : UserPlus}
           >
-            {isLogin ? "ورود" : "ثبت‌نام"}
+            {signupComplete ? "ورود موفق" : isLogin ? "ورود" : "ثبت‌نام"}
           </SubmitButton>
 
           {isLogin && (
@@ -584,6 +600,7 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={handleGoogleLogin}
+                disabled={isSubmitting || signupComplete}
                 className="flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-gray-300 bg-white text-sm font-medium text-gray-700 shadow-sm transition hover:border-gray-400 hover:bg-gray-50 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-gray-200"
               >
                 <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">

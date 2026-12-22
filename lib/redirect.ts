@@ -9,6 +9,27 @@
 const KEY = "authRedirect";
 const MAX_AGE_MS = 30 * 60 * 1000;
 
+// نشانهٔ یک‌بارمصرف مرحلهٔ آخر، فقط برای فرم ورود یا بازگشت از گوگل در همین تب.
+const VERIFIED_SIGNUP = "showSignupLoginStep";
+
+export function markSignupVerified(destination: "form" | "google" = "form") {
+  try {
+    sessionStorage.setItem(VERIFIED_SIGNUP, destination);
+  } catch {
+    // محدودیت حافظهٔ مرورگر نباید مانع برگشت به صفحهٔ ورود شود.
+  }
+}
+
+export function takeSignupVerified(destination: "form" | "google" = "form") {
+  try {
+    const pending = sessionStorage.getItem(VERIFIED_SIGNUP);
+    sessionStorage.removeItem(VERIFIED_SIGNUP);
+    return pending === destination;
+  } catch {
+    return false;
+  }
+}
+
 export function safeRedirect(value: unknown) {
   if (typeof value !== "string" || value.length > 300) return null;
   if (!value.startsWith("/") || value.startsWith("//")) return null;

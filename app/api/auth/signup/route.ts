@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'; 
 import bcrypt from 'bcrypt';
 import prisma from '@/lib/prisma';
-import { isAcceptablePassword, PASSWORD_RULE_MESSAGE } from '@/lib/validation';
+import { isAcceptablePassword, isSignupUsername, PASSWORD_RULE_MESSAGE, SIGNUP_USERNAME_RULE } from '@/lib/validation';
 import { issueVerificationCode, sendVerificationEmail } from '@/lib/verification';
 import { limitByIp, tooManyRequests } from '@/lib/rateLimit';
 
@@ -16,6 +16,10 @@ export async function POST(req: Request) {
 
     if (!email || !username || !password || !firstName || !lastName) {
       return NextResponse.json({ error: 'تمامی فیلدها الزامی است.' }, { status: 400 });
+    }
+
+    if (!isSignupUsername(username)) {
+      return NextResponse.json({ error: SIGNUP_USERNAME_RULE }, { status: 400 });
     }
 
     if (!isAcceptablePassword(password)) {

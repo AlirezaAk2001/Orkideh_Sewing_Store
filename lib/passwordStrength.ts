@@ -14,7 +14,7 @@ export function evaluatePassword(value: unknown) {
     { id: "letter", label: "حداقل یک حرف انگلیسی", ok: /[A-Za-z]/.test(pw) },
     { id: "digit", label: "حداقل یک عدد انگلیسی", ok: /\d/.test(pw) },
     { id: "symbol", label: "حداقل یک نماد", symbols: PASSWORD_SYMBOLS, ok: /[@$!%*#?&_]/.test(pw) },
-    { id: "chars", label: "فقط حروف و اعداد انگلیسی و نمادهای بالا", ok: /^[A-Za-z\d@$!%*#?&_]*$/.test(pw) },
+    { id: "chars", label: "فقط حروف و اعداد انگلیسی و نمادهای بالا", ok: /^[A-Za-z\d@$!%*#?&_]+$/.test(pw) },
   ];
   const extras = [
     { id: "case", label: "ترکیب حروف بزرگ و کوچک", ok: /[a-z]/.test(pw) && /[A-Z]/.test(pw) },

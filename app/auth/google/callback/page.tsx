@@ -4,21 +4,27 @@ import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "../../../../lib/context";
 import toast from "react-hot-toast";
-import { takeRedirect } from "../../../../lib/redirect";
+import { markSignupVerified, takeSignupVerified } from "../../../../lib/redirect";
+import { useLoginRedirect } from "@/app/components/auth/useLoginRedirect";
+import { SignupSteps } from "@/app/components/auth/VerifyParts";
+import { AuthCard } from "@/app/components/auth/AuthUI";
 import PageLoader from "@/app/components/PageLoader";
 
 function GoogleCallbackContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const { login } = useAuth();
+    const { signupComplete, redirectAfterLogin } = useLoginRedirect();
     const exchanged = useRef(false);
 
     useEffect(() => {
         if (exchanged.current) return;
         exchanged.current = true;
 
+        const fromVerification = takeSignupVerified("google");
         const code = searchParams.get("code");
         if (!code) {
+            if (fromVerification) markSignupVerified();
             toast.error("خطا در ورود با گوگل");
             router.push("/auth");
             return;
@@ -33,28 +39,32 @@ function GoogleCallbackContent() {
                 });
                 const data = await res.json();
 
-                if (!res.ok) throw new Error(data.error);
+                if (!res.ok || !data?.user?.id || typeof data.token !== "string" || !data.token) {
+                    throw new Error(data?.error || "خطا در ورود با گوگل");
+                }
 
                 login(data.user, data.token);
-                const target = takeRedirect();
-                if (target) {
-                    // پیام خوش‌آمد را صفحهٔ پروفایل یا ادمین نشان می‌دهد؛ برای مقصد دیگر همین‌جا نشان می‌دهیم
-                    toast.success(`خوش آمدید ${data.user.name} عزیز 🎉`, { position: "top-center" });
-                    router.push(target);
-                } else {
-                    // پیام رو به صفحه بعدی پاس بده
-                    sessionStorage.setItem("welcomeMessage", data.user.name);
-                    router.push(data.user.role === "admin" ? "/admin" : "/profile");
-                }
+                redirectAfterLogin(data.user.name, data.user.role, fromVerification);
             } catch (err) {
+                if (fromVerification) markSignupVerified();
                 toast.error(err.message || "خطا در ورود با گوگل");
                 router.push("/auth");
             }
         };
 
         exchange();
-    }, []);
+    }, [login, redirectAfterLogin, router, searchParams]);
 
+    if (signupComplete) {
+        return (
+            <div className="grid min-h-dvh place-items-center px-4">
+                <AuthCard>
+                    <SignupSteps current="complete" />
+                    <p role="status" className="text-center font-semibold">ورود موفق</p>
+                </AuthCard>
+            </div>
+        );
+    }
     return <PageLoader className="min-h-screen" label="در حال ورود با گوگل..." />;
 }
 

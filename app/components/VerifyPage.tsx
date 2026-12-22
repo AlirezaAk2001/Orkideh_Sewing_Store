@@ -7,8 +7,8 @@ import { CheckCircle, CircleAlert, Clock, Mail } from "lucide-react";
 import AuthShell from "./auth/AuthShell";
 import { AuthCard, SubmitButton } from "./auth/AuthUI";
 import OtpInput, { CODE_LENGTH } from "./auth/OtpInput";
-import { ResendButton, VerifyEnvelope, VerifySteps, VerifySuccess } from "./auth/VerifyParts";
-import "./auth/verify.css";
+import { ResendButton, SignupSteps, VerifyEnvelope, VerifySuccess } from "./auth/VerifyParts";
+import { markSignupVerified } from "@/lib/redirect";
 
 // حداقل فاصلهٔ دو بار ارسال کد (سرور هم همین‌قدر فاصله می‌خواهد)
 const RESEND_COOLDOWN_SEC = 60;
@@ -112,6 +112,16 @@ export default function VerifyPage({ tempAuth }: { tempAuth: { email: string } |
     return () => clearInterval(timer);
   }, [counting]);
 
+  useEffect(() => {
+    if (!verified) return;
+    const timer = setTimeout(() => {
+      localStorage.removeItem("signupEmail");
+      markSignupVerified();
+      router.replace("/auth");
+    }, REDIRECT_MS);
+    return () => clearTimeout(timer);
+  }, [verified, router]);
+
   // بررسی کد؛ هم با دکمه (یا Enter) و هم خودکار با رقم ششم
   const verifyCode = async (code) => {
     if (busyRef.current || verified) return;
@@ -162,11 +172,6 @@ export default function VerifyPage({ tempAuth }: { tempAuth: { email: string } |
 
       setVerified(true);
       toast.success("ایمیل شما با موفقیت تأیید شد!");
-
-      setTimeout(() => {
-        localStorage.removeItem("signupEmail");
-        router.push("/auth");
-      }, REDIRECT_MS);
     } catch (error) {
       setCodeError(error.message || "کد تأیید اشتباه است.");
       setTouched(true);
@@ -217,7 +222,7 @@ export default function VerifyPage({ tempAuth }: { tempAuth: { email: string } |
       lead="کد ۶ رقمی که به ایمیل شما فرستادیم را وارد کنید تا حساب شما فعال شود."
     >
       <AuthCard className="vf-card">
-        <VerifySteps done={verified} />
+        <SignupSteps current={verified ? "login" : "verify"} />
 
         <div className="vf-stage" data-done={verified || undefined}>
           <div className="vf-main" inert={verified}>

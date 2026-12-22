@@ -40,12 +40,10 @@ function Mark({ ok }) {
   );
 }
 
-// راهنمای زندهٔ رمز: درجهٔ قدرت (چهار پله) و فهرست شرط‌ها که با هر نویسه تیک می‌خورند. بالای فیلد (top) یا زیر آن (bottom) باز می‌شود
-function PasswordTips({ id, value, placement }) {
-  const { level, label, rules, extras } = evaluatePassword(value);
-  const above = placement === "top";
+type Rule = { id: string; label: string; ok: boolean; symbols?: string };
 
-  const row = (r) => (
+function ruleRow(r: Rule) {
+  return (
     <li key={r.id} className={`flex items-center gap-2 text-xs leading-5 transition-colors duration-200 ${r.ok ? "text-gray-800" : "text-gray-500"}`}>
       <Mark ok={r.ok} />
       <span>
@@ -60,50 +58,107 @@ function PasswordTips({ id, value, placement }) {
       <span className="sr-only">{r.ok ? "رعایت شده" : "رعایت نشده"}</span>
     </li>
   );
+}
 
+function InputTips({ id, placement = "top", alignEnd = false, children }: {
+  id: string;
+  placement?: string;
+  alignEnd?: boolean;
+  children: React.ReactNode;
+}) {
+  const above = placement === "top";
   return (
     <div
       id={id}
       role="tooltip"
-      className={`auth-pop ${above ? "auth-pop--up bottom-full mb-3" : "auth-pop--down top-full mt-3"} absolute start-0 z-30 w-72 max-w-[calc(100vw-3rem)] rounded-2xl bg-white p-4 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.3)] ring-1 ring-gray-200`}
+      className={`auth-pop ${above ? "auth-pop--up bottom-full mb-3" : "auth-pop--down top-full mt-3"} ${alignEnd ? "end-0" : "start-0"} absolute z-30 w-72 max-w-[calc(100vw-3rem)] rounded-2xl bg-white p-4 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.3)] ring-1 ring-gray-200`}
     >
       <span
         aria-hidden="true"
-        className={`absolute start-6 h-3 w-3 rotate-45 bg-white ${above ? "-bottom-1.5 border-b border-r border-gray-200" : "-top-1.5 border-l border-t border-gray-200"}`}
+        className={`absolute ${alignEnd ? "end-6" : "start-6"} h-3 w-3 rotate-45 bg-white ${above ? "-bottom-1.5 border-b border-r border-gray-200" : "-top-1.5 border-l border-t border-gray-200"}`}
       />
+      {children}
+    </div>
+  );
+}
+
+// نام کاربری در ستون چپ فرم است؛ راهنما هم از همان لبه به داخل فرم باز می‌شود.
+type UsernameInputProps = React.ComponentProps<typeof TextInput> & { rules: Rule[] };
+
+export function UsernameInput({ rules, onBlur, onChange, ...props }: UsernameInputProps) {
+  const [open, setOpen] = useState(false);
+  const tipsId = useId();
+  return (
+    <div className="relative">
+      <TextInput
+        {...props}
+        aria-describedby={open ? tipsId : undefined}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onBlur={(e) => {
+          setOpen(false);
+          onBlur?.(e);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
+        onChange={(e) => {
+          if (e.currentTarget === document.activeElement) setOpen(true);
+          onChange?.(e);
+        }}
+      />
+      {open && (
+        <InputTips id={tipsId} alignEnd>
+          <p className="text-xs font-semibold text-gray-700">شرایط نام کاربری</p>
+          <ul className="mt-2.5 space-y-1.5" aria-live="polite">{rules.map(ruleRow)}</ul>
+        </InputTips>
+      )}
+    </div>
+  );
+}
+
+// راهنمای زندهٔ رمز: درجهٔ قدرت (چهار پله) و فهرست شرط‌ها که با هر نویسه تیک می‌خورند. بالای فیلد (top) یا زیر آن (bottom) باز می‌شود
+function PasswordTips({ id, value, placement }) {
+  const { level, label, rules, extras } = evaluatePassword(value);
+  return (
+    <InputTips id={id} placement={placement}>
       <div className="flex items-center justify-between text-xs">
         <span className="font-semibold text-gray-700">قدرت رمز عبور</span>
-        <span className={`font-bold transition-colors duration-200 ${TEXT[level]}`}>{label}</span>
+        {label && <span className={`font-bold transition-colors duration-200 ${TEXT[level]}`}>{label}</span>}
       </div>
       <div className="mt-2 grid grid-cols-4 gap-1" aria-hidden="true">
         {[1, 2, 3, 4].map((i) => (
           <span key={i} className={`h-1.5 rounded-full transition-colors duration-300 ${i <= level ? BAR[level] : "bg-gray-200"}`} />
         ))}
       </div>
-      <span className="sr-only" aria-live="polite">قدرت رمز عبور: {label}</span>
+      <span className="sr-only" aria-live="polite">{label && `قدرت رمز عبور: ${label}`}</span>
 
-      <ul className="mt-3.5 space-y-1.5">{rules.map(row)}</ul>
+      <p className="mt-3.5 text-xs font-semibold text-gray-700">شرایط رمز عبور</p>
+      <ul className="mt-2.5 space-y-1.5">{rules.map(ruleRow)}</ul>
       <p className="mt-3 border-t border-gray-100 pt-2.5 text-[11px] font-medium text-gray-400">برای رمز قوی‌تر</p>
-      <ul className="mt-1.5 space-y-1.5">{extras.map(row)}</ul>
-    </div>
+      <ul className="mt-1.5 space-y-1.5">{extras.map(ruleRow)}</ul>
+    </InputTips>
   );
 }
 
-// meter: وقتی کاربر در فیلد تایپ می‌کند راهنمای قدرت و شرط‌های رمز را نشان می‌دهد (با Esc بسته می‌شود و با تایپ بعدی برمی‌گردد)
-type PasswordInputProps = React.ComponentProps<"input"> & { invalid?: boolean; meter?: boolean; tipsPlacement?: string };
+// در ثبت‌نام، راهنمای رمز با فوکوس و در بازنشانی رمز با شروع تایپ باز می‌شود.
+type PasswordInputProps = React.ComponentProps<"input"> & { invalid?: boolean; meter?: boolean | "onFocus"; tipsPlacement?: string };
 
-export function PasswordInput({ invalid = false, className = "", meter = false, tipsPlacement = "top", onFocus, onBlur, onKeyDown, ...props }: PasswordInputProps) {
+export function PasswordInput({ invalid = false, className = "", meter = false, tipsPlacement = "top", onFocus, onClick, onBlur, onKeyDown, ...props }: PasswordInputProps) {
   const [shown, setShown] = useState(false);
   const [focused, setFocused] = useState(false);
   const [dismissedFor, setDismissedFor] = useState(null);
   const tipsId = useId();
   const value = typeof props.value === "string" ? props.value : "";
-  const open = meter && focused && value !== "" && dismissedFor !== value;
+  const open = meter && focused && (meter === "onFocus" || value !== "") && dismissedFor !== value;
 
   return (
     <div
       className="relative"
-      onFocus={() => setFocused(true)}
+      onFocus={() => {
+        setFocused(true);
+        setDismissedFor(null);
+      }}
       onBlur={(e) => {
         // فوکوس به دکمهٔ چشم یا خود فیلد می‌رود؛ فقط با خروج از کل مجموعه راهنما بسته شود
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
@@ -116,6 +171,10 @@ export function PasswordInput({ invalid = false, className = "", meter = false, 
         className={`pr-11 ${className}`}
         aria-describedby={open ? tipsId : undefined}
         onFocus={onFocus}
+        onClick={(e) => {
+          setDismissedFor(null);
+          onClick?.(e);
+        }}
         onBlur={onBlur}
         onKeyDown={(e) => {
           if (e.key === "Escape" && open) setDismissedFor(value);

@@ -1,23 +1,30 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Check, LogIn, MailCheck, RefreshCw, UserPlus } from "lucide-react";
 import SuccessMark from "../SuccessMark";
+import "./verify.css";
 
 // تکه‌های ظاهری کارت تأیید ایمیل (VerifyPage.tsx)؛ استایل و حرکتشان در verify.css
 
 const STEPS = [
-  { label: "ثبت‌نام", icon: UserPlus },
-  { label: "تأیید ایمیل", icon: MailCheck },
-  { label: "ورود", icon: LogIn },
-];
+  { id: "signup", label: "ثبت‌نام", icon: UserPlus },
+  { id: "verify", label: "تأیید ایمیل", icon: MailCheck },
+  { id: "login", label: "ورود", icon: LogIn },
+] as const;
 
-// مسیر ساخت حساب: ثبت‌نام (انجام‌شده) ← تأیید ایمیل ← ورود. خط میان دو مرحله وضعیت مرحلهٔ بعد را دارد
-export function VerifySteps({ done }: { done: boolean }) {
-  const at = done ? 2 : 1;
+// خط میان دو مرحله وضعیت مرحلهٔ بعد را دارد.
+export function SignupSteps({ current }: { current: (typeof STEPS)[number]["id"] | "complete" }) {
+  const stepsRef = useRef<HTMLOListElement>(null);
+  const at = current === "complete" ? STEPS.length : STEPS.findIndex(step => step.id === current);
   const stateOf = (i) => (i < at ? "done" : i === at ? "now" : "todo");
 
+  useEffect(() => {
+    if (current === "complete") stepsRef.current?.scrollIntoView({ block: "nearest" });
+  }, [current]);
+
   return (
-    <ol className="vf-steps" aria-label="مراحل ساخت حساب">
+    <ol ref={stepsRef} className="vf-steps" aria-label="مراحل ساخت حساب" aria-live="polite">
       {STEPS.map(({ label, icon: Icon }, i) => {
         const state = stateOf(i);
         const Mark = state === "done" ? Check : Icon;
