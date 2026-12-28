@@ -51,7 +51,7 @@ function GoogleCallbackContent() {
 
                 rememberLock();
                 login(data.user, data.token);
-                redirectAfterLogin(data.user.name, data.user.role, fromVerification);
+                redirectAfterLogin(data.user.name, data.user.role, { fromVerification, firstLogin: data.firstLogin });
             } catch (err) {
                 if (fromVerification) markSignupVerified();
                 toast.error(err.message || "خطا در ورود با گوگل");

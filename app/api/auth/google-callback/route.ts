@@ -80,6 +80,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       token,
+      firstLogin: session.firstLogin,
       user: {
         id: user.id,
         email: user.email,

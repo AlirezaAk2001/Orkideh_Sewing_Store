@@ -33,7 +33,7 @@ const TAB_DEFS = [
 ];
 
 const EMPTY = {
-  all: { icon: MessageSquareDashed, title: "هنوز نظری ثبت نشده", hint: "وقتی مشتریان برای محصولات نظر بگذارند، اینجا برای تأیید و پاسخ نشان داده می‌شود." },
+  all: { icon: MessageSquareDashed, title: "هنوز نظری برای این محصول ثبت نشده", hint: "وقتی مشتریان برای محصولات نظر بگذارند، اینجا برای تأیید و پاسخ نشان داده می‌شود." },
   approved: { icon: MessageSquareText, title: "هنوز نظری تأیید نشده", hint: "نظرهایی که تأیید کنید در صفحهٔ همان محصول به همه نشان داده می‌شوند." },
   pending: { icon: CheckCheck, title: "همهٔ نظرها بررسی شده‌اند", hint: "نظر تازه‌ای در انتظار تأیید نیست." },
   unanswered: { icon: CheckCheck, title: "همهٔ نظرها پاسخ دارند", hint: "نظر تأییدشده‌ای بدون پاسخ مدیر نیست." },

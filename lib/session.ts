@@ -56,20 +56,31 @@ export async function startSession(req: Request, user: import("@prisma/client").
   // قفل ردیف هنگام ثبت ورود از ایجاد نشست هم‌زمان با مسدودسازی جلوگیری می‌کند.
   return prisma.$transaction(async tx => {
     if (!user.is_admin) await expireBlock(tx, user.id, user);
-    const updated = await tx.user.updateMany({
-      where: { id: user.id, sessionVersion: user.sessionVersion, is_verified: true },
-      data: { lastLoginAt: now },
-    });
-    if (!updated.count) return null;
+    const where = { id: user.id, sessionVersion: user.sessionVersion, is_verified: true };
+    const data = { lastLoginAt: now };
+    // حساب‌های قدیمی بدون signupMethod ممکن است سابقهٔ ورود ثبت‌شده هم نداشته باشند.
+    // در ورودهای هم‌زمان فقط یک تراکنش می‌تواند lastLoginAt خالی را پر کند.
+    let firstLogin = false;
+    if (!user.is_admin && user.signupMethod && !user.lastLoginAt) {
+      const first = await tx.user.updateMany({
+        where: { ...where, is_admin: false, lastLoginAt: null },
+        data,
+      });
+      firstLogin = first.count === 1;
+    }
+    if (!firstLogin) {
+      const updated = await tx.user.updateMany({ where, data });
+      if (!updated.count) return null;
+    }
     const userId = user.id;
     await tx.loginSession.deleteMany({ where: { userId, expiresAt: { lte: now } } });
     await tx.loginSession.create({ data: {
       id: sid, userId, method, device: deviceName(req), expiresAt: new Date(issued.exp * 1000),
     } });
-    if (!user.is_admin) await welcome(tx, userId);
+    if (firstLogin) await welcome(tx, userId);
     if (!user.is_admin && (await tx.loginSession.count({ where: { userId } })) === 4) {
       await tx.customerEvent.create({ data: { customerId: userId, action: "manySessions", note: "۴ نشست هم‌زمان در حساب" } });
     }
-    return issued;
+    return { ...issued, firstLogin };
   });
 }

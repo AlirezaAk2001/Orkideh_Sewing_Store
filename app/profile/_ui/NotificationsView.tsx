@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CalendarDays } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useSegmentSlide } from "@/app/admin/_ui/useSegmentSlide";
@@ -230,6 +231,77 @@ function NotificationCard({ n, index, open, now, onToggle }) {
   );
 }
 
+// عنوان ثابت و محوشدگی بر اساس بخش قابل مشاهدهٔ فهرست به‌روز می‌شوند.
+function useNotificationScroll(groupCount: number) {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const dateRef = useRef<HTMLDivElement>(null);
+  const [day, setDay] = useState({ index: 0, reverse: false });
+
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    const inner = scrollRef.current;
+    const list = listRef.current;
+    const date = dateRef.current;
+    if (!shell || !inner || !list || !date) return;
+
+    let compact = false;
+    let current = -1;
+    const clear = () => {
+      inner.removeAttribute("data-nf-fade");
+      inner.style.removeProperty("--nf-fade-top");
+      inner.style.removeProperty("--nf-fade-bottom");
+      inner.style.removeProperty("--nf-covered");
+      inner.style.removeProperty("--nf-below");
+    };
+    const update = () => {
+      // در پنل کوتاه، خود قاب اسکرول می‌شود و تاریخ پس از عبور فیلترها به بالای آن می‌چسبد.
+      const { scrollTop, scrollHeight, clientHeight } = compact ? shell : inner;
+      const covered = compact ? Math.max(0, date.getBoundingClientRect().bottom - inner.getBoundingClientRect().top) : 0;
+      const offset = compact ? covered : scrollTop;
+      const sections = list.children;
+      let index = Math.max(0, Math.min(current, sections.length - 1));
+      while (index + 1 < sections.length && (sections[index + 1] as HTMLElement).offsetTop <= offset) index++;
+      while (index > 0 && (sections[index] as HTMLElement).offsetTop > offset) index--;
+      if (index !== current) {
+        setDay({ index, reverse: index < current });
+        current = index;
+      }
+
+      if (scrollHeight <= clientHeight + 1) return clear();
+      inner.toggleAttribute("data-nf-fade", true);
+      const depth = Math.min(32, clientHeight * 0.16);
+      const fade = (distance: number) => `${distance > 1 ? Math.min(distance, depth) : 0}px`;
+      const remaining = Math.max(0, scrollHeight - clientHeight - scrollTop);
+      inner.style.setProperty("--nf-covered", `${covered}px`);
+      inner.style.setProperty("--nf-below", `${compact ? remaining : 0}px`);
+      inner.style.setProperty("--nf-fade-top", fade(offset));
+      inner.style.setProperty("--nf-fade-bottom", fade(remaining));
+    };
+    const measure = () => {
+      compact = getComputedStyle(shell).overflowY === "auto";
+      update();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(shell);
+    observer.observe(inner);
+    observer.observe(list);
+    observer.observe(date);
+    shell.addEventListener("scroll", update, true);
+    shell.addEventListener("animationend", update);
+    measure();
+    return () => {
+      observer.disconnect();
+      shell.removeEventListener("scroll", update, true);
+      shell.removeEventListener("animationend", update);
+      clear();
+    };
+  }, [groupCount]);
+
+  return { shellRef, scrollRef, listRef, dateRef, day };
+}
+
 // بخش «اعلان‌ها»ی پنل کاربری: سربرگ با شمار خوانده‌نشده‌ها و «خواندن همه»، کارت اعلان مرورگر، فیلتر همه/خوانده‌نشده و فهرست روز به روز.
 // focusId: اعلانی که از کلیک روی اعلان مرورگر آمده (?n=)؛ باز، خوانده و وسط صفحه آورده می‌شود
 export default function NotificationsView({ userId, focusId, onFocused }: { userId: number; focusId: number | null; onFocused: () => void }) {
@@ -276,10 +348,12 @@ export default function NotificationsView({ userId, focusId, onFocused }: { user
   const count = unread ?? list.filter((n) => !n.read).length;
   const shown = filter === "unread" ? list.filter((n) => !n.read || n.id === openId) : list;
   const groups = groupByDay(shown, now);
+  const { shellRef, scrollRef, listRef, dateRef, day } = useNotificationScroll(groups.length);
+  const pinnedLabel = (groups[day.index] ?? groups[0])?.label;
   const order = new Map(shown.map((n, i) => [n.id, i])); // ترتیب ورود پلکانی کارت‌ها در کل فهرست
 
   return (
-    <div className="nf-shell">
+    <div className="nf-shell" ref={shellRef}>
       <div className="nf-head">
         <ViewHead
           icon="bell"
@@ -313,7 +387,14 @@ export default function NotificationsView({ userId, focusId, onFocused }: { user
         )}
       </div>
 
-      <ScrollArea className="nf-scroll" innerClassName="nf-scroll-in" topSelector=".nf-day" lane aria-label="فهرست اعلان‌ها">
+      {pinnedLabel && (
+        <div className="nf-day nf-pinned" ref={dateRef} aria-hidden="true">
+          <CalendarDays size={16} />
+          <span key={pinnedLabel} data-reverse={day.reverse || undefined}>{pinnedLabel}</span>
+        </div>
+      )}
+
+      <ScrollArea className="nf-scroll" innerClassName="nf-scroll-in" innerRef={scrollRef} insetTrack lane role="region" aria-label="فهرست اعلان‌ها" tabIndex={0}>
         {items === null && loading && (
           <div className="nf-list" aria-busy="true" aria-label="در حال بارگذاری اعلان‌ها">
             {[0, 1, 2].map((i) => (
@@ -337,10 +418,10 @@ export default function NotificationsView({ userId, focusId, onFocused }: { user
 
         {list.length > 0 &&
           (shown.length ? (
-            <div className="nf-list">
-              {groups.map((g) => (
+            <div className="nf-list" ref={listRef}>
+              {groups.map((g, index) => (
                 <section key={g.label} className="nf-group" aria-label={g.label}>
-                  <h3 className="nf-day">
+                  <h3 className={index === 0 ? "sr-only" : "nf-day"} data-pinned={index === day.index || undefined}>
                     <span>{g.label}</span>
                   </h3>
                   {g.items.map((n) => (

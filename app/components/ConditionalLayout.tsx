@@ -11,6 +11,7 @@ export default function ConditionalLayout({ children }: React.PropsWithChildren)
   const mainRef = useRef(null);
   const showBackToTop = pathname === "/" || pathname === "/products" || /^\/categories\/[^/]+\/?$/.test(pathname);
   const isAdmin = pathname?.startsWith("/admin");
+  const isProfile = pathname === "/profile" || pathname?.startsWith("/profile/");
 
   // لایهٔ ادمین خودش <main> دارد؛ دور آن <main> دوم نمی‌پیچیم تا تودرتو نشود
   if (isAdmin) return <>{children}</>;
@@ -31,8 +32,8 @@ export default function ConditionalLayout({ children }: React.PropsWithChildren)
   return (
     <>
       <Header />
-      <main ref={mainRef} tabIndex={showBackToTop ? -1 : undefined} className="flex-grow">{children}</main>
-      <Footer />
+      <main ref={mainRef} tabIndex={showBackToTop ? -1 : undefined} className={isProfile ? "profile-page" : "flex-grow"}>{children}</main>
+      {!isProfile && <Footer />}
       {/* اُرکی، دستیار هوشمند فروشگاه: دکمهٔ گوشهٔ پایین راست و پنل گفتگو */}
       <Assistant>
         {showBackToTop && <BackToTop key={pathname} mainRef={mainRef} />}

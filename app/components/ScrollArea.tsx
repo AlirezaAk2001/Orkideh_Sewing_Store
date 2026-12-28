@@ -15,11 +15,12 @@ type ScrollAreaProps = React.HTMLAttributes<HTMLElement> & {
   innerClassName?: string;
   innerRef?: React.RefObject<HTMLElement>;
   topSelector?: string;
+  insetTrack?: boolean;
   lane?: boolean;
   capClassName?: string;
 };
 
-export default function ScrollArea({ as: Inner = "div", className = "", innerClassName = "", innerRef, topSelector, lane = false, capClassName = "", children, ...innerProps }: ScrollAreaProps) {
+export default function ScrollArea({ as: Inner = "div", className = "", innerClassName = "", innerRef, topSelector, insetTrack, lane = false, capClassName = "", children, ...innerProps }: ScrollAreaProps) {
   const own = useRef(null);
   const ref = innerRef || own;
   return (
@@ -28,7 +29,7 @@ export default function ScrollArea({ as: Inner = "div", className = "", innerCla
         {children}
       </Inner>
       {lane && capClassName && <div aria-hidden="true" className={`sb-cap ${capClassName}`} />}
-      <ScrollThumb scrollerRef={ref} topSelector={topSelector} />
+      <ScrollThumb scrollerRef={ref} topSelector={topSelector} insetTrack={insetTrack} />
     </div>
   );
 }

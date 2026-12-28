@@ -333,7 +333,7 @@ export default function AuthPage() {
         rememberLock();
         login(data.user, data.token);
         const userName = data.user.name || data.user.firstName + " " + data.user.lastName || "کاربر";
-        redirectAfterLogin(userName, data.user.role, fromVerification);
+        redirectAfterLogin(userName, data.user.role, { fromVerification, firstLogin: data.firstLogin });
       }
       else {
         const resp = await fetch("/api/auth/signup", {

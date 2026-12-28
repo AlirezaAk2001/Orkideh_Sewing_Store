@@ -21,11 +21,13 @@ export function useLoginRedirect() {
     return () => clearTimeout(timer);
   }, [completion, router]);
 
-  function redirectAfterLogin(name: string, role: string, fromVerification: boolean) {
+  function redirectAfterLogin(name: string, role: string, { fromVerification, firstLogin }: { fromVerification: boolean; firstLogin: boolean }) {
     const target = takeRedirect();
     const path = target || (role === "admin" ? "/admin" : "/profile");
-    const greeting = target ? `خوش آمدید ${name} عزیز 🎉` : undefined;
-    if (!target) sessionStorage.setItem("welcomeMessage", name);
+    const showWelcome = role === "admin" || firstLogin;
+    const greeting = target && showWelcome ? `خوش آمدید ${name} عزیز 🎉` : undefined;
+    if (!target && showWelcome) sessionStorage.setItem("welcomeMessage", name);
+    else sessionStorage.removeItem("welcomeMessage");
     if (fromVerification) {
       setCompletion({ path, greeting });
       return;

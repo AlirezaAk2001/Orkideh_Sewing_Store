@@ -8,6 +8,7 @@ import { listBrandSummaries } from "@/lib/products";
 import { listCategories } from "@/lib/categories";
 import { pageMetadata } from "@/lib/seo";
 import Reveal from "@/app/components/product/Reveal";
+import Breadcrumbs from "@/app/components/Breadcrumbs";
 import CopyButton from "./CopyButton";
 import StoreMap from "./StoreMap";
 import StoreTag from "./StoreTag";
@@ -66,10 +67,7 @@ export default async function AboutPage() {
         {/* ═════ بالای صفحه ═════ */}
         <section className="ab-hero" aria-labelledby="ab-title">
           <div className="ab-hero-text">
-            <p className="ab-chip ab-rise" style={{ "--i": 0 }}>
-              <Store aria-hidden="true" />
-              فروشگاه چرخ خیاطی ارکیده
-            </p>
+            <Breadcrumbs current="درباره ما" />
             <h1 id="ab-title" className="ab-h1 ab-rise" style={{ "--i": 1 }}>
               درباره فروشگاه <em>ارکیده</em>
             </h1>

@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { mdiDeleteCircleOutline, mdiHeartOutline } from "@mdi/js";
 import { LogOut } from "lucide-react";
 import PageLoader from "@/app/components/PageLoader";
+import ScrollArea from "@/app/components/ScrollArea";
 import { useAuth, useCart, useFavorites } from "@/lib/context";
 import { flyToCart } from "@/lib/flyToCart";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -53,18 +54,16 @@ function runTransition(update, from) {
   });
 }
 
-// بعد از عوض‌شدن بخش: اگر مقصد کارت مشخصی است (مدادِ آواتار در کارت صورتی، «جزئیات سفارش» کاشی وضعیت سفارش) صفحه تا همان کارت می‌رود و فوکوس و یک چشمک ملایم
-// (کارت آواتار) یا پالس رنگی (کارت سفارش) می‌گیرد (data-spot در profile.css)، وگرنه بالای صفحه. اسکرول فوری است؛ نرم‌بودن حرکت را خود گذار بین بخش‌ها می‌دهد
+// هر بخش با اسکرول تازه باز می‌شود. از میان‌برهای نمای کلی، پنل را تا کارت آواتار یا سفارش می‌بریم و همان کارت را برجسته می‌کنیم.
 function arrive(anchor) {
-  const target = anchor ? document.getElementById(anchor) : null;
-  if (!target) {
-    window.scrollTo({ top: 0 });
-    return;
-  }
+  if (!anchor) return;
+  const target = document.getElementById(anchor);
+  const scroller = document.getElementById("profile-scroll");
+  if (!target || !scroller) return;
   // جای کارت از offsetTop حساب می‌شود، نه از getBoundingClientRect: کارت هنوز در انیمیشن ورودش ۲۰ پیکسل پایین‌تر است و scrollIntoView همان را می‌دید
   let top = 0;
-  for (let el = target; el; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
-  window.scrollTo({ top: Math.max(0, top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)) });
+  for (let el = target; el && el !== scroller; el = el.offsetParent as HTMLElement | null) top += el.offsetTop;
+  scroller.scrollTo({ top: Math.max(0, top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)) });
   target.focus({ preventScroll: true });
   target.setAttribute("data-spot", "");
   target.addEventListener("animationend", (e) => (e.animationName === "pf-spot" || e.animationName === "pf-ocard-pulse") && target.removeAttribute("data-spot"));
@@ -145,15 +144,13 @@ function ProfileView() {
     router.prefetch("/");
   }, [router]);
 
-  // لودینگ هم‌قد خود پنل (همان min-height: calc(100vh - 5rem) در .pf که زیر هدر چسبانِ ۵rem است) تا وسط صفحه بنشیند، نه بالای آن
   // به محض تأیید خروج، پنل فوراً از صفحه برداشته می‌شود تا اطلاعات کاربر تا رسیدن به صفحهٔ اصلی باقی نماند
   if (leaving) {
-    return <PageLoader className="min-h-[calc(100vh-5rem)]" label="در حال انتقال به صفحه اصلی..." />;
+    return <PageLoader className="h-full" label="در حال انتقال به صفحه اصلی..." />;
   }
 
-  // لودینگ هم‌قد خود پنل (همان min-height: calc(100vh - 5rem) در .pf که زیر هدر چسبانِ ۵rem است) تا وسط صفحه بنشیند، نه بالای آن
   if (loading || !currentUser) {
-    return <PageLoader className="min-h-[calc(100vh-5rem)]" label="در حال بارگذاری اطلاعات کاربر..." />;
+    return <PageLoader className="h-full" label="در حال بارگذاری اطلاعات کاربر..." />;
   }
 
   // anchor (اختیاری): شناسهٔ کارتی که بعد از رسیدن به بخش باید به آن رفت
@@ -227,18 +224,34 @@ function ProfileView() {
     settings: <SettingsView user={currentUser} placedOrders={placed} onLogout={() => setLogoutOpen(true)} />,
   };
 
-  // بدنهٔ پنل جدا از دیالوگ‌ها ساخته می‌شود تا بعد از خروج همین تصویر (بدون دیالوگ‌ها) نگه داشته و نشان داده شود
+  const content = (
+    <div className="app">
+      <div className="main" id="profile-content">
+        {views[tab]}
+      </div>
+    </div>
+  );
+
   const page = (
     <>
       <ProfileBackdrop />
 
       <Dock tab={tab} counts={counts} onNav={go} onLogout={() => setLogoutOpen(true)} />
 
-      <div className="app">
-        <div className="main" id="profile-content">
-          {views[tab]}
-        </div>
-      </div>
+      {/* اعلان‌ها اسکرول داخلی خودشان را دارند. */}
+      {tab === "notifications" ? content : (
+        <ScrollArea
+          key={tab}
+          id="profile-scroll"
+          className="min-h-0 flex-1"
+          innerClassName="relative overscroll-contain"
+          role="region"
+          aria-label="محتوای حساب کاربری"
+          tabIndex={0}
+        >
+          {content}
+        </ScrollArea>
+      )}
 
       <TabBar tab={tab} counts={counts} onNav={go} />
     </>
@@ -264,7 +277,7 @@ function ProfileView() {
 // useSearchParams (بخش فعال در آدرس) باید پشت Suspense باشد تا ساخت صفحه نشکند
 export default function ProfilePage() {
   return (
-    <Suspense fallback={<PageLoader className="min-h-[calc(100vh-5rem)]" label="در حال بارگذاری اطلاعات کاربر..." />}>
+    <Suspense fallback={<PageLoader className="h-full" label="در حال بارگذاری اطلاعات کاربر..." />}>
       <ProfileView />
     </Suspense>
   );

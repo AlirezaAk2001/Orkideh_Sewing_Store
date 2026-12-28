@@ -84,8 +84,6 @@
 /* ═════════ بالای صفحه: متن + برچسب آویز ═════════ */
 .ab-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 40px; align-items: center; }
 .ab-hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-width: 0; }
-.ab-chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: rgb(255 255 255 / 0.85); border: 1px solid var(--b100); box-shadow: var(--sh-sm); color: var(--b700); font-size: 13.5px; font-weight: 700; }
-.ab-chip svg { width: 16px; height: 16px; flex: none; }
 .ab-h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.35; font-weight: 800; color: var(--ink); }
 .ab-h1 em { font-style: normal; background: linear-gradient(120deg, var(--b500), var(--b700) 62%, #7c1d6f); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ab-lead { max-width: 540px; font-size: 17px; line-height: 2.1; color: var(--ink2); }

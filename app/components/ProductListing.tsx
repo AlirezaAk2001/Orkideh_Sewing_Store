@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpDown, BadgePercent, Banknote, BookOpen, Boxes, Check, FunnelPlus, ChevronDown, ChevronLeft, ChevronRight, FunnelX, LayoutGrid, Package, PackageCheck, SlidersHorizontal, PackageSearch, Ruler, Scissors, Spool } from "lucide-react";
+import { ArrowUpDown, BadgePercent, Banknote, BookOpen, Check, FunnelPlus, ChevronDown, ChevronLeft, ChevronRight, FunnelX, LayoutGrid, Package, PackageCheck, SlidersHorizontal, PackageSearch, Ruler, Scissors, Spool } from "lucide-react";
+import Breadcrumbs, { productsCrumb } from "@/app/components/Breadcrumbs";
 import CategoryIcon from "@/app/components/CategoryIcon";
 import ExpandSearch from "@/app/components/ExpandSearch";
 import ProductCard from "@/app/components/ProductCard";
@@ -388,7 +389,7 @@ function Pagination({ basePath, params, page, pageCount }) {
 
 // فهرست محصولات با دسته‌ها، مرتب‌سازی، فیلتر و صفحه‌بندی؛ داده و پارامترها را صفحهٔ سروری می‌دهد (app/products و app/categories)
 // و وضعیت فقط در آدرس است: هر تغییر آدرس را عوض می‌کند، سرور صفحهٔ تازه را می‌سازد و دکمهٔ «برگشت» مرورگر کار می‌کند.
-// category: دستهٔ همین صفحه (برای آیکون عنوان)؛ در «همه محصولات» خالی است.
+// category: دستهٔ همین صفحه برای مسیر راهنما؛ در «همه محصولات» خالی است.
 type ProductListingProps = {
   title: string;
   accent?: string;
@@ -478,19 +479,17 @@ export default function ProductListing({ title, accent, category, basePath, cate
           <Icon key={className} className={`auth-float absolute hidden h-14 w-14 text-brand-300/50 2xl:block ${className}`} style={style} strokeWidth={1.1} />
         ))}
       </div>
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:py-10">
-      {/* عنوان با همان سبک عنوان بخش‌های صفحهٔ اصلی: برچسب آیکون‌دار، عنوان و بخیهٔ جاری که بعد از رندر اول کشیده می‌شود */}
+    <div className="mx-auto w-full max-w-7xl px-4 pt-3 pb-8 sm:pt-5 sm:pb-10">
       <header className="hs lst-head" data-in={drawn ? "" : undefined}>
-        <div className="hs-text">
-          <span className="hs-eyebrow">
-            {category ? <CategoryIcon slug={category.slug} name={category.name} className="h-[15px] w-[15px]" /> : <Boxes size={15} aria-hidden="true" />}
-            {category ? "دسته‌بندی" : "فروشگاه"}
-          </span>
-          <h1 className="hs-title">
-            {title}
-            {accent && <span className="text-brand-600">{accent}</span>}
-          </h1>
-          <StitchLine />
+        <div className="min-w-0 max-w-full">
+          <Breadcrumbs parents={category ? [productsCrumb] : []} current={category?.name ?? productsCrumb.label} />
+          <div className="mt-3 w-fit">
+            <h1 className="hs-title">
+              {title}
+              {accent && <span className="text-brand-600">{accent}</span>}
+            </h1>
+            <StitchLine />
+          </div>
         </div>
         {/* سه ابزار خیاطی کم‌رنگ و شناور در فضای خالی میان عنوان و چیپ‌ها (فقط از lg؛ فضایش را خود flex می‌دهد، پس روی نوشته نمی‌افتند) */}
         {scopeTotal > 0 && (

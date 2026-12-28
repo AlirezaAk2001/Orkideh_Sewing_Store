@@ -1,0 +1,139 @@
+.trail {
+  --rose: var(--color-brand-600);
+  --ease: cubic-bezier(.2, .75, .2, 1);
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 3px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px;
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 21px;
+  background: linear-gradient(110deg, #fff, rgb(255 255 255 / 80%));
+  box-shadow: 0 0 0 1px rgb(132 43 99 / 7%), 0 8px 22px -12px rgb(121 24 87 / 26%);
+  font-size: .84375rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: #5f5068;
+}
+
+.step, .link, .current {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.step { max-width: 100%; }
+
+.link, .current {
+  position: relative;
+  gap: 7px;
+  border-radius: 15px;
+  min-height: 36px;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.icon { display: flex; flex: none; color: var(--rose); }
+.icon svg { width: 17px; height: 17px; }
+.arrow { flex: none; width: 15px; height: 15px; color: #af91a8; }
+.step:has(+ .current) .arrow { margin-inline-end: 8px; }
+
+/* دکمهٔ خیاطی و دوردوزیِ برچسب مقصد */
+.current {
+  flex: auto;
+  padding-inline: 13px 16px;
+  gap: 9px;
+  color: #a50e54;
+  font-weight: 750;
+  background: linear-gradient(115deg, var(--color-brand-50), #ffe0ee);
+}
+.current::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px dashed var(--color-brand-300);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.button {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--color-brand-400), var(--rose) 66%, var(--color-brand-700));
+  box-shadow: inset 0 0 0 1px #b0005440, inset 0 0 0 2.5px #ffffff65, inset 0 0 0 3px #a50e5450, 0 2px 4px #a50e5440;
+  fill: #fff1f7;
+  stroke: #970c52;
+  stroke-width: .8;
+  rotate: -18deg;
+}
+
+.trail .link:focus-visible {
+  outline: 2px solid var(--color-brand-700);
+  outline-offset: 1px;
+}
+.link:is(:focus-visible, :active) {
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+}
+@media (hover: hover) {
+  .link:hover { background: var(--color-brand-50); color: var(--color-brand-700); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trail > li { animation: arrive .45s var(--ease) calc(var(--step) * 70ms) backwards; }
+  .current::before { animation: sew .65s var(--ease) calc(var(--step) * 70ms + .1s) backwards; }
+  .button { animation: roll .68s var(--ease) calc(var(--step) * 70ms) backwards; }
+  .link { transition: background-color .2s, color .2s, scale .2s; }
+  .link:active { scale: .96; }
+  .icon, .arrow { transition: transform .32s var(--ease), color .25s; }
+  @media (hover: hover) {
+    .link::after {
+      content: "";
+      position: absolute;
+      inset: auto 12px 4px;
+      border-bottom: 1px dashed var(--color-brand-400);
+      clip-path: inset(0 0 0 100%);
+      transition: clip-path .32s var(--ease);
+    }
+    .link:is(:hover, :focus-visible)::after { clip-path: inset(0); }
+    .link:is(:hover, :focus-visible) .icon { transform: translateY(-2px) rotate(-8deg); }
+    .link:is(:hover, :focus-visible) + .arrow { transform: translateX(-3px); color: var(--rose); }
+  }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translate(8px, 4px); }
+}
+@keyframes sew {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
+@keyframes roll {
+  from { rotate: 120deg; scale: .6; }
+  68% { rotate: -32deg; scale: 1.1; }
+}
+
+/* روی نمایشگر باریک، برای نام محصول جا باز می‌کنیم. نام هر پیوند در aria-label می‌ماند. */
+@media (max-width: 34rem) {
+  .trail { padding: 3px; font-size: .78125rem; }
+  .link { padding-inline: 7px; min-height: 40px; }
+  .current { gap: 6px; padding-inline: 10px 12px; }
+  .button { width: 16px; height: 16px; }
+  .arrow { width: 13px; }
+  .step:has(+ .current) .arrow { margin-inline-end: 4px; }
+  .step:nth-last-child(n+4) .link { justify-content: center; min-width: 38px; }
+  .step:nth-last-child(n+4) bdi, .step:not(:first-child) .icon { display: none; }
+}
+@media (max-width: 24rem) {
+  .trail { font-size: .75rem; }
+  .arrow { width: 11px; }
+  .step:has(+ .current) .arrow { margin-inline-end: 2px; }
+  .link { padding-inline: 5px; }
+  .step:nth-last-child(n+3) .link { justify-content: center; min-width: 32px; }
+  .step:nth-last-child(n+3) bdi { display: none; }
+  .step:nth-last-child(n+3) .icon { display: flex; }
+  .current { padding-inline: 9px; gap: 5px; }
+}

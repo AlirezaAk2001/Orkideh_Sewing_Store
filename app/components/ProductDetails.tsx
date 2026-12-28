@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import "./product/product.css";
 import AppImage from "./AppImage";
+import Breadcrumbs, { productsCrumb } from "./Breadcrumbs";
+import CategoryIcon from "./CategoryIcon";
 import ImageLightbox from "./ImageLightbox";
 import ImageSlider from "./ImageSlider";
 import ProductRail from "./home/ProductRail";
@@ -13,7 +15,7 @@ import Reveal from "./product/Reveal";
 import SectionNav from "./product/SectionNav";
 import ProductVideo from "./product/ProductVideo";
 import QuantityStepper from "./QuantityStepper";
-import { Award, BadgePercent, BaggageClaim, ChevronDown, ChevronLeft, Clapperboard, Gauge, Info, Layers, MessageSquare, PackageCheck, PackageX, Palette, Phone, Play, Ruler, Sparkles, Star, Tag, Truck, Weight, Zap, ZoomIn } from "lucide-react";
+import { Award, BadgePercent, BaggageClaim, ChevronDown, Clapperboard, Gauge, Info, Layers, MessageSquare, PackageCheck, PackageX, Palette, Phone, Play, Ruler, Sparkles, Star, Tag, Truck, Weight, Zap, ZoomIn } from "lucide-react";
 import { STORE } from "@/lib/contact";
 import { brandOf } from "@/lib/brands";
 import { scrollBehavior, useChangeKey } from "@/lib/motion";
@@ -64,7 +66,7 @@ function RatingSummary({ comments }: { comments: import("@/lib/comments").Produc
       onClick={goToComments}
       aria-label={
         votes === 0
-          ? "هنوز نظری ثبت نشده؛ رفتن به بخش نظرها"
+          ? "هنوز نظری برای این محصول ثبت نشده؛ رفتن به بخش نظرها"
           : average > 0
           ? `امتیاز ${fa(average.toFixed(1))} از ۵ بر اساس ${fa(votes)} نظر؛ رفتن به بخش نظرها`
           : `${fa(votes)} نظر؛ رفتن به بخش نظرها`
@@ -74,7 +76,7 @@ function RatingSummary({ comments }: { comments: import("@/lib/comments").Produc
       {votes === 0 ? (
         <>
           <MessageSquare className="h-4 w-4 text-gray-400" aria-hidden="true" />
-          هنوز نظری ثبت نشده؛ اولین نظر را شما بنویسید
+          هنوز نظری برای این محصول ثبت نشده؛ اولین نظر را شما بنویسید
         </>
       ) : (
         <>
@@ -353,9 +355,14 @@ export default function ProductDetails({ product, initialComments = [], related 
   // با عوض‌شدن تعداد، عدد جمع ردیف یک بار می‌پرد (num-tick)؛ هنگام نمایش اولیه نه
   const totalKey = useChangeKey(quantity);
   const categoryHref = product.Category?.slug ? `/categories/${encodeURIComponent(product.Category.slug)}` : null;
+  const parents = [productsCrumb];
+  if (categoryHref) {
+    const { name, slug } = product.Category;
+    parents.push({ label: name, href: categoryHref, icon: <CategoryIcon name={name} slug={slug} className="size-4" /> });
+  }
   // جدول Product ستون برند ندارد؛ برند از نام محصول حدس زده می‌شود (lib/brands.ts) و اگر حدس نخورد چیپ برند نیست
   const brand = brandOf(product.name);
-  // چیپ موجودی: ناموجود، کم‌موجودی (۵ عدد یا کمتر، همان آستانهٔ داشبورد ادمین) با نبض نارنجی، وگرنه موجودی عادی؛ بدون موجودی ثبت‌شده چیزی نیست
+  // نقطهٔ موجودی عادی سبز و کم‌موجودی نارنجی می‌تپد. برای ناموجود نقطهٔ قرمز ثابت است.
   const lowStock = !isOutOfStock && !isAccessories && stock != null && stock !== "" && Number(stock) <= LOW_STOCK_THRESHOLD;
   const stockChip = isOutOfStock
     ? { tone: "out", text: "ناموجود" }
@@ -426,19 +433,7 @@ export default function ProductDetails({ product, initialComments = [], related 
     {/* پس‌زمینهٔ صفحه (مش برند + ابزارهای خیاطی معلق)؛ استایل کل صفحه در product/product.css */}
     <ProductBackdrop />
     <div className="container mx-auto px-2 sm:px-4 md:px-6 py-2 sm:py-4">
-      <nav className="pd-crumbs pd-rise" aria-label="مسیر صفحه">
-        <Link href="/">خانه</Link>
-        <ChevronLeft aria-hidden="true" />
-        <Link href="/products">محصولات</Link>
-        {categoryHref && (
-          <>
-            <ChevronLeft aria-hidden="true" />
-            <Link href={categoryHref}>{product.Category.name}</Link>
-          </>
-        )}
-        <ChevronLeft aria-hidden="true" />
-        <b aria-current="page">{product.name}</b>
-      </nav>
+      <Breadcrumbs parents={parents} current={product.name} className="mb-3 sm:mb-4" />
       <div className="pd-hero">
         <div ref={stageRef} className="pd-gal pd-rise" style={{ "--i": 1 }}>
           {photos.length > 0 ? (
@@ -513,7 +508,7 @@ export default function ProductDetails({ product, initialComments = [], related 
           <div className="pd-chips pd-rise" style={{ "--i": 0 }}>
             {product.Category?.name &&
               (categoryHref ? (
-                <Link href={categoryHref} className="pd-chip">
+                <Link href={categoryHref} className="pd-chip btn-lift">
                   <Tag aria-hidden="true" />
                   {product.Category.name}
                 </Link>
@@ -524,7 +519,7 @@ export default function ProductDetails({ product, initialComments = [], related 
                 </span>
               ))}
             {brand && (
-              <Link href={`/products?q=${encodeURIComponent(brand.name)}`} className="pd-chip">
+              <Link href={`/products?q=${encodeURIComponent(brand.name)}`} className="pd-chip btn-lift">
                 <Award aria-hidden="true" />
                 برند: {brand.name}
               </Link>

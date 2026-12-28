@@ -20,7 +20,8 @@ export function useTileReveal() {
   useEffect(() => {
     if (!node || state.shown) return undefined;
     const done = () => setState({ shown: true, early: performance.now() - born.current < EARLY_MS });
-    if (typeof IntersectionObserver === "undefined") {
+    const scroller = node.closest("#profile-scroll");
+    if (!scroller || typeof IntersectionObserver === "undefined") {
       setState({ shown: true, early: true });
       return undefined;
     }
@@ -28,7 +29,7 @@ export function useTileReveal() {
       ([entry]) => {
         if (entry.isIntersecting) done();
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { root: scroller, threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
     );
     io.observe(node);
     let raf = 0;
@@ -36,13 +37,13 @@ export function useTileReveal() {
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        if (node.getBoundingClientRect().top < 0) done();
+        if (node.getBoundingClientRect().top < scroller.getBoundingClientRect().top) done();
       });
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    scroller.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       io.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
   }, [node, state.shown]);

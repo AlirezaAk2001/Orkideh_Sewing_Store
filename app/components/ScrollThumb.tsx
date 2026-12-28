@@ -14,7 +14,7 @@ import { scrollBehavior } from "@/lib/motion";
 const INSET = 2; // فاصلهٔ ریل از بالا و پایین (px)؛ همان 2px پیش‌فرض top/bottom در .sb-track
 const MIN_THUMB = 40;
 
-export default function ScrollThumb({ scrollerRef, page = false, topSelector }: { scrollerRef?: React.RefObject<HTMLElement>; page?: boolean; topSelector?: string }) {
+export default function ScrollThumb({ scrollerRef, page = false, topSelector, insetTrack = false }: { scrollerRef?: React.RefObject<HTMLElement>; page?: boolean; topSelector?: string; insetTrack?: boolean }) {
   const trackRef = useRef(null);
   const thumbRef = useRef(null);
 
@@ -60,13 +60,17 @@ export default function ScrollThumb({ scrollerRef, page = false, topSelector }: 
       if (!el) return null;
       const ch = viewH(el);
       const t = topEl();
-      const top = t ? Math.max(0, page ? t.getBoundingClientRect().bottom : t.offsetHeight) : 0;
+      const header = t ? Math.max(0, page ? t.getBoundingClientRect().bottom : t.offsetHeight) : 0;
+      // ریلِ هم‌تراز با محتوا، فاصلهٔ داخلی دو سر فهرست را در محاسبهٔ طول و حرکت شست هم لحاظ می‌کند.
+      const style = insetTrack ? getComputedStyle(el) : null;
+      const top = header + (style ? parseFloat(style.paddingTop) : 0);
+      const bottom = style ? Math.max(INSET, parseFloat(style.paddingBottom)) : INSET;
       let scrollH = el.scrollHeight;
       if (scrollH > ch + 1 && animating()) {
         const lh = layoutHeight(el);
         if (lh !== null) scrollH = Math.min(scrollH, Math.max(ch, lh));
       }
-      return { el, ch, top, scrollH, room: scrollH - ch, trackH: ch - top - INSET * 2 };
+      return { el, ch, top, bottom, scrollH, room: scrollH - ch, trackH: ch - top - INSET - bottom };
     };
 
     let raf = 0;
@@ -92,6 +96,7 @@ export default function ScrollThumb({ scrollerRef, page = false, topSelector }: 
       }
       setOn(true, g.top);
       track.style.top = `${g.top + INSET}px`;
+      track.style.bottom = `${g.bottom}px`;
       const thumbH = Math.max(MIN_THUMB, (g.trackH * g.ch) / g.scrollH);
       const y = (g.trackH - thumbH) * Math.min(1, Math.max(0, g.el.scrollTop / g.room));
       thumb.style.height = `${thumbH}px`;
@@ -202,7 +207,7 @@ export default function ScrollThumb({ scrollerRef, page = false, topSelector }: 
       track.removeEventListener("wheel", onWheel);
       onUp();
     };
-  }, [page, scrollerRef, topSelector]);
+  }, [page, scrollerRef, topSelector, insetTrack]);
 
   // data-off از اول هست و فقط به‌دست در effect برداشته می‌شود (state نیست، پس رندر دوباره آن را برنمی‌گرداند)
   return (

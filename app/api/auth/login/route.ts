@@ -106,6 +106,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       message: "ورود موفق",
+      firstLogin: session.firstLogin,
       user: {
         id: user.id,
         email: user.email,
