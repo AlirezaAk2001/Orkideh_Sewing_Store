@@ -15,7 +15,7 @@ export default function ConditionalLayout({ children }: React.PropsWithChildren)
   // لایهٔ ادمین خودش <main> دارد؛ دور آن <main> دوم نمی‌پیچیم تا تودرتو نشود
   if (isAdmin) return <>{children}</>;
 
-  if (pathname === "/payment-result") return <main className="flex-grow">{children}</main>;
+  if (pathname === "/payment-result" || pathname === "/maintenance") return <main className="flex-grow">{children}</main>;
 
   // صفحه‌های ورود، ثبت‌نام، تأیید ایمیل و بازیابی رمز قالب خودشان (AuthShell) را دارند: بدون هدر و فوتر سایت
   const isAuth = pathname === "/auth" || pathname?.startsWith("/auth/") || pathname === "/verify";

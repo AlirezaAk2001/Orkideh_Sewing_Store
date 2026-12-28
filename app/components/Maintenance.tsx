@@ -1,425 +1,224 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { Settings, Mail, MailOpen, Phone, PhoneCall, RefreshCw } from "lucide-react";
-import Icon from "@mdi/react";
-import { mdiTimerCogOutline, mdiProgressWrench, mdiProgressQuestion, mdiFaceAgent } from "@mdi/js";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { animate, motion, useReducedMotion, useSpring } from "framer-motion";
+import {
+  ArrowLeft, ChartNoAxesCombined, CheckCheck, CircleCheckBig, Clock3, Headset, Mail, MailOpen,
+  RefreshCw, Scissors, Spool, Timer, Wrench,
+} from "lucide-react";
+import { BiPhoneCall, BiSolidPhone } from "react-icons/bi";
+import { STORE } from "@/lib/contact";
+import { parseMaintenanceInfo, type MaintenanceInfo } from "@/lib/maintenance-shared";
+import RepairScene from "./RepairScene";
+import "./maintenance.css";
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2, // فاصله زمانی بین نمایش هر آیتم (۲۰ میلی‌ثانیه)
-      delayChildren: 0.3,   // تاخیر کلی قبل از شروع اولین آیتم
+type Phase = "working" | "finishing" | "done";
+type Props = { initialInfo: MaintenanceInfo; initialOn: boolean };
+const POLL_MS = 5000;
+const FINISH_MS = 4200;
+
+// درصد صد به تنهایی به معنای پایان تعمیرات نیست. تغییر وضعیت را خود مدیر اعلام می‌کند.
+function useMaintenance({ initialInfo, initialOn }: Props) {
+  const router = useRouter();
+  const [info, setInfo] = useState(initialInfo);
+  const [phase, setPhase] = useState<Phase>("working");
+
+  useEffect(() => {
+    let active = initialOn;
+    let finishing = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let reveal: ReturnType<typeof setTimeout>;
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function check() {
+      let delay = POLL_MS;
+      try {
+        const response = await fetch("/api/maintenance", { cache: "no-store", signal });
+        if (response.ok) {
+          const data = await response.json();
+          if (signal.aborted) return;
+          if (data?.on === true) {
+            active = true;
+            finishing = false;
+            clearTimeout(reveal);
+            setPhase("working");
+            const next = parseMaintenanceInfo(data.info);
+            if (next) setInfo(prev => prev.status === next.status && prev.percent === next.percent &&
+              prev.estimate === next.estimate ? prev : next);
+          } else if (data?.on === false) {
+            // پیش از بازگشت خودکار یک بار دیگر باز بودن فروشگاه را بررسی می‌کنیم.
+            if (!active || finishing) {
+              router.replace("/");
+              return;
+            }
+            finishing = true;
+            setPhase("finishing");
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            reveal = setTimeout(() => setPhase("done"), reduced ? 0 : 850);
+            delay = FINISH_MS;
+          }
+        }
+      } catch {
+        // در قطع ارتباط، آخرین اطلاعات معتبر روی صفحه می‌ماند.
+      }
+      if (!signal.aborted) timer = setTimeout(check, delay);
     }
-  }
-};
 
-const itemVariants: import("framer-motion").Variants = {
-  hidden: { opacity: 0, x: -30 }, // حالت اولیه: مخفی و کمی سمت چپ
-  visible: { 
-    opacity: 1, 
-    x: 0, 
-    transition: { type: "spring", stiffness: 50 } // انیمیشن نرم
-  }
-};
+    void check();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+      clearTimeout(reveal);
+    };
+  }, [router, initialOn]);
 
-export default function MaintenancePage() {
+  return { info, phase };
+}
+
+const fa = (n: number) => n.toLocaleString("fa-IR");
+
+function Progress({ target, done }: { target: number; done: boolean }) {
+  const [percent, setPercent] = useState(0);
+  const shown = useRef(0);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (reduce) {
+      shown.current = target;
+      setPercent(target);
+      return;
+    }
+    const controls = animate(shown.current, target, {
+      duration: .8, ease: "easeOut",
+      onUpdate: value => {
+        shown.current = value;
+        setPercent(Math.round(value));
+      },
+    });
+    return () => controls.stop();
+  }, [target, reduce]);
+
   return (
-    <div className="h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex flex-col lg:flex-row items-center justify-center p-4 sm:p-6 overflow-hidden">
-      
-      {/* بخش راست - سیستم چرخ‌دنده‌ها */}
-      <motion.div
-        initial={{ opacity: 0, x: 50 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8 }}
-        className="lg:w-1/2 w-full h-1/2 lg:h-full flex items-center justify-center relative order-2 lg:order-1"
-      >
-        {/* سیستم چرخ‌دنده‌ها */}
-        <div className="relative h-full w-full flex items-center justify-center">
-          
-          {/* چرخ‌دنده مرکزی بزرگ */}
-          <motion.div
-            className="absolute z-20"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          >
-            <div className="relative">
-              {/* حلقه درخشان دور چرخ‌دنده */}
-              <motion.div
-                className="absolute -inset-6 bg-gradient-to-r from-pink-400/20 to-purple-400/20 rounded-full blur-xl"
-                animate={{ scale: [1, 1.1, 1] }}
-                transition={{ duration: 3, repeat: Infinity }}
-              />
-              
-              {/* خود چرخ‌دنده */}
-              <Settings className="w-48 h-48 lg:w-56 lg:h-56 text-pink-500 drop-shadow-2xl" />
-              
-              {/* نقطه مرکزی */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-pink-600 to-purple-600 rounded-full border-4 border-white shadow-xl" />
-            </div>
-          </motion.div>
+    <div className="mt-progress" style={{ "--filled": percent + "%" }}
+      data-range={percent <= 50 ? "start" : percent <= 65 ? "middle" : "end"}
+      role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}
+      aria-label="پیشرفت به‌روزرسانی" aria-valuetext={fa(percent) + " درصد"}>
+      <div className="mt-progress-caption">
+        <span>{done ? <CheckCheck /> : <ChartNoAxesCombined />}پیشرفت عملیات</span>
+        <b dir="ltr">{fa(percent)}٪</b>
+      </div>
+      <div className="mt-rail" dir="ltr"><div className="mt-fill vbar-stripes" /></div>
+    </div>
+  );
+}
 
-          {/* چرخ‌دنده کوچک بالا سمت راست */}
-          <motion.div
-            className="absolute top-8 right-20 lg:right-28 z-10"
-            animate={{ rotate: -360 }}
-            transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-          >
-            <Settings className="w-24 h-24 lg:w-28 lg:h-28 text-purple-400" />
-          </motion.div>
+function Support() {
+  const [phonePressed, setPhonePressed] = useState(false);
+  const releasePhone = () => setPhonePressed(false);
 
-          {/* چرخ‌دنده کوچک بالا سمت چپ */}
-          <motion.div
-            className="absolute top-8 left-20 lg:left-28 z-10"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-          >
-            <Settings className="w-24 h-24 lg:w-28 lg:h-28 text-pink-400" />
-          </motion.div>
-
-          {/* چرخ‌دنده کوچک پایین سمت راست */}
-          <motion.div
-            className="absolute bottom-16 right-20 lg:right-28 z-10"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-          >
-            <Settings className="w-20 h-20 lg:w-24 lg:h-24 text-purple-300" />
-          </motion.div>
-
-          {/* چرخ‌دنده کوچک پایین سمت چپ */}
-          <motion.div
-            className="absolute bottom-16 left-20 lg:left-28 z-10"
-            animate={{ rotate: -360 }}
-            transition={{ duration: 14, repeat: Infinity, ease: "linear" }}
-          >
-            <Settings className="w-20 h-20 lg:w-24 lg:h-24 text-pink-300" />
-          </motion.div>
-
-          {/* چرخ‌دنده متوسط راست */}
-          <motion.div
-            className="absolute right-4 lg:right-8 top-1/2 -translate-y-1/2 z-10"
-            animate={{ rotate: -360 }}
-            transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-          >
-            <Settings className="w-32 h-32 lg:w-36 lg:h-36 text-pink-400/80" />
-          </motion.div>
-
-          {/* چرخ‌دنده متوسط چپ */}
-          <motion.div
-            className="absolute left-4 lg:left-8 top-1/2 -translate-y-1/2 z-10"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
-          >
-            <Settings className="w-32 h-32 lg:w-36 lg:h-36 text-purple-400/80" />
-          </motion.div>
+  return (
+    <section className="mt-support mt-enter" aria-labelledby="mt-support-title">
+      <div className="mt-contact-intro">
+        <span className="mt-icon"><Headset /></span>
+        <div>
+          <h2 id="mt-support-title">به پشتیبانی نیاز دارید؟</h2>
+          <p>برای پیگیری سفارش یا پرسش فوری با ما تماس بگیرید.</p>
         </div>
-      </motion.div>
-
-      {/* بخش چپ - محتوای متنی و دکمه‌ها */}
-      <motion.div
-        variants={containerVariants} // اعمال تنظیمات کانتینر
-        initial="hidden"
-        animate="visible"
-        className="lg:w-1/2 w-full flex flex-col items-center justify-center p-4 lg:p-8 order-1 lg:order-2"
-      >
-        
-        {/* آیتم ۱: عنوان */}
-        <motion.h1
-          variants={itemVariants} // اعمال تنظیمات آیتم
-          className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 mb-4 text-center lg:text-right w-full flex gap-1"
+      </div>
+      <div className="mt-actions">
+        <a
+          className="mt-phone"
+          href="tel:+989024009061"
+          data-pressed={phonePressed || undefined}
+          onPointerDown={event => {
+            if (event.pointerType !== "mouse") setPhonePressed(true);
+          }}
+          onPointerUp={releasePhone}
+          onPointerCancel={releasePhone}
+          onLostPointerCapture={releasePhone}
+          onBlur={releasePhone}
         >
-         <RefreshCw className="animate-spin w-9 h-9" />
-         <span>در حال به روزرسانی سایت</span>
-        </motion.h1>
+          <span className="mt-phone-face">
+            <BiSolidPhone aria-hidden="true" /><BiPhoneCall aria-hidden="true" />
+            تماس تلفنی
+          </span>
+        </a>
+        <a className="mt-email" href={"mailto:" + STORE.email}>
+          <span aria-hidden="true"><Mail /><MailOpen /></span>ارسال ایمیل
+        </a>
+      </div>
+    </section>
+  );
+}
 
-        {/* آیتم ۲: توضیحات */}
-        <motion.p
-          variants={itemVariants}
-          className="text-lg sm:text-xl md:text-xl lg:text-xl text-gray-600 mb-5 max-w-2xl leading-relaxed text-center lg:text-right w-full"
-        >
-          در حال انجام برخی بهبودها برای تجربه کاربری بهتر هستیم.
-          <br className="hidden lg:block" />
-          به زودی با امکانات جدید در خدمت شما خواهیم بود.
-        </motion.p>
+export default function MaintenancePage(props: Props) {
+  const { phase, info } = useMaintenance(props);
+  return <MaintenanceView phase={phase} info={info} />;
+}
 
-        {/* آیتم ۳: کارت اطلاع‌رسانی */}
-        <motion.div
-          variants={itemVariants}
-          className="bg-white rounded-lg shadow p-3 lg:p-4 w-full border border-gray-100 mt-1 mb-2"
-          >
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 lg:gap-16 mb-1">
-            
-            {/* زمان تخمینی */}
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center">
-                <Icon path={mdiTimerCogOutline} className="w-7 h-7 text-pink-600" />
-              </div>
-              <div className="text-right">
-                <h3 className="font-bold text-gray-800 text-sm lg:text-base">زمان تخمینی</h3>
-                <p className="text-gray-600 text-sm lg:text-base">۲-۴ ساعت</p>
-              </div>
-            </div>
+// پیش‌نمایش پنل فقط نمای صفحه را استفاده می‌کند و پایش وضعیت و تغییر مسیر ندارد.
+export function MaintenanceView({ phase, info }: { phase: Phase; info: MaintenanceInfo }) {
+  const done = phase === "done";
+  const reduce = useReducedMotion();
+  const x = useSpring(0, { stiffness: 65, damping: 20 });
+  const y = useSpring(0, { stiffness: 65, damping: 20 });
+  const move = (e: MouseEvent<HTMLDivElement>) => {
+    if (reduce || done) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    x.set(((e.clientX - rect.left) / rect.width - .5) * 24);
+    y.set(((e.clientY - rect.top) / rect.height - .5) * 17);
+  };
 
-            {/* وضعیت */}
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <Icon path={mdiProgressWrench} className="w-7 h-7 text-blue-600" />
-              </div>
-              <div className="text-right">
-                <h3 className="font-bold text-gray-800 text-sm lg:text-base">وضعیت فعلی</h3>
-                <p className="text-green-600 font-semibold text-sm lg:text-base">در حال پیشرفت</p>
-              </div>
-            </div>
-
-            {/* درصد پیشرفت */}
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                <Icon path={mdiProgressQuestion} className="w-7 h-7 text-purple-600" />
-              </div>
-              <div className="text-right">
-                <h3 className="font-bold text-gray-800 text-sm lg:text-base">پیشرفت</h3>
-                <p className="text-gray-600 text-sm lg:text-base">۶۵٪</p>
-              </div>
-            </div>
-          </div>
-
-          {/* نوار پیشرفت */}
-          <div className="mb-4">
-            <div className="flex justify-between text-sm text-gray-600 mb-2">
-              <span>پیشرفت عملیات</span>
-              <span>۶۵٪</span>
-            </div>
-            <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: "0%" }}
-                animate={{ width: "65%" }}
-                transition={{ duration: 1.5, ease: "easeOut", delay: 1 }} // کمی تاخیر بیشتر برای پر شدن نوار
-                className="h-full bg-gradient-to-r from-pink-500 to-purple-600 rounded-full"
-              />
-            </div>
-          </div>
+  return (
+    <div className="mt-page" data-phase={phase} dir="rtl" onMouseMove={move}
+      onMouseLeave={() => { x.set(0); y.set(0); }}>
+      <svg className="mt-threads" aria-hidden="true" viewBox="0 0 1440 800" preserveAspectRatio="none" fill="none">
+        <path d="M-25 210Q160-85 470 123T1130 74Q1330-50 1500 112" />
+        <path d="M-30 655C214 494 350 880 668 708S1050 613 1150 703S1470 780 1510 544" />
+      </svg>
+      <div className="mt-layout">
+        <motion.div className="mt-art" aria-hidden="true" style={{ x, y }}>
+          <RepairScene />
         </motion.div>
-
-        {/* آیتم ۴: اطلاعات تماس */}
-        <motion.div
-          variants={itemVariants}
-          className="bg-gradient-to-r from-pink-50 to-purple-50 rounded-lg p-3 lg:p-4 border border-pink-100 w-full mt-1"
-          >
-          <h3 className="text-base font-bold text-gray-800 mb-2 flex items-center justify-center lg:justify-start gap-1">
-            <Icon path={mdiFaceAgent} className="w-7 h-7" />
-            در صورت نیاز به پشتیبانی
-          </h3>
-          <p className="text-gray-600 mb-4 text-center lg:text-right text-sm font-medium rounded-xl">
-            اگر نیاز فوری دارید یا سوالی درباره سفارشات جاری خود دارید،
-            می‌توانید با تیم پشتیبانی در تماس باشید.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center rounded-xl lg:justify-end gap-4">
-            
-              {/* دکمه تماس تلفنی */}
-              <a
-                href="tel:+989024009061"
-                className="phone-button relative inline-flex items-center justify-center gap-1 bg-pink-600 text-white px-3 py-1.5 rounded-md transition-all duration-300 ease-in-out hover:bg-pink-700 active:bg-pink-800 group w-full sm:w-auto"
-                style={{ minWidth: "120px" }}
-              >
-                {/* امواج دایره‌ای */}
-                <div className="absolute inset-0 rounded-md overflow-hidden">
-                  {[0, 1].map((i) => (
-                    <motion.div
-                      key={i}
-                      className="absolute inset-0 border border-pink-400 rounded-md"
-                      initial={{ scale: 1, opacity: 0 }}
-                      animate={{
-                        scale: [1, 1.3, 1.6],
-                        opacity: [0.5, 0.3, 0]
-                      }}
-                      transition={{
-                        duration: 1.5,
-                        repeat: Infinity,
-                        repeatDelay: 0.5,
-                        delay: i * 0.2
-                      }}
-                    />
-                  ))}
-                </div>
-                
-                {/* آیکون‌ها */}
-                <div className="relative z-10 flex items-center justify-center">
-                  <Phone className="w-3.5 h-3.5 group-hover:hidden group-active:hidden" />
-                  <motion.div
-                    className="hidden group-hover:block group-active:block"
-                    animate={{
-                      rotate: [0, -10, 10, -10, 10, 0],
-                      scale: [1, 1.05, 1]
-                    }}
-                    transition={{
-                      duration: 0.8,
-                      repeat: Infinity,
-                      repeatDelay: 0.5
-                    }}
-                  >
-                    <PhoneCall className="w-3.5 h-3.5" />
-                  </motion.div>
-                </div>
-                
-                <span className="relative z-10 font-medium text-xs transition-all duration-300">
-                  تماس تلفنی
-                </span>
-              </a>
-
-              {/* دکمه ارسال ایمیل */}
-              <a
-                href="mailto:poshtibani.orkideh@gmail.com" // اصلاح: اضافه کردن mailto
-                className="email-button relative inline-flex items-center justify-center gap-1 bg-white text-pink-600 border border-pink-600 px-3 py-1.5 rounded-md transition-all duration-300 ease-in-out hover:bg-pink-50 hover:border-pink-700 hover:text-pink-700 active:bg-pink-100 active:border-pink-800 active:text-pink-800 group w-full sm:w-auto"
-                style={{ minWidth: "120px" }}
-              >
-                {/* آیکون‌ها */}
-                <div className="relative z-10 flex items-center justify-center">
-                  <Mail className="w-3.5 h-3.5 group-hover:hidden group-active:hidden" />
-                  <MailOpen className="w-3.5 h-3.5 hidden group-hover:block group-active:block" />
-                </div>
-                
-                <span className="relative z-10 font-medium text-xs transition-all duration-300">
-                  ارسال ایمیل
-                </span>
-                
-                {/* افکت باز شدن پاکت */}
-                <div className="absolute inset-0 rounded-md overflow-hidden">
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-pink-100/20 to-transparent"
-                    initial={{ x: "-100%" }}
-                    whileHover={{ x: "100%" }}
-                    transition={{ duration: 0.6 }}
-                  />
-                </div>
-              </a>
+        <article className="mt-panel" aria-labelledby="mt-title">
+          <div className="mt-brand mt-enter"><Spool />{STORE.name}<span /><Scissors /></div>
+          <header className="mt-intro mt-enter" aria-live="polite">
+            <div className="mt-heading">
+              <span className="mt-icon">{done ? <CircleCheckBig /> : <RefreshCw />}</span>
+              <h1 id="mt-title">{done ? "به‌روزرسانی با موفقیت انجام شد!" : <>در حال <span>به‌روزرسانی</span> سایت</>}</h1>
             </div>
-        </motion.div>
-
-        {/* آیتم ۵: پیام پایانی */}
-        <motion.p
-          variants={itemVariants}
-          className="mt-6 lg:mt-5 text-gray-500 text-sm lg:text-base text-center lg:text-right w-full max-w-2xl"
-        >
-          از صبر و شکیبایی شما سپاسگزاریم.
-          <br />
-          <span className="text-pink-600 font-semibold">تیم فروشگاه چرخ خیاطی ارکیده</span>
-        </motion.p>
-      </motion.div>
-
-      {/* استایل‌های انیمیشن */}
-      <style jsx global>{`
-        @keyframes phoneRing {
-          0%, 100% { 
-            transform: rotate(0deg) scale(1); 
-          }
-          10% { 
-            transform: rotate(-10deg) scale(1.05); 
-          }
-          20% { 
-            transform: rotate(10deg) scale(1.05); 
-          }
-          30% { 
-            transform: rotate(-10deg) scale(1.05); 
-          }
-          40% { 
-            transform: rotate(10deg) scale(1.05); 
-          }
-          50% { 
-            transform: rotate(-10deg) scale(1.05); 
-          }
-          60% { 
-            transform: rotate(10deg) scale(1.05); 
-          }
-          70% { 
-            transform: rotate(0deg) scale(1); 
-          }
-        }
-        
-        @keyframes wavePulse {
-          0% {
-            transform: scale(1);
-            opacity: 0.5;
-          }
-          50% {
-            opacity: 0.3;
-          }
-          100% {
-            transform: scale(2);
-            opacity: 0;
-          }
-        }
-        
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
-        }
-        
-        .animate-float {
-          animation: float 3s ease-in-out infinite;
-        }
-        
-        .animate-ring {
-          animation: phoneRing 1.5s ease-in-out infinite;
-        }
-        
-        .animate-wave {
-          animation: wavePulse 1.5s ease-out infinite;
-        }
-        
-        /* استایل‌های دکمه‌ها */
-        .phone-button {
-          position: relative;
-          overflow: hidden;
-          box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
-        }
-        
-        .phone-button:hover {
-          box-shadow: 0 6px 25px rgba(236, 72, 153, 0.4);
-          transform: translateY(-2px);
-        }
-        
-        .phone-button:active {
-          transform: translateY(1px);
-          box-shadow: 0 2px 10px rgba(236, 72, 153, 0.3);
-        }
-        
-        .email-button {
-          position: relative;
-          overflow: hidden;
-          box-shadow: 0 4px 15px rgba(236, 72, 153, 0.15);
-        }
-        
-        .email-button:hover {
-          box-shadow: 0 6px 25px rgba(236, 72, 153, 0.25);
-          transform: translateY(-2px);
-        }
-        
-        .email-button:active {
-          transform: translateY(1px);
-          box-shadow: 0 2px 10px rgba(236, 72, 153, 0.15);
-        }
-        
-        /* ریسپانسیو */
-        @media (max-width: 640px) {
-          .phone-button,
-          .email-button {
-            min-width: 100%;
-            width: 100%;
-          }
-        }
-        
-        @media (max-width: 1024px) {
-          .lg\\:w-1\\/2 {
-            width: 100%;
-          }
-          .lg\\:h-screen {
-            height: 50vh;
-          }
-        }
-      `}</style>
+            <p>{done ? "فروشگاه آماده است. تا چند لحظهٔ دیگر به صفحهٔ اصلی برمی‌گردید." :
+              "برای بهبود تجربهٔ خرید در حال به‌روزرسانی فروشگاه هستیم. پس از پایان کار به‌صورت خودکار به فروشگاه برمی‌گردید."}</p>
+          </header>
+          <section className="mt-status mt-enter" aria-label="وضعیت به‌روزرسانی فروشگاه">
+            <div className="mt-details">
+              <div>
+                <span className="mt-icon">{done ? <CircleCheckBig /> : <Wrench />}</span>
+                <dl>
+                  <dt>وضعیت فعلی</dt>
+                  <dd><span className="mt-pill"><i />{done ? "تکمیل شد" : info.status}</span></dd>
+                </dl>
+              </div>
+              <div>
+                <span className="mt-icon">{done ? <Clock3 /> : <Timer />}</span>
+                <dl>
+                  <dt>زمان تخمینی</dt>
+                  <dd>{done ? "پایان یافت" : info.estimate}</dd>
+                </dl>
+              </div>
+            </div>
+            <Progress target={phase === "working" ? info.percent : 100} done={done} />
+          </section>
+          <Support />
+          <footer className="mt-thanks mt-enter">
+            {done ? <Link href="/" prefetch={false}>ورود به فروشگاه <ArrowLeft /></Link> :
+              <>از شکیبایی شما سپاسگزاریم <span>تیم ارکیده</span></>}
+          </footer>
+        </article>
+      </div>
     </div>
   );
 }

@@ -61,7 +61,7 @@ export default function LowStock({ items, threshold }: { items: { id?: number; n
               text={p.stock > 0 ? undefined : "ناموجود"}
               tone={sev.tone}
               delay={i * 80}
-              shine
+              calm
               label={`موجودی ${p.name}`}
             />
           </>

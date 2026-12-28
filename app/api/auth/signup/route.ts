@@ -45,6 +45,7 @@ export async function POST(req: Request) {
         username,
         name: `${firstName} ${lastName}`,
         password_hash: hashedPassword,
+        signupMethod: "password",
         is_verified: false, // ادمین‌شدنِ ایمیل‌های مجاز بعد از تأیید ایمیل انجام می‌شود (api/auth/verify)
         profileImageUrl: '', // مقدار پیش‌فرض
       },

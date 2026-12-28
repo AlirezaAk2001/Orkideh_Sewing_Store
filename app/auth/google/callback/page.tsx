@@ -8,6 +8,7 @@ import { markSignupVerified, takeSignupVerified } from "../../../../lib/redirect
 import { useLoginRedirect } from "@/app/components/auth/useLoginRedirect";
 import { SignupSteps } from "@/app/components/auth/VerifyParts";
 import { AuthCard } from "@/app/components/auth/AuthUI";
+import { rememberLock } from "@/app/components/auth/LoginLock";
 import PageLoader from "@/app/components/PageLoader";
 
 function GoogleCallbackContent() {
@@ -38,11 +39,17 @@ function GoogleCallbackContent() {
                     body: JSON.stringify({ code }),
                 });
                 const data = await res.json();
+                if (data?.code === "LOGIN_LOCKED" && data.ticket) {
+                    rememberLock(data.ticket);
+                    router.replace("/auth");
+                    return;
+                }
 
                 if (!res.ok || !data?.user?.id || typeof data.token !== "string" || !data.token) {
                     throw new Error(data?.error || "خطا در ورود با گوگل");
                 }
 
+                rememberLock();
                 login(data.user, data.token);
                 redirectAfterLogin(data.user.name, data.user.role, fromVerification);
             } catch (err) {

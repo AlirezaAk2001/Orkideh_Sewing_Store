@@ -37,6 +37,18 @@ export default function Assistant({ children }: React.PropsWithChildren) {
   const titleId = useId();
   const bot = useAssistant({ open, userId: currentUser?.id ?? null, active: !loading && !hidden });
   const lift = useBottomLift(pathname, hidden);
+  useEffect(() => {
+    if (hidden) return;
+    const review = (event: CustomEvent) => {
+      if (event.detail?.open) {
+        setGreet(false);
+        setMounted(true);
+        setOpen(true);
+      }
+    };
+    window.addEventListener("orki:review", review);
+    return () => window.removeEventListener("orki:review", review);
+  }, [hidden]);
 
   const show = () => {
     setGreet(false);
@@ -99,7 +111,7 @@ export default function Assistant({ children }: React.PropsWithChildren) {
   if (hidden) return children ?? null;
 
   const unread = open ? 0 : bot.unread;
-  const label = open ? `بستن گفتگو با ${ASSISTANT_NAME}` : unread ? `${fa(unread)} پیام تازه از فروشنده` : `گفتگو با ${ASSISTANT_NAME}، دستیار هوشمند فروشگاه`;
+  const label = open ? `بستن گفتگو با ${ASSISTANT_NAME}` : unread ? `${fa(unread)} پیام تازه در گفت‌وگو با ${ASSISTANT_NAME}` : `گفتگو با ${ASSISTANT_NAME}، دستیار هوشمند فروشگاه`;
 
   return (
     <div className="oa-root" dir="rtl" data-open={open || undefined} style={{ "--oa-lift": `${lift}px` }}>
@@ -143,9 +155,7 @@ export default function Assistant({ children }: React.PropsWithChildren) {
           </span>
         </span>
         {unread > 0 && (
-          <span key={unread} className="oa-badge" aria-hidden="true">
-            {fa(unread)}
-          </span>
+          <span className="oa-badge" aria-hidden="true" />
         )}
       </button>
       {children}

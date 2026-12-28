@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { GUEST_KEY_PATTERN, STATUS } from "@/lib/assistant/config";
+import { GUEST_KEY_PATTERN, REVIEW_INTRO, REVIEW_RELEASED, REVIEW_REPLY, STATUS } from "@/lib/assistant/config";
 
 // منطق ویجت اُرکی: بارگذاری گفتگو، فرستادن پیام و خواندن پاسخ جریانی، بازخورد، اتصال به فروشنده، گفتگوی تازه، و سرزدن دوره‌ای وقتی گفتگو دست فروشنده است.
 // مشتری مهمان با یک شناسهٔ تصادفی در localStorage شناخته می‌شود (هدر x-orki-guest) و کاربر واردشده با توکن؛ با ورود به حساب گفتگوی مهمانی به حسابش منتقل می‌شود.
 
 const GUEST_KEY = "orki:guest";
 const SEEN_KEY = "orki:seen"; // شناسهٔ آخرین پیامی که مشتری دیده (برای نشان پیام تازهٔ فروشنده روی دکمهٔ ویجت)
+const UNREAD_KEY = "orki:unread";
 const LIVE_KEY = "orki:live"; // گفتگو دست فروشنده است: بعد از بارگذاری دوبارهٔ صفحه هم برای پیام تازه سر زده شود
 const POLL_OPEN_MS = 4000;
 const POLL_CLOSED_MS = 20000;
@@ -41,11 +42,13 @@ function uuid() {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
-function guestKey() {
+let temporaryKey: string | undefined;
+export function guestKey() {
   let key = store.get(GUEST_KEY);
   if (!key || !GUEST_KEY_PATTERN.test(key)) {
-    key = uuid();
+    key = temporaryKey ?? uuid();
     store.set(GUEST_KEY, key);
+    temporaryKey = store.get(GUEST_KEY) === key ? undefined : key;
   }
   return key;
 }
@@ -66,6 +69,9 @@ async function call(path: string, body?: unknown) {
 }
 
 const isLive = (chat) => chat?.status === STATUS.waiting || chat?.status === STATUS.seller;
+const isRelease = (m) => m.role === "assistant" && m.content === REVIEW_RELEASED;
+const incomingNotice = (m) => m.role === "seller" || isRelease(m) || (m.role === "assistant" && m.content.startsWith(REVIEW_REPLY));
+type ReviewSender = (text: string) => Promise<boolean>;
 const lastSavedId = (messages) => {
   for (let i = messages.length - 1; i >= 0; i--) if (typeof messages[i].id === "number") return messages[i].id;
   return 0;
@@ -88,6 +94,10 @@ export function useAssistant({ open, userId, active }: { open: boolean; userId: 
   const [live, setLive] = useState(null); // پاسخ در حال نوشتن اُرکی: { content, products, steps: [{ text, done }] } (steps = مرحله‌های «فکر کردن»)
   const [busy, setBusy] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [review, setReview] = useState<ReviewSender | null>(null);
+  const [typing, setTyping] = useState(0);
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const version = useRef(0);
   // آخرین مقدارها برای سرزدن دوره‌ای و پاسخ‌های ناهمگام (بدون ساختن دوبارهٔ تایمرها)
   const messagesRef = useRef(messages);
   const openRef = useRef(open);
@@ -103,16 +113,19 @@ export function useAssistant({ open, userId, active }: { open: boolean; userId: 
 
   // بارگذاری کامل گفتگو. پنل بسته: پیام‌های فروشنده‌ای که مشتری هنوز ندیده روی دکمه شمرده می‌شوند
   const load = useCallback(async () => {
+    const requestId = ++version.current;
     try {
       const data = await call("/api/assistant");
+      if (requestId !== version.current) return;
       setEnabled(data.enabled);
       remember(data.chat);
       setMessages(data.messages);
       setLoaded(true);
       if (!openRef.current) {
         const seen = Number(store.get(SEEN_KEY)) || 0;
-        setUnread(data.messages.filter((m) => m.role === "seller" && m.id > seen).length);
+        setUnread(data.messages.filter((m) => incomingNotice(m) && m.id > seen).length);
       }
+      return data.messages;
     } catch {
       setLoaded(true);
     }
@@ -121,14 +134,65 @@ export function useAssistant({ open, userId, active }: { open: boolean; userId: 
   // با باز شدن پنل (بار اول) گفتگو خوانده می‌شود؛ اگر گفتگو دست فروشنده بود از همان ابتدا (برای نشان پیام تازه)
   useEffect(() => {
     if (!active) return;
-    if ((open || store.get(LIVE_KEY)) && !loaded) load();
-  }, [active, open, loaded, load]);
+    if ((open || userId || store.get(LIVE_KEY) || store.get(UNREAD_KEY)) && !loaded) load();
+  }, [active, open, loaded, load, userId]);
+
+  useEffect(() => {
+    if (loaded) store.set(UNREAD_KEY, unread > 0 ? "1" : null);
+  }, [loaded, unread]);
+
+  // درخواست بررسی فقط از دکمهٔ صفحهٔ مسدودی آغاز می‌شود. مجوز درخواست در همان صفحه می‌ماند.
+  useEffect(() => {
+    if (!active || userId) return;
+    const handle = async ({ detail }: CustomEvent) => {
+      if (detail.send) {
+        setReview(current => current || detail.send);
+        return;
+      }
+      setReview(null);
+      if (detail.open) await load();
+      // پایان مسدودی پیامی از اُرکی در گفتگو نمی‌گذارد؛ فروشنده خودش جواب مشتری را می‌دهد.
+      if (detail.ended) await load();
+    };
+    window.addEventListener("orki:review", handle);
+    return () => window.removeEventListener("orki:review", handle);
+  }, [active, userId, load]);
+
+  useEffect(() => {
+    if (!review) {
+      setTyping(0);
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTyping(REVIEW_INTRO.length);
+      return;
+    }
+    let position = 0;
+    const id = setInterval(() => {
+      position += 4;
+      setTyping(position);
+      if (position >= REVIEW_INTRO.length) clearInterval(id);
+    }, 42);
+    return () => clearInterval(id);
+  }, [review]);
+
+  const submitReview = async (text: string) => {
+    if (!review || reviewBusy) return false;
+    setReviewBusy(true);
+    try {
+      if (!await review(text)) return false;
+      await load();
+      setReview(null);
+      return true;
+    } finally { setReviewBusy(false); }
+  };
 
   // ورود و خروج از حساب: گفتگوی مشتری عوض می‌شود
   const firstUser = useRef(userId);
   useEffect(() => {
     if (firstUser.current === userId) return;
     firstUser.current = userId;
+    setReview(null);
     setMessages([]);
     remember(null);
     setLive(null);
@@ -141,11 +205,11 @@ export function useAssistant({ open, userId, active }: { open: boolean; userId: 
     if (!open) return;
     setUnread(0);
     const last = lastSavedId(messages);
-    if (last) store.set(SEEN_KEY, String(last));
+    if (last && last > Number(store.get(SEEN_KEY))) store.set(SEEN_KEY, String(last));
   }, [open, messages]);
 
   // سرزدن دوره‌ای وقتی گفتگو دست فروشنده است (پنل باز: هر ۴ ثانیه، بسته: هر ۲۰ ثانیه؛ زبانهٔ پنهان: هیچ)
-  const liveChat = active && isLive(chat);
+  const liveChat = active && isLive(chat) && !review;
   useEffect(() => {
     if (!liveChat) return undefined;
     let stopped = false;
@@ -158,7 +222,7 @@ export function useAssistant({ open, userId, active }: { open: boolean; userId: 
         remember(data.chat);
         if (data.messages.length) {
           setMessages((list) => merge(list, data.messages));
-          if (!openRef.current) setUnread((n) => n + data.messages.filter((m) => m.role === "seller").length);
+          if (!openRef.current) setUnread((n) => n + data.messages.filter(incomingNotice).length);
         }
       } catch {
         // دفعهٔ بعد
@@ -310,5 +374,13 @@ export function useAssistant({ open, userId, active }: { open: boolean; userId: 
     }
   }, [remember]);
 
-  return { loaded, enabled, chat, messages, live, busy, unread, send, retry, rate, handoff, reset };
+  const writing = !!review && typing < REVIEW_INTRO.length;
+  return {
+    loaded, enabled, chat, unread, retry, rate, handoff, reset,
+    reviewing: !!review, reviewBusy,
+    busy: busy || reviewBusy || writing,
+    messages: review && !writing ? [...messages, { id: "review", role: "assistant", content: REVIEW_INTRO, streamed: true }] : messages,
+    live: writing ? { content: REVIEW_INTRO.slice(0, typing), steps: [] } : live,
+    send: review ? submitReview : send,
+  };
 }

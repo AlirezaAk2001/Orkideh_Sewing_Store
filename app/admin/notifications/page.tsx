@@ -34,9 +34,19 @@ export default function AdminNotifications() {
   }, []);
 
   useEffect(() => {
+    const target = new URLSearchParams(location.search).get("user");
+    let active = true;
+    if (target) {
+      setDraft({ ...EMPTY_DRAFT, audience: "one" });
+      api(`/api/admin/notifications/users?id=${encodeURIComponent(target)}`).then(({ users }) => {
+        if (!active) return;
+        if (!users?.length) throw new Error();
+        setDraft(draft => draft.audience === "one" && !draft.user ? { ...draft, user: users[0] } : draft);
+      }).catch(() => { if (active) toast.error("گیرنده پیدا نشد. یک کاربر انتخاب کنید."); });
+    }
     load();
     const timer = setInterval(() => setNow(Date.now()), 60 * 1000);
-    return () => clearInterval(timer);
+    return () => { active = false; clearInterval(timer); };
   }, [load]);
 
   const onSent = (item) => {

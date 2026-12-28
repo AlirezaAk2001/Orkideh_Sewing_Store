@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
+import { Button, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
+import PulseDialog from "@/app/components/PulseDialog";
 import Icon from "@mdi/react";
 import { mdiCloseCircleOutline } from "@mdi/js";
 
 // تأییدیهٔ کارهای برگشت‌ناپذیر (حذف سفارش، حذف از سبد و علاقه‌مندی‌ها، خروج) با همان دیالوگ همیشگی سایت: نوار رنگی بالا (قرمز یا آبی)، دکمهٔ لغو و دکمهٔ تأیید.
-// کلیک روی پس‌زمینه دیالوگ را نمی‌بندد و فقط آن را می‌لرزاند (dialogShake در globals.css)
 const TONES = {
   red: { bar: "#ef4444", edge: "#b91c1c" },
   blue: { bar: "#3b82f6", edge: "#1d4ed8" },
@@ -28,20 +27,13 @@ type ConfirmDialogProps = {
 };
 
 export default function ConfirmDialog({ open, onClose, onConfirm, title, icon, tone = "red", confirmLabel, confirmIcon, cancelLabel = "لغو", minWidth, children }: ConfirmDialogProps) {
-  const [shake, setShake] = useState(false);
   const t = TONES[tone] ?? TONES.red;
 
-  const onBackdrop = () => {
-    setShake(true);
-    setTimeout(() => setShake(false), 500);
-  };
-
   return (
-    <Dialog
+    <PulseDialog
       open={open}
-      onClose={onBackdrop}
       dir="rtl"
-      PaperProps={{ sx: { animation: shake ? "dialogShake 0.5s ease" : "none", borderRadius: "12px", ...(minWidth ? { minWidth } : null) } }}
+      PaperProps={{ sx: { borderRadius: "12px", ...(minWidth ? { minWidth } : null) } }}
     >
       <DialogTitle sx={{ ...font, display: "flex", alignItems: "center", gap: 1, backgroundColor: t.bar, color: "#ffffff", borderBottom: "3px solid", borderColor: t.edge, px: 3, py: 1.5 }}>
         <Icon path={icon} size={1} color="#ffffff" />
@@ -62,6 +54,6 @@ export default function ConfirmDialog({ open, onClose, onConfirm, title, icon, t
           {confirmLabel}
         </Button>
       </DialogActions>
-    </Dialog>
+    </PulseDialog>
   );
 }

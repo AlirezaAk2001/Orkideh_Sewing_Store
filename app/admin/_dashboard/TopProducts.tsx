@@ -44,7 +44,7 @@ export default function TopProducts({ items }: { items: { id?: number; name: str
                   {fa(Math.round(p.revenue))} <span className="font-medium text-brand-700/80">تومان</span>
                 </span>
               </div>
-              <ValueBar className="mt-1.5" value={Math.max(4, (p.quantity / max) * 100)} number={p.quantity} suffix=" عدد" delay={i * 90} shine label={`تعداد فروش ${p.name}`} />
+              <ValueBar className="mt-1.5" value={Math.max(4, (p.quantity / max) * 100)} number={p.quantity} suffix=" عدد" delay={i * 90} calm label={`تعداد فروش ${p.name}`} />
             </div>
           </div>
           <div

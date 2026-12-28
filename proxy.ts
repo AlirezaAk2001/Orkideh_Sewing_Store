@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from 'next/server'
+import { isMaintenanceOn } from "@/lib/maintenance";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   // نکست ۱۶ برای آدرس با درصدکد خراب (مثل /products/100%) به‌جای ۴۰۰ یک ۵۰۰ خام برمی‌گرداند؛ ربات‌ها و اسکنرها این آدرس‌ها را زیاد می‌زنند
   try {
     decodeURIComponent(request.nextUrl.pathname);
@@ -9,9 +10,13 @@ export function proxy(request: NextRequest) {
     return new NextResponse('Bad Request', { status: 400 });
   }
 
-  const isMaintenanceMode = process.env.MAINTENANCE_MODE === 'true';
+  const { pathname } = request.nextUrl;
+  // حالت به‌روزرسانی از دیتابیس خوانده می‌شود (پنل مدیریت تغییرش می‌دهد)؛ متغیر محیطی فقط مقدار اولیه است
+  const isMaintenancePath = pathname === '/maintenance' || pathname.startsWith('/maintenance/');
+  // پنل مدیریت در حالت به‌روزرسانی هم باز می‌ماند تا مدیر بتواند سایت را دوباره فعال کند
+  const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
 
-  if (isMaintenanceMode && !request.nextUrl.pathname.startsWith('/maintenance')) {
+  if (!isMaintenancePath && !isAdminPath && (await isMaintenanceOn())) {
     return NextResponse.redirect(new URL('/maintenance', request.url))
   }
 
@@ -19,8 +24,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // تغییر در این قسمت: اضافه کردن فرمت‌های عکس به Regex برای نادیده گرفته شدن توسط میدل‌ویر
+  // فایل‌های تصویر و فونت باید در زمان تعمیرات نیز مستقیماً در دسترس باشند.
   matcher: [
-    '/((?!api|_next/static|_next/image|favicon.ico|maintenance|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|maintenance|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2)$).*)',
   ],
 }

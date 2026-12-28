@@ -1,0 +1,304 @@
+/* آویز از سر نخ تاب می‌خورد. مرکز حلقه در مختصات ۳۶ و ۱۰۶، روی محور چرخش کارت است. */
+@property --ab-sway {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 1.65deg;
+}
+
+.ab-art {
+  --ab-x: 0;
+  --ab-y: 0;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  padding-bottom: 32px;
+}
+.ab-swing {
+  position: relative;
+  margin-inline: auto;
+  width: min(354px, 100%);
+  padding-top: 74px;
+  transform-origin: 50% 0;
+}
+.ab-cord {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 72px;
+  height: 130px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #4e0a361c);
+  mask-image: linear-gradient(transparent, black 14%);
+}
+.ab-ring { transform-origin: 36px 106px; }
+.ab-tag {
+  position: relative;
+  isolation: isolate;
+  border-radius: 35px;
+  padding: 55px 30px 34px;
+  color: #fff;
+  text-align: center;
+  transform-origin: 50% 32px;
+  background:
+    radial-gradient(ellipse at 87% 1%, #ff8eaf77, transparent 52%),
+    radial-gradient(ellipse at 6% 94%, #f143905c, transparent 62%),
+    linear-gradient(148deg, #ed5396, #c41b67 47%, #9a114d 90%);
+  box-shadow:
+    inset 0 2px 1px #ffdee68a, inset 0 -2px 3px #80114566, inset 0 0 0 1px #ad15545c,
+    0 2px #c3336a, 0 4px #96174e, 0 6px #80103e,
+    0 14px 19px -10px #8f0d484a, 0 32px 54px -21px #8b224f66;
+}
+.ab-tag::before, .ab-tag::after, .ab-hem {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ab-tag::before {
+  z-index: -1;
+  background:
+    repeating-linear-gradient(45deg, #fff1 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, #4a05361f 0 1px, transparent 1px 3px);
+  opacity: .46;
+}
+.ab-tag::after {
+  z-index: -1;
+  background: linear-gradient(112deg, transparent 28%, #fff1 44%, #fff3 50%, #fff1 55%, transparent 70%) 160% 50% / 280% 100% no-repeat;
+}
+.ab-hem {
+  inset: 10px;
+  border: 1px dashed #ffbfd48f;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1px #92125224;
+}
+.ab-hem::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 2px dashed #ffe4dcba;
+  border-radius: 21px;
+  filter: drop-shadow(0 1px 1px #920738b0);
+}
+.ab-tag-logo {
+  margin-inline: auto;
+  position: relative;
+  width: 106px;
+  aspect-ratio: 1;
+  padding: 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff8f5, #fff5 40%, #ffffff42 58%, #ffe1cc);
+  box-shadow: 0 0 0 1px #fff9, 0 0 0 6px #ffcede24, 0 0 36px #ffbaddac, 0 10px 24px #7f093e3d;
+}
+.ab-tag-logo .logo-art { border-radius: 50%; box-shadow: 0 0 0 1px #8a234f99; }
+.ab-tag-logo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(130deg, #fffc 3%, transparent 35%, transparent 73%, #fff7);
+}
+.ab-tag-copy { margin-top: 16px; text-shadow: 0 2px 4px #70063044; }
+.ab-tag-kicker { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 14px; font-weight: 600; color: #fff1f4; }
+.ab-tag-kicker::before, .ab-tag-kicker::after {
+  content: "";
+  width: 39px;
+  height: 5px;
+  background: radial-gradient(circle at 3px 50%, #ffeecf 2px, transparent 2.5px),
+    linear-gradient(90deg, #ffe9cb, transparent) right center / 30px 1px no-repeat;
+}
+.ab-tag-kicker::after { scale: -1 1; }
+.ab-tag-name { font-weight: 900; font-size: clamp(24px, 6.2cqw, 31px); line-height: 1.55; }
+.ab-tag-sub { margin-top: 2px; font-size: 14px; font-weight: 500; }
+.ab-tag-stats {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px auto 0;
+  max-width: calc(var(--n) * 104px);
+}
+.ab-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+  padding: 36px 1px 9px;
+  background: linear-gradient(150deg, #fff3, #fff1 67%), #76063955;
+  border-radius: 17px;
+  box-shadow: inset 0 0 0 1px #fff4, inset 0 2px 1px #fff2, 0 5px 10px #7606392b;
+}
+.ab-stat dt { font-size: 13px; font-weight: 500; line-height: 1.7; }
+.ab-stat dd { font-size: 26px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ab-stat svg { position: absolute; width: 23px; height: 23px; left: 50%; top: 10px; translate: -50% 0; color: #ffe2c0; overflow: visible; }
+.ab-brand-icon { transform-origin: 24% 24%; }
+.ab-lid { transform-origin: 3px 8px; }
+.ab-category-icon { transform-origin: center; }
+
+/* ابزارها در حاشیهٔ آویز هستند و هیچ‌یک مسیر اشاره‌گر را نمی‌گیرند. */
+.ab-tools { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.ab-tools::before {
+  content: "";
+  position: absolute;
+  inset: -10% -15%;
+  /* هر دو هاله پیش از رسیدن به لبه‌های لایه کاملاً شفاف می‌شوند. */
+  background:
+    radial-gradient(ellipse 33% 43% at 65% 54%, #d7b4ff9c, #d7b4ff50 55%, #d7b4ff0d 85%, transparent),
+    radial-gradient(ellipse 33% 43% at 35% 46%, #ff9db990, #ff9db949 55%, #ff9db90c 85%, transparent);
+}
+.ab-tools::after {
+  content: "";
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  bottom: -7px;
+  height: 36px;
+  background: radial-gradient(ellipse, #770b4d35, transparent 70%);
+  filter: blur(6px);
+}
+.ab-trails { position: absolute; width: 100%; height: 100%; stroke: #e079b49c; stroke-dasharray: 4 8; stroke-linecap: round; }
+.ab-trails path + path { stroke: #ad7bc497; }
+.ab-twinkle {
+  position: absolute;
+  display: block;
+  width: 13px;
+  aspect-ratio: 1;
+  background: #e35591;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+.ab-tools .ab-twinkle:nth-child(odd) { background: #b36ddc; width: 17px; }
+.ab-tools .ab-twinkle:nth-child(3n) { clip-path: circle(); width: 5px; }
+.ab-tag-logo .ab-twinkle { background: #ffefca; width: 20px; top: 9%; right: -9%; }
+.ab-tag-logo .ab-twinkle:nth-of-type(2) { top: 68%; left: -21%; right: auto; width: 14px; animation-delay: -1.6s; }
+.ab-tag-logo .ab-twinkle:last-child { top: 54%; left: -26%; right: auto; width: 7px; animation-delay: -.8s; }
+.ab-tool {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  translate: -50% -50%;
+  rotate: var(--angle);
+}
+.ab-tool-0 { --x: 10%; --y: 11%; --w: 14%; --angle: -22deg; --depth: 1; }
+.ab-tool-1 { --x: 4%; --y: 48%; --w: 6.5%; --angle: 30deg; --depth: -.65; }
+.ab-tool-2 { --x: 6.5%; --y: 84%; --w: 14%; --angle: -37deg; --depth: 1.1; }
+.ab-tool-3 { --x: 89%; --y: 13%; --w: 10%; --angle: 17deg; --depth: -.9; }
+.ab-tool-4 { --x: 96%; --y: 42%; --w: 8%; --angle: -17deg; --depth: .7; }
+.ab-tool-5 { --x: 94%; --y: 77%; --w: 15%; --angle: 14deg; --depth: -.85; }
+.ab-art .sew-unwind { scale: .66; }
+
+@container (max-width: 485px) {
+  .ab-swing { width: min(336px, 76%); --ab-sway: 1deg; }
+  .ab-tool-0, .ab-tool-3 { --y: 9%; }
+  .ab-tool-2 { --x: 5.5%; --w: 11%; --depth: .4; }
+  .ab-tool-5 { --x: 95%; --w: 12%; --depth: -.4; }
+  .ab-tag { padding-inline: 24px; }
+  .ab-tag-stats { gap: 5px; }
+}
+@container (max-width: 405px) {
+  .ab-swing { width: min(338px, 100%); }
+  .ab-tool-1, .ab-tool-2, .ab-tool-4, .ab-tool-5, .ab-trails { display: none; }
+  .ab-tool-0, .ab-tool-3 { --y: 8%; }
+  .ab-tool-3 { --w: 12%; }
+  .ab-tag-name { font-size: 26px; }
+}
+@container (max-width: 319px) {
+  .ab-tag-name { font-size: 23px; }
+  .ab-stat dd { font-size: 22px; }
+  .ab-stat dt, .ab-tag-sub { font-size: 12px; }
+  .ab-stat { border-radius: 13px; }
+}
+
+/* نخ و کارت مسیر افتادن مشترک دارند تا هنگام فرود از هم جدا نشوند. */
+@keyframes ab-lower {
+  0%, 42% { translate: 0 -29px; }
+  82% { translate: 0 4px; }
+  100% { translate: 0 0; }
+}
+@keyframes ab-unroll { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes ab-appear { from { opacity: 0; } }
+@keyframes ab-settle {
+  from { transform: rotate(4deg); }
+  40% { transform: rotate(-2.8deg); }
+  75% { transform: rotate(1.3deg); }
+  to { transform: rotate(0); }
+}
+@keyframes ab-sway {
+  0%, 100% { transform: rotate(0); animation-timing-function: ease-out; }
+  25% { transform: rotate(var(--ab-sway)); animation-timing-function: ease-in-out; }
+  75% { transform: rotate(calc(-1 * var(--ab-sway))); animation-timing-function: ease-in; }
+}
+@keyframes ab-stitch {
+  0% { clip-path: polygon(50% 0,50% 0,50% 10%,50% 10%,50% 10%,50% 10%); }
+  24% { clip-path: polygon(0 0,100% 0,100% 10%,50% 10%,50% 10%,0 10%); }
+  76% { clip-path: polygon(0 0,100% 0,100% 100%,92% 91%,8% 91%,0 100%); }
+  100% { clip-path: polygon(0 0,100% 0,100% 100%,50% 105%,50% 105%,0 100%); }
+}
+@keyframes ab-medallion {
+  from { opacity: 0; transform: scale(.64) rotate(-12deg); }
+  70% { transform: scale(1.05) rotate(2deg); }
+}
+@keyframes ab-stat-in { from { opacity: 0; transform: translateY(10px) scale(.92); } }
+@keyframes ab-glow { to { transform: translate(3%, -2%) scale(1.08); } }
+@keyframes ab-spark { 0%, 100% { opacity: .36; scale: .58; } 45% { opacity: 1; scale: 1.12; } }
+@keyframes ab-shade { 25% { transform: translateX(-6%) scale(.94); } 75% { transform: translateX(6%); } }
+@keyframes ab-draw-tape { 0%, 100% { transform: scaleX(.79); } 52%, 64% { transform: scaleX(1.08) skewY(4deg); } }
+@keyframes ab-open-pin { 28%, 60% { transform: rotate(0); } 39%, 48% { transform: rotate(32deg); } }
+@keyframes ab-shine { from { background-position: 130% 50%; } to { background-position: -30% 50%; } }
+@keyframes ab-wheel { to { transform: translateY(9px); } }
+@keyframes ab-label { 25% { rotate: -22deg; } 66% { rotate: 14deg; } }
+@keyframes ab-lift-lid { 45%, 60% { transform: rotate(-30deg); } }
+@keyframes ab-grid { to { transform: rotate(90deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ab-art[data-in] .ab-swing {
+    animation: ab-lower .9s var(--ease), ab-settle 1.2s ease-out .4s backwards, ab-sway 8s linear 1.6s infinite;
+    transition: --ab-sway .65s;
+  }
+  .ab-art[data-in] .ab-yarn { animation: ab-unroll .4s linear backwards; }
+  .ab-art[data-in] .ab-ring { animation: ab-medallion .24s var(--ease) .16s backwards; }
+  .ab-art[data-in] .ab-tag { animation: ab-appear .38s ease-out .4s backwards; }
+  .ab-art[data-in] .ab-hem { animation: ab-stitch .6s linear .7s backwards; }
+  .ab-art[data-in] .ab-tag-logo { animation: ab-medallion .5s var(--ease) 1s backwards; }
+  .ab-art[data-in] .ab-tag-copy { animation: ab-rise .48s var(--ease) 1.2s backwards; }
+  .ab-art[data-in] .ab-stat { animation: ab-stat-in .38s var(--ease) calc(1.5s + var(--i) * 80ms) backwards; }
+  .ab-tools::before { animation: ab-glow 12s ease-in-out infinite alternate; }
+  .ab-tools::after { animation: ab-shade 8s ease-in-out 1.6s infinite; }
+  .ab-trails path { animation: ab-dash 35s linear infinite; }
+  .ab-trails path + path { animation-direction: reverse; }
+  .ab-twinkle { animation-name: ab-spark; animation-duration: 4.2s; animation-iteration-count: infinite; }
+  .ab-tool { animation: ab-appear .65s ease-out .38s backwards; }
+  .ab-tool-2 .sew-float, .ab-tool-3 .sew-float { animation-delay: -5.8s; }
+  .ab-art .sew-tape-end { animation: ab-draw-tape 7s ease-in-out infinite; }
+  .ab-art .sew-pin-arm { animation: ab-open-pin 9s ease-in-out -1s infinite; }
+  .ab-art .sew-reflection, .ab-art .sew-glint { animation: ab-spark 4.8s ease-in-out infinite; transform-origin: center; }
+  .ab-art .sew-reflection { transform-box: fill-box; }
+  .ab-art[data-offscreen] *, .ab-art[data-offscreen] .ab-tools::before, .ab-art[data-offscreen] .ab-tools::after {
+    animation-play-state: paused !important;
+  }
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .ab-art:not([data-in]) { opacity: 0; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ab-swing:has(.ab-tag:hover) { --ab-sway: 0deg; }
+  .ab-art:has(.ab-tag:hover) .ab-tools::after { animation-play-state: paused; }
+  .ab-tag, .ab-tool { transition: transform .6s var(--ease); }
+  .ab-tool { transform: translate(calc(9px * var(--ab-x) * var(--depth)), calc(7px * var(--ab-y) * var(--depth))); }
+  .ab-tag:hover {
+    transform: perspective(1050px) rotateY(calc(var(--ab-x) * 4deg)) rotateX(calc(var(--ab-y) * -2.6deg));
+  }
+  .ab-tag:hover::after { animation: ab-shine 1.35s ease-in-out; }
+  .ab-tag-logo::after { transition: transform .6s var(--ease); }
+  .ab-tag:hover .ab-tag-logo::after { transform: rotate(calc(var(--ab-x) * 70deg)); }
+  /* شیارهای چرخ‌دستی لوگوی رسمی از کنار دیده می‌شوند. */
+  .ab-tag:hover .logo-art rect[x="196"][y="68"] + path { animation: ab-wheel .31s linear 6; }
+  .ab-stat { transition: translate .3s var(--ease), box-shadow .3s; }
+  .ab-stat:hover { translate: 0 -4px; box-shadow: inset 0 0 0 1px #fffb, inset 0 14px 28px #fff2, 0 9px 16px #69033542; }
+  .ab-stat:hover .ab-brand-icon { animation: ab-label .72s ease-in-out; }
+  .ab-stat:hover .ab-lid { animation: ab-lift-lid .8s var(--ease); }
+  .ab-stat:hover .ab-category-icon { animation: ab-grid .65s var(--ease); }
+}

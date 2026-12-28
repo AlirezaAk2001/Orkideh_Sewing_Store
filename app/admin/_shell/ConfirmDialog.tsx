@@ -1,10 +1,10 @@
 "use client";
 
-import { Dialog } from "@mui/material";
+import PulseDialog from "@/app/components/PulseDialog";
 import { TriangleAlert, X } from "lucide-react";
 
 // پنجرهٔ تأیید کار برگشت‌ناپذیر (خروج، حذف): کارت سفید گرد با آیکون هشدار، عنوان، توضیح و دو دکمه. فوکوس اول روی «انصراف» است تا Enter ناخواسته
-// کاری را انجام ندهد. خود Dialog از MUI می‌آید (تله‌ی فوکوس، Esc و کلیک روی پس‌زمینه را درست انجام می‌دهد).
+// کاری را انجام ندهد. کلیک روی پس‌زمینه فقط پنجره را می‌لرزاند.
 // پنجرهٔ خروج از حساب در کل سایت همین است: پنل مدیریت، دکمهٔ «خروج» هدر (Header.js) و پنل کاربری (profile/page.tsx)
 type ConfirmDialogProps = {
   open: boolean;
@@ -19,9 +19,8 @@ type ConfirmDialogProps = {
 
 export default function ConfirmDialog({ open, onClose, onConfirm, title, children, confirmLabel = "تأیید", cancelLabel = "انصراف", icon: Icon = TriangleAlert }: ConfirmDialogProps) {
   return (
-    <Dialog
+    <PulseDialog
       open={open}
-      onClose={onClose}
       dir="rtl"
       aria-labelledby="confirm-title"
       aria-describedby="confirm-desc"
@@ -54,6 +53,6 @@ export default function ConfirmDialog({ open, onClose, onConfirm, title, childre
           </button>
         </div>
       </div>
-    </Dialog>
+    </PulseDialog>
   );
 }

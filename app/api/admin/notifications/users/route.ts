@@ -9,9 +9,10 @@ export async function GET(req: Request) {
   if (auth.error) return auth.error;
   try {
     const q = (new URL(req.url).searchParams.get("q") || "").trim().replace(/^@/, "").slice(0, 60);
-    if (!q) return NextResponse.json({ users: [] });
+    const id = Number(new URL(req.url).searchParams.get("id"));
+    if (!q && (!Number.isInteger(id) || id < 1 || id > 2147483647)) return NextResponse.json({ users: [] });
     const rows = await prisma.user.findMany({
-      where: {
+      where: !q ? { id, is_admin: false } : {
         OR: [
           { name: { contains: q, mode: "insensitive" } },
           { username: { contains: q, mode: "insensitive" } },

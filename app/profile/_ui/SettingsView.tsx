@@ -263,6 +263,7 @@ function PasswordCard() {
             <div className="hint" style={{ marginTop: 6 }}>
               {STRENGTH_LABELS[level] || "قدرت رمز عبور"}
             </div>
+            <p className="rules-title">شرایط رمز عبور تازه</p>
             <ul className="rules">
               {rules.map((r) => (
                 <li key={r.id} className={r.ok ? "ok" : ""}>

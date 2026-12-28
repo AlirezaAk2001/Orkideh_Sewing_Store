@@ -9,6 +9,7 @@ import PageScrollbar from "./components/PageScrollbar";
 import NavProgress from "./components/NavProgress";
 import AppTooltip from "./components/AppTooltip";
 import MotionProvider from "./components/MotionProvider";
+import MaintenanceWatcher from "./components/MaintenanceWatcher";
 import { SITE_NAME, SITE_DESCRIPTION, getSiteUrl, previewImage } from "../lib/seo";
 
 export const metadata = {
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
               />
               {/* MotionProvider: «کاهش حرکت» سیستم را به همهٔ انیمیشن‌های framer-motion می‌رساند */}
               <MotionProvider>
+                <MaintenanceWatcher />
                 <ConditionalLayout>{children}</ConditionalLayout>
               </MotionProvider>
             </CartProvider>

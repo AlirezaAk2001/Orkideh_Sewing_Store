@@ -1,6 +1,6 @@
 import Icon from "@mdi/react";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
-import { Bell, LayoutDashboard, MessagesSquare, ShoppingBag, Truck, UserCog } from "lucide-react";
+import { Bell, LayoutDashboard, MessagesSquare, ShoppingBag, Truck, UserCog, UsersRound } from "lucide-react";
 import { mdiAccountFileText, mdiCommentAccountOutline, mdiPanoramaVariantOutline } from "@mdi/js";
 
 // آیکون‌ها همان‌هایی‌اند که روی کارت‌های میان‌بر داشبورد هم هستند (هر بخش در همه‌جا یک آیکون دارد)؛ همه ۲۰ پیکسل
@@ -30,6 +30,7 @@ export const NAV_GROUPS: { label: string | null; items: NavItem[] }[] = [
   {
     label: "مشتریان",
     items: [
+      { href: "/admin/users", label: "مدیریت کاربران", icon: <UsersRound size={20} aria-hidden="true" />, total: { key: "users", text: "کاربر" } },
       // badge: شمارندهٔ منتظر-شما روی ردیف (کلید در پاسخ /api/admin/attention؛ لحن رنگ و برچسب صفحه‌خوان)؛ total: تعداد کل بخش، خاکستری.
       // هر ردیف یک نشان دارد: اگر چیزی منتظر شماست همان (رنگی)، وگرنه تعداد کل
       { href: "/admin/comments", label: "نظرات کاربران", icon: <Icon path={mdiCommentAccountOutline} size="20px" aria-hidden="true" />, badge: { key: "pendingComments", tone: "amber", text: "نظر در انتظار تأیید" }, total: { key: "comments", text: "نظر" } },

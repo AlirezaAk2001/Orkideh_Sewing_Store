@@ -390,7 +390,7 @@ export default function SalesChart({ daily, previousDaily, view }) {
   if (view === "table") {
     return (
       <div ref={wrapRef}>
-        <SummaryStrip stats={stats} daily={daily} action={{ label: "خروجی CSV", days: n, onClick: () => downloadCsv(daily) }} />
+        <SummaryStrip stats={stats} daily={daily} action={{ label: "خروجی اکسل", days: n, onClick: () => downloadCsv(daily) }} />
         <div ref={revealRef} data-in={shown ? "" : undefined}>
           <SalesTable daily={daily} stats={stats} />
         </div>

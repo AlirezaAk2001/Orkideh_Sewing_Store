@@ -12,6 +12,7 @@ import { Ic } from "./icons";
 import { fa } from "./format";
 import { Empty, HeadChip, Tick, ViewHead } from "./parts";
 import "./notifications.css";
+import ScrollArea from "@/app/components/ScrollArea";
 
 const KIND_ICON = { info: "info", offer: "percent", order: "pack", alert: "alert" };
 const DAY = 24 * 60 * 60 * 1000;
@@ -159,9 +160,36 @@ function FilterSeg({ value, counts, onChange }) {
 function NotificationCard({ n, index, open, now, onToggle }) {
   const kind = kindOf(n.kind);
   const time = new Date(n.createdAt).getTime();
+  const bodyRef = useRef<HTMLSpanElement>(null);
+  const [clamped, setClamped] = useState(false);
+
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el || open) return;
+    const check = () => setClamped(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [n.body, open]);
+
+  const expandable = Boolean(n.link) || clamped;
+
   return (
-    <article id={`nf-${n.id}`} className="nf-card" data-read={n.read || undefined} data-open={open || undefined} style={{ "--k": kind.color, "--i": index }}>
-      <button type="button" className="nf-hit" onClick={() => onToggle(n)} aria-expanded={open} aria-controls={`nf-more-${n.id}`}>
+    <article
+      id={`nf-${n.id}`}
+      className="nf-card"
+      data-read={n.read || undefined}
+      data-open={(expandable && open) || undefined}
+      style={{ "--k": kind.color, "--i": index }}
+    >
+      <button
+        type="button"
+        className="nf-hit"
+        onClick={() => onToggle(n, expandable)}
+        aria-expanded={expandable ? open : undefined}
+        aria-controls={expandable ? `nf-more-${n.id}` : undefined}
+      >
         <span className="nf-ic" aria-hidden="true">
           <Ic n={KIND_ICON[n.kind] || "info"} />
         </span>
@@ -170,7 +198,7 @@ function NotificationCard({ n, index, open, now, onToggle }) {
             <b className="nf-title">{n.title}</b>
             <span className="nf-kind">{kind.label}</span>
           </span>
-          <span className="nf-body">{n.body}</span>
+          <span ref={bodyRef} className="nf-body">{n.body}</span>
           <span className="nf-meta">
             <Ic n="clock" />
             <time dateTime={new Date(n.createdAt).toISOString()}>{ago(time, now)}</time>
@@ -178,22 +206,26 @@ function NotificationCard({ n, index, open, now, onToggle }) {
         </span>
         <span className="nf-dot" aria-hidden="true" />
         <span className="sr-only">{n.read ? "خوانده‌شده" : "خوانده‌نشده"}</span>
-        <span className="nf-chev" aria-hidden="true">
-          <Ic n="chevD" />
-        </span>
+        {expandable && (
+          <span className="nf-chev" aria-hidden="true">
+            <Ic n="chevD" />
+          </span>
+        )}
       </button>
-      <div id={`nf-more-${n.id}`} className="nf-more" inert={!open}>
-        <div>
-          {n.link && (
-            <div className="nf-actions">
-              <Link href={n.link} className="btn btn-primary sm">
-                مشاهده
-                <Ic n="arrowL" />
-              </Link>
-            </div>
-          )}
+      {expandable && (
+        <div id={`nf-more-${n.id}`} className="nf-more" inert={!open}>
+          <div>
+            {n.link && (
+              <div className="nf-actions">
+                <Link href={n.link} className="btn btn-primary sm">
+                  مشاهده
+                  <Ic n="arrowL" />
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </article>
   );
 }
@@ -230,8 +262,8 @@ export default function NotificationsView({ userId, focusId, onFocused }: { user
     onFocused?.();
   }, [focusId, items, onFocused]);
 
-  const toggle = (n) => {
-    setOpenId((cur) => (cur === n.id ? null : n.id));
+  const toggle = (n, expandable = true) => {
+    if (expandable) setOpenId((cur) => (cur === n.id ? null : n.id));
     if (!n.read) markRead([n.id]);
   };
 
@@ -247,60 +279,64 @@ export default function NotificationsView({ userId, focusId, onFocused }: { user
   const order = new Map(shown.map((n, i) => [n.id, i])); // ترتیب ورود پلکانی کارت‌ها در کل فهرست
 
   return (
-    <>
-      <ViewHead
-        icon="bell"
-        title="اعلان‌ها"
-        sub={
-          count > 0 ? (
-            <HeadChip icon="bellRing" pulse>
-              <Tick value={count}>{fa(count)}</Tick> اعلان خوانده‌نشده
-            </HeadChip>
-          ) : (
-            <HeadChip icon="checkAll" muted>
-              {list.length ? "همهٔ اعلان‌ها خوانده شده" : "هنوز اعلانی نیامده"}
-            </HeadChip>
-          )
-        }
-      >
-        {count > 0 && (
-          <button type="button" className="btn btn-ghost sm nf-readall" onClick={readAll}>
-            <Ic n="checkAll" />
-            خواندن همه
-          </button>
-        )}
-      </ViewHead>
+    <div className="nf-shell">
+      <div className="nf-head">
+        <ViewHead
+          icon="bell"
+          title="اعلان‌ها"
+          sub={
+            count > 0 ? (
+              <HeadChip icon="bellRing" pulse>
+                <Tick value={count}>{fa(count)}</Tick> اعلان خوانده‌نشده
+              </HeadChip>
+            ) : (
+              <HeadChip icon="checkAll" muted>
+                {list.length ? "همهٔ اعلان‌ها خوانده شده" : "هنوز اعلانی نیامده"}
+              </HeadChip>
+            )
+          }
+        >
+          {count > 0 && (
+            <button type="button" className="btn btn-ghost sm nf-readall" onClick={readAll}>
+              <Ic n="checkAll" />
+              خواندن همه
+            </button>
+          )}
+        </ViewHead>
 
-      <PushCard userId={userId} />
+        <PushCard userId={userId} />
 
-      {items === null && loading && (
-        <div className="nf-list" aria-busy="true" aria-label="در حال بارگذاری اعلان‌ها">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="skel nf-skel" style={{ animationDelay: `${i * 120}ms` }} />
-          ))}
-        </div>
-      )}
-
-      {items === null && error && (
-        <Empty icon="bellOff" title="اعلان‌ها بارگذاری نشد" text="ارتباط با سرور برقرار نشد.">
-          <button type="button" className="btn btn-primary" style={{ marginTop: 10 }} onClick={loadNotifications}>
-            <Ic n="retry" />
-            تلاش دوباره
-          </button>
-        </Empty>
-      )}
-
-      {items !== null && !list.length && (
-        <Empty icon="bell" title="هنوز اعلانی ندارید" text="خبرهای فروشگاه، تخفیف‌ها و خبر سفارش‌هایتان اینجا می‌آید." />
-      )}
-
-      {list.length > 0 && (
-        <>
+        {list.length > 0 && (
           <div className="nf-bar rise" style={{ "--i": 2 }}>
             <FilterSeg value={filter} counts={{ all: list.length, unread: list.filter((n) => !n.read).length }} onChange={setFilter} />
           </div>
+        )}
+      </div>
 
-          {shown.length ? (
+      <ScrollArea className="nf-scroll" innerClassName="nf-scroll-in" topSelector=".nf-day" lane aria-label="فهرست اعلان‌ها">
+        {items === null && loading && (
+          <div className="nf-list" aria-busy="true" aria-label="در حال بارگذاری اعلان‌ها">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="skel nf-skel" style={{ animationDelay: `${i * 120}ms` }} />
+            ))}
+          </div>
+        )}
+
+        {items === null && error && (
+          <Empty icon="bellOff" title="اعلان‌ها بارگذاری نشد" text="ارتباط با سرور برقرار نشد.">
+            <button type="button" className="btn btn-primary" style={{ marginTop: 10 }} onClick={loadNotifications}>
+              <Ic n="retry" />
+              تلاش دوباره
+            </button>
+          </Empty>
+        )}
+
+        {items !== null && !list.length && (
+          <Empty icon="bell" title="هنوز اعلانی ندارید" text="خبرهای فروشگاه، تخفیف‌ها و خبر سفارش‌هایتان اینجا می‌آید." />
+        )}
+
+        {list.length > 0 &&
+          (shown.length ? (
             <div className="nf-list">
               {groups.map((g) => (
                 <section key={g.label} className="nf-group" aria-label={g.label}>
@@ -315,9 +351,8 @@ export default function NotificationsView({ userId, focusId, onFocused }: { user
             </div>
           ) : (
             <Empty icon="checkAll" title="همهٔ اعلان‌ها را خوانده‌اید" text="اعلان تازه که بیاید، زنگولهٔ بالای سایت خبرتان می‌کند." />
-          )}
-        </>
-      )}
-    </>
+          ))}
+      </ScrollArea>
+    </div>
   );
 }

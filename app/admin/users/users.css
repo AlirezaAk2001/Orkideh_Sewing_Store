@@ -1,0 +1,281 @@
+.cu-stats {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px;
+  margin-bottom:16px; flex:none; container-type:inline-size;
+}
+@container (min-width: 46rem) {
+  .cu-stats { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+.cu-tile {
+  position:relative; display:flex; gap:12px; align-items:center; isolation:isolate;
+  border:1px solid #e8e5eb; border-radius:18px; padding:16px 14px; cursor:pointer;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--cu) 5%,white),white 65%);
+  color:var(--cu); box-shadow:0 2px 6px #37133806; overflow:hidden;
+  transition:border-color .22s,box-shadow .22s;
+}
+.cu-tile::before {
+  content:""; position:absolute; inset:auto -48px -80px auto; width:142px; height:100px;
+  border:2px dashed currentColor; border-radius:50%; opacity:.12; z-index:-1;
+}
+.cu-tile:hover,.cu-tile[aria-pressed=true] {
+  border-color:color-mix(in srgb,var(--cu) 48%,white);
+  box-shadow:0 5px 16px -6px color-mix(in srgb,var(--cu) 23%,transparent);
+}
+.cu-tile[aria-pressed=true]::after {
+  content:""; height:4px; background:currentColor; border-radius:6px 6px 0 0;
+  position:absolute; inset:auto 24% 0; animation:cu-grow .32s ease-out;
+}
+.cu-symbol {
+  width:44px; height:44px; display:grid; flex:none; place-items:center;
+  border-radius:15px; background:color-mix(in srgb,var(--cu) 8%,white);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cu) 16%,white);
+  transition:transform .28s cubic-bezier(.15,.83,.49,1.5);
+}
+.cu-tile:hover .cu-symbol { transform:rotate(-8deg) scale(1.09) }
+.cu-dial { display:none; position:relative; width:48px; height:48px; margin-inline-start:auto; place-items:center; font-size:11px; font-weight:800; flex:none }
+.cu-dial svg { position:absolute; inset:0 }
+.cu-dial circle { transition:stroke-dashoffset .85s cubic-bezier(.2,.8,.2,1) }
+@container (min-width: 60rem) { .cu-dial {display:grid} }
+@container (max-width: 34rem) {
+ .cu-tile { padding:12px 9px; gap:8px }
+ .cu-symbol { width:34px; height:34px; border-radius:12px }
+ .cu-symbol svg { width:18px }
+}
+.cu-btn,.cu-field,.cu-period {
+  border:1px solid #e5e7eb; border-radius:12px; padding:8px 13px;
+  background:white; color:#374151; min-height:40px; font-size:13px;
+  font-weight:600; transition:background .2s, color .2s, box-shadow .2s, translate .2s;
+}
+.cu-btn,.cu-period { cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; white-space:nowrap }
+.cu-btn:disabled { opacity:.5; cursor:default }
+.cu-btn:not(:disabled):hover,.cu-period:is(:hover,[aria-pressed=true]) {
+  background:var(--color-brand-50); color:var(--color-brand-700); border-color:var(--color-brand-200);
+  translate:0 -2px;
+  box-shadow:0 8px 16px -10px color-mix(in srgb, var(--color-brand-600) 45%, transparent);
+}
+.cu-btn[data-tone] { background:var(--button); color:white; border-color:transparent }
+.cu-btn[data-tone=green] { --button:#08795b }
+.cu-btn[data-tone=red] { --button:#c52d4a }
+.cu-btn[data-tone=brand] { --button:var(--color-brand-600) }
+.cu-btn[data-tone]:not(:disabled):hover {
+  background:color-mix(in srgb,var(--button) 90%,black); color:white;
+  box-shadow:0 4px 12px -4px color-mix(in srgb,var(--button) 45%,transparent); border-color:transparent;
+}
+.cu-filters {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));
+  gap:18px 12px;
+  width:min(100%,29rem);
+  margin-inline-start:auto;
+  padding-top:4px;
+}
+/* متن عنوان با مقدار فیلد هم‌راستا باشد تا زمینهٔ آن هنگام هاور روی آیکون نیفتد. */
+:is(.cu-filters,.cu-dialog) .asl.ff[data-float] .ff-label {
+  inset-inline-start:calc(var(--ff-start) - 5px);
+  max-width:calc(100% - var(--ff-start) - var(--ff-end));
+}
+.cu-dialog .asl-list { max-height:clamp(6rem,50dvh - 3.5rem,16rem); scroll-margin-block-end:2.25rem }
+.cu-dialog .asl-box { height:auto; min-height:44px }
+.cu-dialog .asl-txt { white-space:normal }
+.cu-dialog .asl-btn .asl-txt { padding-block:10px; line-height:1.35 }
+/* منوی باز باید حتی در جدول تک‌ردیفی از لبهٔ کارت عبور کند. */
+section:has(.cu-filters .asl-pop) { overflow:visible }
+.cu-filters .asl-list {
+  max-height:clamp(6rem,calc(100cqh - 6rem),16rem);
+  scroll-margin-block-end:2.25rem;
+}
+:is(.cu-btn,.cu-field,.cu-period,.cu-tile,.cu-name):focus-visible { outline:3px solid var(--color-brand-300); outline-offset:2px }
+.cu-name,.cu-name-heading {
+  --cu-avatar-size:40px;
+  display:flex; align-items:center; gap:10px; max-width:215px;
+}
+.cu-name { min-width:135px; border-radius:12px; color:#202635 }
+.cu-name > .av { --s:var(--cu-avatar-size) }
+.cu-name-heading { margin-inline:aut }
+/* جای آواتار را در سرستون هم نگه می‌داریم تا عنوان از ابتدای متن نام شروع شود. */
+.cu-name-heading::before { content:""; flex:none; width:var(--cu-avatar-size) }
+.cu-name-col .cu-name { width:100%; text-align:start }
+.cu-name:hover { color:var(--color-brand-700) }
+.cu-bar {
+  height:100%; border-radius:inherit;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--cu,#c21868) 52%,white),var(--cu,#c21868));
+  transform-origin:right; animation:cu-grow .65s ease-out;
+}
+/* آیکون‌های ردیف جدول هنگام هاور: چشم پلک می‌زند، زنگولهٔ دارای اعلان خوانده‌نشده مثل زنگولهٔ اعلان‌های سایت تاب می‌خورد،
+   و مسدودسازی کمی جمع و سپس بزرگ می‌شود و خط وسط آن از ابتدا رسم می‌شود. زنگولهٔ بی‌اعلان آرام می‌ماند و موج‌های کنارش پنهان است */
+.cu-act { display:grid; place-items:center; }
+.cu-bell .attn-wave { opacity:0; transition:opacity .3s; }
+.cu-eye > svg, .cu-ban > svg { transform-origin:center; }
+@keyframes cu-eye-blink {
+  0%, 30%, 50%, 80%, 100% { transform:scaleY(1); }
+  15%, 65% { transform:scaleY(.1); }
+}
+@keyframes cu-ban-no {
+  0%, 100% { transform:scale(1) rotate(0); }
+  35% { transform:scale(.82) rotate(-10deg); }
+  65% { transform:scale(1.12) rotate(6deg); }
+}
+/* خط مورب آیکون مسدودسازی: طول خط حدود ۲۰ و نیم است؛ از پنهان تا کامل رسم می‌شود */
+.cu-ban > svg > path { stroke-dasharray:22; stroke-dashoffset:0; }
+@keyframes cu-ban-line {
+  from { stroke-dashoffset:22; }
+  to { stroke-dashoffset:0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .icon-action:is(:hover,:focus-visible) .cu-eye > svg { animation:cu-eye-blink 1.5s ease-in-out; }
+  .icon-action:is(:hover,:focus-visible) .cu-ban > svg { animation:cu-ban-no .55s cubic-bezier(.3,.7,.4,1.4); }
+  .icon-action:is(:hover,:focus-visible) .cu-ban > svg > path { animation:cu-ban-line .4s .08s cubic-bezier(.4,0,.2,1) both; }
+  .icon-action:is(:hover,:focus-visible) .cu-bell[data-new] .attn-swing { animation:bell-swing 1.3s ease-in-out both; }
+  .icon-action:is(:hover,:focus-visible) .cu-bell[data-new] .attn-clapper { animation:bell-clapper 1.3s ease-in-out both; }
+  .icon-action:is(:hover,:focus-visible) .cu-bell[data-new] .attn-wave-l { animation:bell-wave-l 1.3s ease-in-out both; }
+  .icon-action:is(:hover,:focus-visible) .cu-bell[data-new] .attn-wave-r { animation:bell-wave-r 1.3s ease-in-out both; }
+  .icon-action:is(:hover,:focus-visible) .cu-bell[data-new] .attn-wave { opacity:1; }
+  .icon-action:is(:hover,:focus-visible) .cu-bell[data-new] { color:var(--color-brand-600); }
+}
+/* کارت‌های آدرس پروندهٔ مشتری ظاهر پنل کاربری را دارند (profile.css، ریشهٔ .pf) ولی کمینهٔ ارتفاع آن صفحه را نمی‌خواهند.
+   دو آدرس همیشه کنار هم (یک ردیف) می‌نشینند تا اسکرول نخواهند؛ فقط در عرض خیلی کم زیر هم می‌آیند */
+.pf.cu-pf { min-height:0; }
+.pf.cu-pf .agrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@container app (max-width: 560px) {
+  .pf.cu-pf .agrid { grid-template-columns:1fr; }
+}
+.cu-report-sum { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:14px }
+.cu-report-sum > div { min-width:0; padding-inline:12px; overflow-wrap:anywhere }
+.cu-report-sum > div:first-child { padding-inline-start:0 }
+.cu-report-sum > div:last-child { padding-inline-end:0 }
+.cu-report-sum > div + div { border-inline-start:1px solid color-mix(in srgb,var(--color-brand-800) 14%,transparent) }
+.cu-report-sum small { display:flex; align-items:center; gap:5px; font-size:11px; font-weight:600; color:color-mix(in srgb,var(--color-brand-800) 62%,white) }
+.cu-report-sum small svg { flex:none; color:var(--color-brand-600) }
+.cu-report-row-icon { flex:none; color:var(--cu) }
+.cu-report-sum b { display:block; margin-top:4px; font-size:12.5px; font-weight:800; font-variant-numeric:tabular-nums }
+.cu-report-rows { margin:0 -10px 14px }
+.cu-report-row {
+  display:block; width:100%; text-align:start; cursor:pointer; padding:9px 10px; margin-bottom:2px;
+  border:1px solid transparent; border-radius:13px;
+  transition:background .2s, border-color .2s, transform .2s;
+}
+.cu-report-row:last-child { margin-bottom:0 }
+.cu-report-row:hover {
+  background:color-mix(in srgb,var(--cu,#cc1769) 5%,white);
+  border-color:color-mix(in srgb,var(--cu,#cc1769) 20%,white);
+}
+.cu-report-row:active { transform:scale(.99) }
+.cu-report-row:focus-visible { outline:2px solid var(--color-brand-300); outline-offset:1px }
+.cu-report-row .cu-bar { animation-delay:calc(var(--i,0) * 110ms); animation-fill-mode:both }
+.cu-report-row:hover .cu-bar { filter:brightness(1.06) }
+.cu-report-help {
+  display:inline-flex; align-items:center; color:#9aa0ae; cursor:help; border-radius:50%;
+  transition:color .2s;
+}
+.cu-report-help:hover,.cu-report-help:focus-visible { color:var(--color-brand-600) }
+.cu-report-help:focus-visible { outline:2px solid var(--color-brand-300); outline-offset:2px }
+.cu-report-pct {
+  margin-inline-start:7px; padding:1px 7px; border-radius:999px; font-size:11.5px; font-weight:700;
+  color:color-mix(in srgb,var(--cu,#cc1769) 70%,#1f2937);
+  background:color-mix(in srgb,var(--cu,#cc1769) 10%,white);
+}
+.cu-report-note {
+  margin-top:18px; padding:12px 14px; border:1px solid #ebe8f1; border-radius:16px;
+  background:linear-gradient(140deg,#fbfaff,#f7f6fb);
+  font-size:11.5px; line-height:1.9; color:#667085;
+}
+.cu-report-note-title { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#7b2a56 }
+.cu-report-note-title svg { color:var(--color-brand-600) }
+.cu-report-note ul { margin-top:7px; display:grid; gap:4px }
+.cu-report-note li { display:flex; align-items:flex-start; gap:7px }
+.cu-report-note li > svg { flex:none; margin-top:5px; color:var(--color-brand-500) }
+.cu-report-note b { font-weight:700; color:#3a4053 }
+.cu-hero {
+  isolation:isolate; position:relative; overflow:hidden; padding:clamp(16px,3vw,26px);
+  border-radius:22px; background:linear-gradient(115deg,#fff1f7,white 52%,#fff5fb);
+  border:1px solid #f1ddea; box-shadow:0 4px 14px #50204406;
+}
+.cu-hero::before,.cu-hero::after {
+  content:""; position:absolute; z-index:-1; border-radius:50%; pointer-events:none;
+  width:350px; height:180px; border:2px dashed #e36aa333; transform:rotate(-24deg);
+  top:-110px; left:-80px;
+}
+.cu-hero::after { top:auto; left:auto; right:-120px; bottom:-130px; transform:rotate(12deg) }
+.cu-metrics { display:grid; gap:10px; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:22px }
+@container (min-width: 50rem) { .cu-metrics { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+.cu-metric { background:#ffffffd9; border:1px solid #eee6ee; border-radius:16px; padding:13px; overflow-wrap:anywhere }
+.cu-entry {
+  display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:16px;
+  border-bottom:1px solid #f1f1f5; font-size:14px; line-height:1.9; overflow-wrap:anywhere;
+}
+.cu-entry:last-child { border-bottom:0 }
+a.cu-entry:hover { background:#fff7fb; color:var(--color-brand-700) }
+.cu-entry > svg:first-child { color:var(--color-brand-600); padding:9px; background:var(--color-brand-50); width:38px; height:38px; border-radius:13px }
+.cu-entry small { font-size:12px; color:#697386; display:block }
+.cu-info { display:grid; gap:1px; background:#f1f1f5; grid-template-columns:minmax(0,1fr) }
+@container (min-width: 40rem) { .cu-info { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+.cu-compact-email,.cu-compact-date { display:none }
+@container (max-width: 66rem) {
+  .cu-table :is(th,td) { padding-inline:8px }
+  .cu-table .cu-email-col { display:none }
+  .cu-table td .cu-compact-email { display:block; margin-top:3px }
+}
+@container (max-width: 44rem) {
+  .cu-table :is(.cu-id-col,.cu-date-col) { display:none }
+  .cu-table td .cu-compact-date { display:block }
+  .cu-name-col :is(.cu-name,.cu-name-heading) { max-width:175px }
+  .cu-tabs .seg { flex-wrap:wrap; width:100%; overflow:visible }
+  .cu-tabs .seg-tab { flex:1 1 7.5rem; justify-content:center; padding-inline:5px; gap:5px; font-size:12px }
+}
+@container (max-width: 34rem) {
+  .cu-name-col :is(.cu-name,.cu-name-heading) { max-width:138px }
+  .cu-table :is(th,td) { padding-inline:4px }
+  .cu-table td .icon-action { width:32px }
+  .cu-name-col .cu-name > .av,.cu-name-heading::before { display:none }
+}
+.cu-info > div { background:#fff; padding:18px; overflow-wrap:anywhere }
+.cu-info dt { display:flex; align-items:center; gap:6px; font-size:12px; color:#687386 }
+.cu-info dt svg { flex:none; color:var(--color-brand-600) }
+.cu-info dd { margin-top:7px; font-size:14px; font-weight:700; color:#23283b }
+.cu-note-wrap { display:grid; grid-template-rows:0fr; animation:cu-note-reveal .3s cubic-bezier(.2,.8,.2,1) both }
+.cu-note-clip { min-height:0; overflow:hidden }
+.cu-note {
+  isolation:isolate; position:relative; padding:14px 16px 16px;
+  border:1px solid #f2d9e7; border-radius:18px;
+  background:linear-gradient(135deg,#fff6fb,#fff 58%,#fff9fc);
+  box-shadow:0 8px 22px -18px #9d2b6340;
+  opacity:0; transform:translateY(-8px);
+  animation:cu-note-soft .36s .05s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.cu-note::before {
+  content:""; position:absolute; inset-block:14px; inset-inline-start:0; width:3px;
+  border-radius:4px 0 0 4px; background:linear-gradient(#f29ac4,#d9448b);
+  transform:scaleY(0); transform-origin:top;
+  animation:cu-note-bar .4s .18s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.cu-note-head { display:flex; align-items:center; gap:8px }
+.cu-note-title { display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:800; color:#7b2a56 }
+.cu-note-title svg { color:var(--color-brand-600) }
+.cu-note-count { margin-inline-start:auto; font-size:11px; font-weight:600; color:#8a8195; transition:color .2s }
+.cu-note-count[data-warn] { color:#b45309 }
+.cu-note-hint { margin-top:4px; font-size:11.5px; line-height:1.9; color:#8a8195 }
+.cu-note-area {
+  display:block; width:100%; margin-top:10px; min-height:92px; resize:vertical;
+  border:1px solid #f0dbe8; border-radius:14px; padding:10px 12px;
+  background:#fff; color:#2f3342; font-size:13px; line-height:1.9;
+  transition:border-color .22s, box-shadow .22s, background .22s;
+}
+.cu-note-area::placeholder { color:#b3adba }
+.cu-note-area:hover { border-color:#e8c3da }
+.cu-note-area:focus {
+  outline:none; border-color:var(--color-brand-300);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--color-brand-500) 12%,transparent), 0 6px 18px -12px #c2186855;
+}
+@keyframes cu-note-reveal { from { grid-template-rows:0fr } to { grid-template-rows:1fr } }
+@keyframes cu-note-soft { to { opacity:1; transform:none } }
+@keyframes cu-note-bar { to { transform:scaleY(1) } }
+@media(prefers-reduced-motion:reduce) {
+  .cu-note-wrap,.cu-note,.cu-note::before,.cu-note-count { animation:none; transition:none }
+  .cu-note-wrap { grid-template-rows:1fr }
+  .cu-note { opacity:1; transform:none }
+  .cu-note::before { transform:none }
+}
+@keyframes cu-grow { from { transform:scaleX(0) } }
+@media(prefers-reduced-motion:reduce) {
+  .cu-tile,.cu-symbol,.cu-dial circle,.cu-btn,.cu-bar,.cu-tile[aria-pressed=true]::after { animation:none; transition:none; transform:none!important; translate:none!important }
+  .cu-report-row { transition:none }
+}

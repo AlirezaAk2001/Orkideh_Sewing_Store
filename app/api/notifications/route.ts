@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     const [rows, unread] = await Promise.all([
       prisma.notification.findMany({
         where: visibleTo(user),
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: LIST_LIMIT,
         select: {
           id: true,

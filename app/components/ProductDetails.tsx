@@ -31,7 +31,7 @@ import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 import Icon from "@mdi/react";
 import { mdiCartRemove, mdiCartMinus, mdiHeart, mdiHeartPlusOutline, mdiHeartMinusOutline, mdiCloseCircleOutline, mdiDeleteCircleOutline } from "@mdi/js";
 import toast from "react-hot-toast";
-import Dialog from "@mui/material/Dialog";
+import PulseDialog from "./PulseDialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
@@ -172,12 +172,7 @@ export default function ProductDetails({ product, initialComments = [], related 
 
   // Dialog state برای تأییدیه‌های حذف
   const [dialog, setDialog] = useState<{ open: boolean; type: "cart" | "favorite" | null; name?: string }>({ open: false, type: null }); // type: 'cart' | 'favorite'
-  const [shake, setShake] = useState(false);
   const handleCloseDialog = () => setDialog({ open: false, type: null });
-  const handleBackdropClick = () => {
-    setShake(true);
-    setTimeout(() => setShake(false), 500);
-  };
 
   useEffect(() => {
     const cartItem = cartItems.find((item) => item.id === product?.id);
@@ -768,14 +763,7 @@ export default function ProductDetails({ product, initialComments = [], related 
       {/* Toast */}
 
       {/* Dialog تأییدیه حذف */}
-      <Dialog open={dialog.open} onClose={handleBackdropClick} dir="rtl"
-        PaperProps={{
-          sx: {
-            animation: shake ? "dialogShake 0.5s ease" : "none",
-            borderRadius: "12px"
-          }
-        }}
-      >
+      <PulseDialog open={dialog.open} dir="rtl" PaperProps={{ sx: { borderRadius: "12px" } }}>
         <DialogTitle
           sx={{
             fontFamily: "Vazirmatn, sans-serif",
@@ -819,7 +807,7 @@ export default function ProductDetails({ product, initialComments = [], related 
             بله، حذف کن
           </Button>
         </DialogActions>
-      </Dialog>
+      </PulseDialog>
 
      <style jsx global>{`
       .react-tooltip {

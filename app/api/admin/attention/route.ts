@@ -15,7 +15,7 @@ export async function GET(req: Request) {
 
     const [processingOrders, pendingComments, totals, shippingMethods, notifications, waitingChats, chats] = await Promise.all([
       prisma.order.count({ where: { status: { in: ACTIVE_ORDER_STATUSES } } }),
-      prisma.comment.count({ where: { approved: false } }),
+      prisma.comment.count({ where: { approved: false, rejectedAt: null } }),
       getTotals(),
       getShippingMethods(),
       // تا migration جدول اعلان‌ها اجرا نشده، نبودِ جدول بقیهٔ شمارنده‌ها را از کار نیندازد

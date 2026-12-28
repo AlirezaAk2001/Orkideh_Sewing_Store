@@ -11,6 +11,7 @@ import { NON_LATIN } from "../../lib/latinInput";
 import { isSignupUsername, SIGNUP_USERNAME_RULE } from "@/lib/validation";
 import { useSegmentSlide } from "@/app/admin/_ui/useSegmentSlide";
 import AuthShell from "./auth/AuthShell";
+import LoginLock, { rememberLock, useLoginLock } from "./auth/LoginLock";
 import { SignupSteps } from "./auth/VerifyParts";
 import { useLoginRedirect } from "./auth/useLoginRedirect";
 import { AuthCard, AuthTitle, Field, PasswordInput, SubmitButton, TextInput, UsernameInput } from "./auth/AuthUI";
@@ -33,6 +34,7 @@ function usernameRules(value: string) {
 
 export default function AuthPage() {
   const { login } = useAuth();
+  const { restriction, showLock, dismiss } = useLoginLock();
   const { signupComplete, redirectAfterLogin } = useLoginRedirect();
   const [isLogin, setIsLogin] = useState(true);
   const [fromVerification, setFromVerification] = useState(false);
@@ -310,6 +312,13 @@ export default function AuthPage() {
         });
         const data = await resp.json().catch(() => null);
         if (!resp.ok) {
+          if (data?.code === "LOGIN_LOCKED" && data.ticket && data.lock) {
+            setFormData(prev => ({ ...prev, password: "", email: "" }));
+            setTouched({});
+            setErrors({});
+            showLock(data);
+            return;
+          }
           // رمز درست است ولی ایمیل تأیید نشده: به صفحهٔ تأیید می‌رویم و یک کد تازه فرستاده می‌شود
           if (data?.code === "EMAIL_NOT_VERIFIED") {
             localStorage.setItem("signupEmail", data.email || formData.email);
@@ -321,6 +330,7 @@ export default function AuthPage() {
         }
 
         if (!data?.user?.id || typeof data.token !== "string" || !data.token) throw new Error(INVALID_AUTH_RESPONSE);
+        rememberLock();
         login(data.user, data.token);
         const userName = data.user.name || data.user.firstName + " " + data.user.lastName || "کاربر";
         redirectAfterLogin(userName, data.user.role, fromVerification);
@@ -383,6 +393,12 @@ export default function AuthPage() {
       </span>
     );
   }
+
+  if (restriction) return (
+    <AuthShell heading="حفاظت از حساب شما" lead="اُرکی برای پیگیری و بررسی ورود کنارتان است.">
+      <AuthCard className="ll-card mb-14 sm:mb-0"><LoginLock restriction={restriction} dismiss={dismiss}/></AuthCard>
+    </AuthShell>
+  );
 
   return (
     <AuthShell

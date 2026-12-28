@@ -40,7 +40,8 @@
     "react-icons": "^5.5.0",
     "react-tooltip": "^5.30.0",
     "uuid": "^13.0.2",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "write-excel-file": "^4.1.23"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

@@ -78,6 +78,7 @@ export default function AdminComments() {
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("all");
+  const [focusId, setFocusId] = useState(0);
   const [query, setQuery] = useState("");
 
   const fetchComments = async () => {
@@ -92,6 +93,7 @@ export default function AdminComments() {
   };
 
   useEffect(() => {
+    setFocusId(Number(new URLSearchParams(location.search).get("comment")) || 0);
     fetchComments();
   }, []);
 
@@ -133,7 +135,8 @@ export default function AdminComments() {
   // جست‌وجو: واژه‌ها همه باید در نام کاربر، نام محصول، متن نظر یا پاسخ باشند (search.js). شمار تب‌ها و فهرست هر دو از نتیجهٔ جست‌وجو می‌آیند تا عددِ تب همان‌قدر باشد که با کلیک دیده می‌شود
   const terms = useMemo(() => parseTerms(query), [query]);
   const hay = useMemo(() => new Map(comments.map((c) => [c.id, haystack(c)])), [comments]);
-  const searched = useMemo(() => (terms.length ? comments.filter((c) => terms.every((t) => (hay.get(c.id) || "").includes(t))) : comments), [comments, terms, hay]);
+  const searched = useMemo(() => comments.filter(c => (!focusId || c.id === focusId) &&
+    terms.every(t => (hay.get(c.id) || "").includes(t))), [comments, terms, hay, focusId]);
 
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
@@ -214,7 +217,9 @@ export default function AdminComments() {
 
       {/* جست‌وجو و تب‌ها: ورود نرم بعد از کاشی‌های آمار (admin-page-in) */}
       <div className="admin-page-in flex shrink-0 flex-wrap items-center justify-between gap-3" style={{ "--i": 3 }}>
-        <ExpandSearch
+        {focusId ? <button className="cursor-pointer rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700" onClick={() => {
+          setFocusId(0); window.history.replaceState(null, "", "/admin/comments");
+        }}>نظر {fa(focusId)} · نمایش همه ×</button> : <ExpandSearch
           label="جستجوی نظرها"
           placeholder="جستجو بر اساس کاربر، محصول یا متن نظر..."
           value={query}
@@ -222,7 +227,7 @@ export default function AdminComments() {
           onClear={() => setQuery("")}
           phoneFullRow
           className="sm:w-80"
-        />
+        />}
         <SegmentedTabs label="وضعیت نظر" tabs={tabs} value={activeTab} onChange={setActiveTab} loading={loading} idPrefix="comments" panelId="comments-panel" />
       </div>
 

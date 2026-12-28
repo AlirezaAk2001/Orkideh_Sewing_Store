@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { MAX_MESSAGE_LENGTH, STATUS } from "@/lib/assistant/config";
 import { listMessages, shapeMessage } from "@/lib/assistant/chats";
 import { customerSelect, shapeAdminChat } from "@/lib/assistant/admin";
+import { adoptReviewChats } from "@/lib/customers/accessNotices";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 const fail = (error, status) => NextResponse.json({ error }, { status });
@@ -21,10 +22,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     if (!Number.isInteger(id)) return fail("شناسهٔ گفتگو نامعتبر است.", 400);
     const after = Math.max(0, parseInt(new URL(req.url).searchParams.get("after"), 10) || 0);
 
-    const chat = await loadChat(id);
+    let chat = await loadChat(id);
     if (!chat) return fail("گفتگو پیدا نشد.", 404);
+    if (!chat.userId && await adoptReviewChats([chat.id])) chat = await loadChat(id);
     const [messages] = await Promise.all([
-      listMessages(id, { after, limit: 300 }),
+      listMessages(id, { after, limit: 300, adminView: true }),
       prisma.supportChat.update({ where: { id }, data: { sellerSeenAt: new Date() } }),
     ]);
     return NextResponse.json({ chat: shapeAdminChat(chat), messages }, { headers: NO_STORE });
@@ -66,6 +68,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 }
 
 // action = end: پایان گفتگو با فروشنده؛ گفتگو به اُرکی برمی‌گردد و شمارش دیسلایک‌ها و پیام‌های بی‌جواب از نو شروع می‌شود
+// action = close: بستن گفتگو توسط فروشنده؛ از فهرست گفتگوهای در جریان خارج می‌شود و پیام تازهٔ مشتری گفتگوی تازه می‌سازد
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdmin(req);
@@ -73,10 +76,19 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const id = Number((await params).id);
     if (!Number.isInteger(id)) return fail("شناسهٔ گفتگو نامعتبر است.", 400);
     const body = await req.json().catch(() => ({}));
-    if (body?.action !== "end") return fail("درخواست نامعتبر است.", 400);
+    if (body?.action !== "end" && body?.action !== "close") return fail("درخواست نامعتبر است.", 400);
 
     const chat = await loadChat(id);
     if (!chat) return fail("گفتگو پیدا نشد.", 404);
+    if (body.action === "close") {
+      if (chat.closedAt) return NextResponse.json({ chat: shapeAdminChat(chat), messages: [] });
+      const updated = await prisma.supportChat.update({
+        where: { id },
+        data: { closedAt: new Date(), lastMessageAt: new Date() },
+        include: { User: { select: customerSelect } },
+      });
+      return NextResponse.json({ chat: shapeAdminChat(updated), messages: [] });
+    }
     if (chat.status === STATUS.ai) return NextResponse.json({ chat: shapeAdminChat(chat), messages: [] });
 
     const [event, updated] = await prisma.$transaction([

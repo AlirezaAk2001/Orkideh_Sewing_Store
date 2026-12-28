@@ -2,26 +2,32 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import prisma from "@/lib/prisma";
 import { clientIp, hit, peek, reset, tooManyRequests } from "@/lib/rateLimit";
-import { issueToken } from "@/lib/session";
+import { startSession, deniedLogin } from "@/lib/session";
+import { isBlocked } from "@/lib/customerStatus";
+import { activeLoginLock, lockedResponse, recordPasswordMiss } from "@/lib/customers/loginLock";
 import { avatarFields } from "@/lib/avatar";
 
-// فقط تلاش‌های ناموفق شمرده می‌شوند. قفل برای «حساب + IP» است، پس کسی نمی‌تواند از جای دیگر
-// حساب دیگران (مثلاً ادمین) را قفل کند؛ سقف جداگانه‌ای هم برای کل IP هست (پشت NAT چند کاربر یک IP دارند).
+// سقف IP برای همه است. شمارندهٔ مشتری مستقل از IP و شناسهٔ واردشده در دیتابیس نگهداری می‌شود.
 const MAX_FAILS_PER_ACCOUNT = 5;
 const MAX_FAILS_PER_IP = 50;
 const FAIL_WINDOW_SEC = 15 * 60;
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    // به جای email، یک متغیر کلی به نام identifier دریافت می‌کنیم
-    const { identifier, password } = body;
+    const body = await req.json().catch(() => null);
+    const password = body?.password;
+    const identifier = typeof body?.identifier === "string" ? body.identifier.trim() : "";
 
-    if (!identifier || !password || typeof identifier !== "string" || typeof password !== "string") {
+    if (!identifier || typeof password !== "string" || !password.trim()) {
       return NextResponse.json(
         { error: "ایمیل/نام کاربری و رمز عبور الزامی است." },
         { status: 400 }
       );
+    }
+
+    if (!process.env.JWT_SECRET) {
+      console.error("JWT_SECRET تنظیم نشده");
+      return NextResponse.json({ error: "سرویس ورود در دسترس نیست." }, { status: 500 });
     }
 
     const ip = clientIp(req);
@@ -30,9 +36,9 @@ export async function POST(req: Request) {
 
     const accountLock = peek(accountKey, MAX_FAILS_PER_ACCOUNT);
     const ipLock = ipKey ? peek(ipKey, MAX_FAILS_PER_IP) : { limited: false, retryAfter: 0 };
-    if (accountLock.limited || ipLock.limited) {
+    if (ipLock.limited) {
       return tooManyRequests(
-        Math.max(accountLock.retryAfter, ipLock.retryAfter),
+        ipLock.retryAfter,
         "تعداد تلاش‌های ناموفق برای ورود زیاد است."
       );
     }
@@ -52,19 +58,16 @@ export async function POST(req: Request) {
       },
     });
 
-    if (!user) {
+    const active = user && await activeLoginLock(user);
+    if (active) return lockedResponse(active);
+    if (accountLock.limited && (!user?.password_hash || user.is_admin || isBlocked(user))) {
+      return tooManyRequests(accountLock.retryAfter, "تعداد تلاش‌های ناموفق برای ورود زیاد است.");
+    }
+    if (!user?.password_hash) {
       recordFailure();
       return NextResponse.json(
-        { error: "کاربری با این مشخصات یافت نشد." },
-        { status: 404 }
-      );
-    }
-
-    if (!user.password_hash) {
-      console.error("❌ کاربر بدون password_hash:", user);
-      return NextResponse.json(
-        { error: "این کاربر رمز عبور ندارد." },
-        { status: 500 }
+        { error: "مشخصات ورود درست نیست." },
+        { status: 401 }
       );
     }
 
@@ -72,12 +75,17 @@ export async function POST(req: Request) {
     const isPasswordValid = await bcrypt.compare(password, user.password_hash);
     if (!isPasswordValid) {
       recordFailure();
+      if (!user.is_admin) {
+        const lock = await recordPasswordMiss(user);
+        if (lock) return lockedResponse(lock);
+      }
       return NextResponse.json(
-        { error: "رمز عبور اشتباه است." },
+        { error: "مشخصات ورود درست نیست." },
         { status: 401 },
       );
     }
     reset(accountKey);
+    if (isBlocked(user)) return deniedLogin();
 
     // ایمیل تأییدنشده: بعد از درست‌بودن رمز اعلام می‌شود (تا وضعیت حساب برای رمز اشتباه لو نرود)
     if (!user.is_verified) {
@@ -91,17 +99,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // ✅ بررسی JWT_SECRET
-    if (!process.env.JWT_SECRET) {
-      console.error("❌ JWT_SECRET تنظیم نشده");
-      return NextResponse.json(
-        { error: "مشکل سرور: JWT_SECRET تنظیم نشده است." },
-        { status: 500 }
-      );
-    }
-
     // 🪙 ساخت توکن
-    const { token } = issueToken(user);
+    const session = await startSession(req, user, "password");
+    if (!session) return deniedLogin();
+    const { token } = session;
 
     return NextResponse.json({
       message: "ورود موفق",
@@ -120,7 +121,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error("❌ Login Error:", error);
     return NextResponse.json(
-      { error: "خطای داخلی سرور", details: error.message },
+      { error: "خطای داخلی سرور" },
       { status: 500 }
     );
   }

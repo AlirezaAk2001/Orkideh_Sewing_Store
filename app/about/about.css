@@ -43,7 +43,9 @@
 .ab-dots { position: absolute; inset: 0 0 auto 0; height: 860px; opacity: 0.5;
   background-image: radial-gradient(color-mix(in oklab, var(--b400) 38%, transparent) 1px, transparent 1.6px); background-size: 28px 28px;
   -webkit-mask-image: linear-gradient(to bottom, #000, transparent); mask-image: linear-gradient(to bottom, #000, transparent); }
-.ab-thread { position: absolute; top: 30px; left: 0; width: 100%; height: 620px; opacity: 0.5; }
+.ab-thread { position: absolute; top: 30px; left: 0; width: 100%; height: 620px; opacity: .5;
+  mask-image: linear-gradient(to right, #000 25%, #0002 52% 85%, #0009); }
+@media (max-width: 899px) { .ab-thread { top: 340px; mask-image: none; } }
 .ab-thread path { fill: none; stroke: var(--b300); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 10; vector-effect: non-scaling-stroke; }
 @keyframes ab-dash { to { stroke-dashoffset: -260; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -92,42 +94,9 @@
 .ab-perk { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; background: rgb(255 255 255 / 0.8); border: 1px solid var(--line); font-size: 13.5px; font-weight: 600; color: var(--ink2); }
 .ab-perk svg { width: 17px; height: 17px; flex: none; color: var(--b600); }
 
-/* برچسب آویز: کارت برند با سوراخ و نخ بالا، لبهٔ بخیه‌دوزی‌شده و آمار واقعی فروشگاه؛ از سوراخش آهسته تاب می‌خورد */
-.ab-art { position: relative; display: flex; justify-content: center; align-items: flex-start; min-height: 440px; padding: 70px 0 28px; }
-.ab-art-glow { position: absolute; inset: 14% 4% 6%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--b300) 55%, transparent), transparent); filter: blur(12px); pointer-events: none; }
-.ab-tag { position: relative; width: min(340px, 100%); padding: 14px; border-radius: 34px; color: #fff; text-align: center;
-  background: linear-gradient(150deg, var(--b400), var(--b600) 55%, var(--b700)); transform-origin: 50% 0; rotate: -2deg;
-  box-shadow: 0 44px 64px -36px rgb(150 10 90 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.4); }
-.ab-tag::before { content: ""; position: absolute; left: 50%; top: -70px; width: 2px; height: 103px; margin-left: -1px;
-  background: repeating-linear-gradient(to bottom, var(--b400) 0 6px, transparent 6px 11px); }
-@keyframes ab-sway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2.2deg; } }
-@media (prefers-reduced-motion: no-preference) { .ab-tag { animation: ab-sway 7s ease-in-out infinite; } }
-.ab-tag-hole { position: absolute; top: 24px; left: 50%; z-index: 1; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fbf5f9; box-shadow: inset 0 2px 5px rgb(90 0 50 / 0.5); }
-.ab-tag-in { padding: 58px 22px 22px; border: 2px dashed rgb(255 255 255 / 0.5); border-radius: 24px; }
-.ab-tag-ico { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 22px; background: rgb(255 255 255 / 0.2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
-.ab-tag-ico svg { width: 30px; height: 30px; }
-.ab-tag-kicker { font-size: 13.5px; opacity: 0.85; }
-.ab-tag-name { margin-top: 2px; font-size: 28px; font-weight: 800; line-height: 1.4; }
-.ab-tag-sub { margin-top: 8px; font-size: 13.5px; opacity: 0.92; }
-.ab-tag-stats { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); margin: 20px 0 0; padding-top: 16px; border-top: 2px dashed rgb(255 255 255 / 0.4); }
-.ab-tag-stats > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
-.ab-tag-stats > div + div { border-inline-start: 2px dashed rgb(255 255 255 / 0.3); }
-.ab-tag-stats dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.3; }
-.ab-tag-stats dt { font-size: 12.5px; opacity: 0.85; }
-/* ابزارهای خیاطی معلق دور برچسب (کلاس auth-float در globals.css) */
-.ab-art-f { position: absolute; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: rgb(255 255 255 / 0.88); color: var(--b600); box-shadow: var(--sh-sm), 0 0 0 1px var(--line); }
-.ab-art-f svg { width: 26px; height: 26px; }
-.ab-art-f1 { top: 100px; left: 2%; }
-.ab-art-f2 { bottom: 36px; right: 4%; }
-.ab-art-f3 { top: 250px; right: 0; }
 @media (max-width: 899px) {
   .ab-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .ab-lead { font-size: 16px; }
-}
-@media (max-width: 639px) {
-  .ab-art { min-height: 400px; padding-top: 64px; }
-  .ab-tag-name { font-size: 25px; }
-  .ab-art-f { display: none; }
 }
 
 /* ═════════ سرتیتر بخش‌ها ═════════ */

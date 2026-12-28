@@ -11,6 +11,7 @@ import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import { Banknote, ChartColumn, FlaskConical, MessageSquareText, PackageX, ShoppingBag, Truck, UserPlus, Wallet } from "lucide-react";
 import AttentionBell from "./_dashboard/AttentionBell";
 import AttentionItem from "./_dashboard/AttentionItem";
+import MaintenancePanel from "./_dashboard/MaintenancePanel";
 import DashboardHero from "./_dashboard/DashboardHero";
 import Panel from "./_dashboard/Panel";
 import ScrollArea from "@/app/components/ScrollArea";
@@ -231,6 +232,8 @@ export default function AdminHome() {
               </ul>
             </Panel>
           )}
+
+          <MaintenancePanel index={11} />
 
           <DashboardCharts data={data} busy={refreshing} />
         </>

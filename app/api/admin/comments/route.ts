@@ -39,6 +39,7 @@ export async function PUT(req: Request) {
 
     if (typeof approved === "boolean") {
       updateData.approved = approved;
+      updateData.rejectedAt = approved ? null : new Date();
       // اگر رد تایید شد، adminReply هم پاک بشه
       if (!approved) {
         updateData.adminReply = null;

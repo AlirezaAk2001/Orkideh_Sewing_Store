@@ -50,12 +50,12 @@ export default function AuthShell({
     <div className="relative flex min-h-dvh flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <section className="relative flex min-h-dvh flex-col bg-gradient-to-b from-brand-50 via-white to-white lg:min-h-0">
         <div aria-hidden="true" className="h-1 bg-gradient-to-l from-brand-500 via-brand-600 to-brand-700 lg:hidden" />
-        <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8">
+        <div className="flex items-center justify-between gap-3 px-4 py-4 max-[360px]:gap-1 max-[360px]:px-2 sm:px-8">
           <Brand className="lg:hidden" />
           <Link
             href="/"
             aria-label="بازگشت به فروشگاه"
-            className="btn-lift inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-gray-500 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="btn-lift inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-gray-500 transition hover:bg-brand-50 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 max-[360px]:px-1"
           >
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
             <span className="sm:hidden">فروشگاه</span>

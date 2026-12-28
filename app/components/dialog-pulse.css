@@ -1,0 +1,17 @@
+/* جابه‌جایی و تپش بدون تغییر transform انیمیشن ورود پنجره */
+@media (prefers-reduced-motion: no-preference) {
+  .dialog-pulse {
+    animation: dialogShake 0.45s ease-in-out, dialogPulse 0.45s ease-out;
+  }
+}
+@keyframes dialogShake {
+  0%, 100% { translate: 0; }
+  20% { translate: -8px; }
+  40% { translate: 8px; }
+  60% { translate: -5px; }
+  80% { translate: 5px; }
+}
+@keyframes dialogPulse {
+  0%, 100% { scale: 1; outline: 0 solid transparent; }
+  30% { scale: 1.015; outline: 4px solid var(--color-brand-200); }
+}

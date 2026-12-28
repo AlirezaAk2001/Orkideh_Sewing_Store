@@ -28,7 +28,7 @@ import {
 import AppImage from "@/app/components/AppImage";
 import ScrollArea from "@/app/components/ScrollArea";
 import { tip } from "@/lib/tip";
-import { ASSISTANT_NAME, EVENTS, MAX_MESSAGE_LENGTH, STATUS } from "@/lib/assistant/config";
+import { ASSISTANT_NAME, EVENTS, MAX_MESSAGE_LENGTH, REVIEW_INTRO, REVIEW_MIN_LENGTH, REVIEW_RELEASED, REVIEW_REPLY, STATUS } from "@/lib/assistant/config";
 import OrkiMark from "./OrkiMark";
 import RichText from "./RichText";
 
@@ -63,9 +63,9 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
   const inputRef = useRef(null);
   const stick = useRef(true);
   const status = bot.chat?.status ?? STATUS.ai;
-  const withSeller = status === STATUS.waiting || status === STATUS.seller;
+  const withSeller = !bot.reviewing && (status === STATUS.waiting || status === STATUS.seller);
   const canHandoff = bot.chat ? bot.chat.canHandoff : !bot.enabled;
-  const showHandoff = canHandoff && !bot.busy && (bot.messages.length > 0 || !bot.enabled);
+  const showHandoff = !bot.reviewing && canHandoff && !bot.busy && (bot.messages.length > 0 || !bot.enabled);
   const empty = bot.messages.length === 0 && !bot.live;
 
   // روی گوشی پنل تمام‌صفحه است: رفتن به صفحهٔ دیگر (کارت محصول، لینک داخل پاسخ) آن را می‌بندد
@@ -76,7 +76,7 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
   // فرستادن پیام همیشه فهرست را به انتها می‌برد
   const send = (text) => {
     stick.current = true;
-    bot.send(text);
+    return bot.send(text);
   };
 
   const onScroll = () => {
@@ -87,9 +87,9 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
   // پیام تازه یا متن تازهٔ پاسخ: اگر مشتری پایین فهرست است همراهش پایین برو (وسط نوشتن پاسخ بی‌انیمیشن تا نلرزد)
   useEffect(() => {
     const el = listRef.current;
-    if (!open || !el || !stick.current) return;
+    if (!open || !el || (!stick.current && !bot.reviewing)) return;
     el.scrollTo({ top: el.scrollHeight, behavior: bot.live?.content ? "auto" : "smooth" });
-  }, [open, bot.messages, bot.live, showHandoff]);
+  }, [open, bot.messages, bot.live, bot.reviewing, showHandoff]);
 
   // با باز شدن پنل روی دسکتاپ نشانگر در کادر پیام می‌نشیند (روی گوشی نه، تا صفحه‌کلید ناخواسته باز نشود)
   useEffect(() => {
@@ -98,8 +98,9 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
     return () => clearTimeout(t);
   }, [open]);
 
-  const statusText = bot.busy
+  const statusText = bot.reviewBusy ? "در حال ارسال برای مدیر…" : bot.busy
     ? `${ASSISTANT_NAME} در حال نوشتن…`
+    : bot.reviewing ? "درخواست بررسی مسدودی"
     : status === STATUS.waiting
       ? "در انتظار پاسخ فروشنده"
       : status === STATUS.seller
@@ -114,6 +115,7 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
     <section
       id={id}
       className="oa-panel"
+      data-dev={process.env.NODE_ENV === "development" || undefined}
       data-open={open || undefined}
       data-busy={bot.busy || undefined}
       role="dialog"
@@ -142,7 +144,7 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
               </p>
             </div>
             <div className="oa-head-actions">
-              {bot.messages.length > 0 && <NewChatButton disabled={bot.busy} onConfirm={bot.reset} />}
+              {!bot.reviewing && bot.messages.length > 0 && <NewChatButton disabled={bot.busy} onConfirm={bot.reset} />}
               <button type="button" className="oa-icon-btn" onClick={onClose} aria-label="بستن گفتگو" {...tip("بستن", "bottom")}>
                 <X aria-hidden="true" />
               </button>
@@ -210,12 +212,15 @@ export default function ChatPanel({ id, open, onClose, bot, titleId }: ChatPanel
         </ScrollArea>
 
         <Composer
+          key={bot.reviewing ? "review" : "chat"}
+          reviewing={bot.reviewing}
+          sending={bot.reviewBusy}
           inputRef={inputRef}
           busy={bot.busy}
           onSend={send}
-          placeholder={withSeller || !bot.enabled ? "پیامتان برای فروشنده…" : `از ${ASSISTANT_NAME} بپرسید…`}
+          placeholder={bot.reviewing ? "ماجرای ورود را با جزئیات توضیح دهید…" : withSeller || !bot.enabled ? "پیامتان برای فروشنده…" : `از ${ASSISTANT_NAME} بپرسید…`}
           note={
-            withSeller || !bot.enabled
+            bot.reviewing ? "حداقل ۱۵ نویسه · رمز عبور یا کد تأیید ننویسید." : withSeller || !bot.enabled
               ? "پیامتان مستقیم برای فروشنده فرستاده می‌شود."
               : `${ASSISTANT_NAME} از روی اطلاعات خود فروشگاه جواب می‌دهد.`
           }
@@ -319,7 +324,7 @@ function Message({ m, bot, onNavigate }) {
           <RichText text={m.content} onNavigate={onNavigate} />
         </div>
         {m.products?.length > 0 && <ProductStrip items={m.products} onNavigate={onNavigate} animate={!m.streamed} />}
-        {typeof m.id === "number" && <Feedback m={m} onRate={bot.rate} />}
+        {typeof m.id === "number" && m.content !== REVIEW_INTRO && m.content !== REVIEW_RELEASED && !m.content.startsWith(REVIEW_REPLY) && <Feedback m={m} onRate={bot.rate} />}
       </div>
     </div>
   );
@@ -495,10 +500,12 @@ function HandoffCard({ off = false, onHandoff }) {
 }
 
 // کادر پیام: بلند شونده تا ۵ خط، Enter = فرستادن و Shift+Enter = خط تازه؛ دکمهٔ فرستادن با هر پیام پرواز می‌کند.
-function Composer({ inputRef, busy, onSend, placeholder, note }) {
+function Composer({ inputRef, busy, reviewing, sending, onSend, placeholder, note }) {
   const [text, setText] = useState("");
   const [flights, setFlights] = useState(0);
   const clean = text.trim();
+  const disabled = busy || clean.length < (reviewing ? REVIEW_MIN_LENGTH : 1);
+  const sendLabel = reviewing ? "ارسال برای بررسی مدیر" : "فرستادن";
 
   useLayoutEffect(() => {
     const el = inputRef.current;
@@ -507,9 +514,10 @@ function Composer({ inputRef, busy, onSend, placeholder, note }) {
     el.style.height = `${Math.min(el.scrollHeight, 124)}px`;
   }, [text, inputRef]);
 
-  const submit = () => {
-    if (!clean || busy) return;
-    onSend(clean);
+  const submit = async () => {
+    if (disabled) return;
+    const result = onSend(clean);
+    if (reviewing && !await result) return;
     setText("");
     setFlights((n) => n + 1);
   };
@@ -528,6 +536,7 @@ function Composer({ inputRef, busy, onSend, placeholder, note }) {
           rows={1}
           value={text}
           maxLength={MAX_MESSAGE_LENGTH}
+          readOnly={sending}
           placeholder={placeholder}
           aria-label="پیام شما"
           onChange={(e) => setText(e.target.value)}
@@ -538,13 +547,15 @@ function Composer({ inputRef, busy, onSend, placeholder, note }) {
             }
           }}
         />
-        <button type="submit" className="oa-send" disabled={!clean || busy} aria-label="فرستادن" {...tip("فرستادن")}>
-          <SendHorizontal key={flights} data-fly={flights ? "" : undefined} aria-hidden="true" />
-        </button>
+        <span className="flex shrink-0" {...tip(disabled ? sendLabel : undefined)}>
+          <button type="submit" className="oa-send" disabled={disabled} aria-label={sendLabel} {...tip(disabled ? undefined : sendLabel)}>
+            <SendHorizontal key={flights} data-fly={flights ? "" : undefined} aria-hidden="true" />
+          </button>
+        </span>
       </div>
       <div className="oa-foot">
         <span>{note}</span>
-        {text.length > MAX_MESSAGE_LENGTH * 0.8 && (
+        {(reviewing || text.length > MAX_MESSAGE_LENGTH * 0.8) && (
           <span className="oa-count">
             {fa(text.length)} / {fa(MAX_MESSAGE_LENGTH)}
           </span>

@@ -85,13 +85,14 @@ function InputTips({ id, placement = "top", alignEnd = false, children }: {
 // نام کاربری در ستون چپ فرم است؛ راهنما هم از همان لبه به داخل فرم باز می‌شود.
 type UsernameInputProps = React.ComponentProps<typeof TextInput> & { rules: Rule[] };
 
-export function UsernameInput({ rules, onBlur, onChange, ...props }: UsernameInputProps) {
+export function UsernameInput({ rules, onBlur, onChange, className = "", ...props }: UsernameInputProps) {
   const [open, setOpen] = useState(false);
   const tipsId = useId();
   return (
     <div className="relative">
       <TextInput
         {...props}
+        className={`peer pl-8 ${className}`}
         aria-describedby={open ? tipsId : undefined}
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
@@ -107,6 +108,13 @@ export function UsernameInput({ rules, onBlur, onChange, ...props }: UsernameInp
           onChange?.(e);
         }}
       />
+      <span
+        aria-hidden="true"
+        dir="ltr"
+        className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm font-semibold text-gray-500 select-none transition-[color,opacity,translate] duration-200 peer-focus:text-brand-600 peer-[:placeholder-shown:not(:focus)]:-translate-x-1 peer-[:placeholder-shown:not(:focus)]:opacity-0"
+      >
+        @
+      </span>
       {open && (
         <InputTips id={tipsId} alignEnd>
           <p className="text-xs font-semibold text-gray-700">شرایط نام کاربری</p>

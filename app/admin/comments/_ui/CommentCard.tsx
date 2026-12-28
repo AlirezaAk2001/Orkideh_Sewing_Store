@@ -125,7 +125,7 @@ export default function CommentCard({ comment, index, activeTab, terms, onApprov
     setBusy("approve");
     const ok = await onApprove(comment.id);
     setBusy("");
-    if (ok) settle({ approved: true }, activeTab === "pending");
+    if (ok) settle({ approved: true, rejectedAt: null }, activeTab === "pending");
   };
 
   const handleReject = async () => {
@@ -135,7 +135,7 @@ export default function CommentCard({ comment, index, activeTab, terms, onApprov
     setBusy("");
     if (ok) {
       setReplying(false);
-      settle({ approved: false, adminReply: null }, activeTab === "approved" || activeTab === "unanswered");
+      settle({ approved: false, rejectedAt: new Date().toISOString(), adminReply: null }, activeTab === "approved" || activeTab === "unanswered");
     }
   };
 
@@ -198,7 +198,7 @@ export default function CommentCard({ comment, index, activeTab, terms, onApprov
               </Chip>
             ) : (
               <Chip key="wait" tone="amber" icon={Clock} className="admin-swap">
-                در انتظار تأیید
+                {comment.rejectedAt ? "رد شده" : "در انتظار تأیید"}
               </Chip>
             )}
           </div>
@@ -296,6 +296,10 @@ export default function CommentCard({ comment, index, activeTab, terms, onApprov
             </Chip>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {!isApproved && !comment.rejectedAt && (
+              <button type="button" onClick={handleReject} disabled={!!busy || leaving}
+                className="h-9 cursor-pointer rounded-xl px-3 text-sm font-bold text-red-600 ring-1 ring-red-200 hover:bg-red-50">رد نظر</button>
+            )}
             {!isApproved ? (
               <button
                 type="button"

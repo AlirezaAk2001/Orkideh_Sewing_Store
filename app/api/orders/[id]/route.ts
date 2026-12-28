@@ -25,11 +25,11 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
       );
     }
 
-    // حذف آیتم‌های سفارش
-    await prisma.orderItem.deleteMany({ where: { orderId } });
-
-    // حذف خود سفارش
-    await prisma.order.delete({ where: { id: orderId } });
+    await prisma.$transaction([
+      prisma.orderItem.deleteMany({ where: { orderId } }),
+      prisma.order.delete({ where: { id: orderId, userId, status: "pending" } }),
+      prisma.customerEvent.create({ data: { customerId: userId, action: "cancelled", note: `سفارش شمارهٔ ${orderId}` } }),
+    ]);
 
     // سبد خرید را اینجا پاک نمی‌کنیم: حذف یک محصول از سبد هم این مسیر را صدا می‌زند و بقیهٔ محصولات نباید از بین بروند.
     // هر جا خالی شدن سبد لازم است (مثل صفحهٔ سفارش‌ها)، خودش DELETE /api/cart/clear را صدا می‌زند.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown, List } from "lucide-react";
 import ScrollThumb from "@/app/components/ScrollThumb";
 import AppImage from "@/app/components/AppImage";
@@ -141,13 +141,14 @@ type SelectInputProps = {
   placeholder?: string;
   icon?: React.ElementType;
   options: { value: string | number; label: string; image?: string; icon?: React.ElementType }[];
+  revealOnOpen?: boolean;
   value: string | number;
   onChange: (value: string) => void;
   disabled?: boolean;
   className?: string;
 };
 
-export function SelectInput({ label, hint, error, required, placeholder = "انتخاب کنید", icon: DefaultIcon = List, options, value, onChange, disabled = false, className = "" }: SelectInputProps) {
+export function SelectInput({ label, hint, error, required, placeholder = "انتخاب کنید", icon: DefaultIcon = List, options, value, onChange, disabled = false, className = "", revealOnOpen = false }: SelectInputProps) {
   const id = useId();
   const listId = `${id}-list`;
   const [open, setOpen] = useState(false);
@@ -188,6 +189,11 @@ export function SelectInput({ label, hint, error, required, placeholder = "ان�
     document.addEventListener("pointerdown", outside, true);
     return () => document.removeEventListener("pointerdown", outside, true);
   }, [open]);
+
+  // در نوار فیلترها فقط هنگام باز شدن، در صورت کمبود جا فهرست را در دید قرار بده.
+  useLayoutEffect(() => {
+    if (open && revealOnOpen) listRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [open, revealOnOpen]);
 
   // گزینهٔ فعال (با باز شدن: گزینهٔ انتخاب‌شده، با کیبورد: هرکدام) داخل قاب فهرست می‌آید؛ فقط خود فهرست می‌لغزد، نه صفحه
   useEffect(() => {

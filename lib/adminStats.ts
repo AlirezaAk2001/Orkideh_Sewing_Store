@@ -17,14 +17,15 @@ import {
 
 // شمارش بخش‌ها برای کارت‌های مدیریت (حالت نمونه هم همین‌ها را واقعی نشان می‌دهد)
 export async function getTotals() {
-  const [banners, categories, products, comments, orders] = await Promise.all([
+  const [banners, categories, products, comments, orders, users] = await Promise.all([
     prisma.banner.count(),
     prisma.category.count(),
     prisma.product.count(),
     prisma.comment.count(),
     prisma.order.count(),
+    prisma.user.count({ where: { is_admin: false } }),
   ]);
-  return { banners, categories, products, comments, orders };
+  return { banners, categories, products, comments, orders, users };
 }
 
 export async function getAdminStats(days = 30, now = new Date()) {
@@ -64,7 +65,7 @@ export async function getAdminStats(days = 30, now = new Date()) {
     prisma.category.count(),
     prisma.product.count(),
     prisma.comment.count(),
-    prisma.comment.count({ where: { approved: false } }),
+    prisma.comment.count({ where: { approved: false, rejectedAt: null } }),
     prisma.order.count(),
     prisma.order.count({ where: { status: { in: ACTIVE_ORDER_STATUSES } } }),
     prisma.product.findMany({

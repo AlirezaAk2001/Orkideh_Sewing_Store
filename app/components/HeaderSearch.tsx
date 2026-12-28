@@ -5,6 +5,8 @@ import { createPortal, flushSync } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { pulseDialog } from "@/lib/motion";
+import "./dialog-pulse.css";
 import { ChevronLeft, Clock, PackageSearch, SearchX, X } from "lucide-react";
 import { TrashCan } from "./ActionIcons";
 import AppImage from "./AppImage";
@@ -385,7 +387,9 @@ export default function HeaderSearch({ disabled = false }) {
             className={`sp-layer ${open ? "is-open" : ""}`}
             inert={!open}
             onPointerDown={(e) => {
-              if (e.target === e.currentTarget) closeSearch();
+              if (e.target !== e.currentTarget) return;
+              e.preventDefault();
+              pulseDialog(cardRef.current);
             }}
             onKeyDown={onLayerKeyDown}
           >

@@ -1,5 +1,16 @@
 /* بخش «اعلان‌ها»ی پنل کاربری (NotificationsView.jsx؛ پیشوند nf-). رنگ نوع هر اعلان از --k (lib/notificationKinds.js). حرکت‌ها فقط بدون «کاهش حرکت» */
 
+/* ── چیدمان صفحهٔ اعلان‌ها: سربرگ، کارت اعلان مرورگر و فیلتر ثابت؛ اسکرول فقط روی فهرست اعلان‌ها ── */
+.pf .app:has(.nf-shell) { padding-bottom: 16px; }
+.pf .nf-shell { display: flex; flex-direction: column; height: calc(100dvh - 5rem - 44px); min-height: 420px; }
+.pf .nf-head { flex: none; }
+.pf .nf-scroll { flex: 1; min-height: 0; }
+.pf .nf-scroll-in { padding: 4px 4px 20px; }
+
+@container app (max-width: 820px) {
+  .pf .nf-shell { height: calc(100dvh - 5rem - 110px); }
+}
+
 /* ── کارت اعلان مرورگر ── */
 .pf .nf-push { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; padding: 18px 20px; }
 .pf .nf-push-skel { min-height: 92px; margin-bottom: 18px; }

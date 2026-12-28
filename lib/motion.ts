@@ -7,6 +7,14 @@ export function prefersReducedMotion() {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+// هر کلیک حتی وسط تپش قبلی، انیمیشن را بدون بازسازی محتوای پنجره از نو اجرا می‌کند.
+export function pulseDialog(panel: HTMLElement | null) {
+  if (!panel || prefersReducedMotion()) return;
+  panel.classList.remove("dialog-pulse");
+  void panel.offsetWidth;
+  panel.classList.add("dialog-pulse");
+}
+
 // مقدار behavior برای scrollTo/scrollBy/scrollIntoView: با «کاهش حرکت» اسکرول فوری است
 export function scrollBehavior() {
   return prefersReducedMotion() ? "auto" : "smooth";

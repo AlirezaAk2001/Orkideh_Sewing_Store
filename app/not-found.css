@@ -1,0 +1,352 @@
+/* این برچسب فقط در مرز صفحهٔ پیدا نشد، جای سربرگ و پابرگ عمومی را می‌گیرد. */
+body:has(> main .n4) > :is(header[data-sb-top="page"], footer) { display: none; }
+.n4 {
+  --needle: clamp(72px, 13svh, 119px);
+  --rose: #ce226c;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 20px 22px 32px;
+  color: #331e3b;
+  background: #fff9fb;
+}
+.n4-decor, .n4-light, .n4-dots, .n4-trails, .n4-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.n4-decor { z-index: -1; overflow: hidden; }
+.n4-light {
+  inset: -5%;
+  background:
+    radial-gradient(ellipse 42% 52% at 50% 49%, #ffffffed, transparent),
+    radial-gradient(ellipse 58% 70% at 6% 6%, #ffd9e8, transparent),
+    radial-gradient(ellipse 58% 75% at 91% 87%, #ffe0ee, transparent),
+    radial-gradient(ellipse 45% 55% at 93% 8%, #efe3ff, transparent),
+    radial-gradient(ellipse 42% 60% at 2% 94%, #eddffc, transparent);
+}
+.n4-dots {
+  background: radial-gradient(circle,#db73a34f 1px, transparent 1.4px) center / 25px 25px;
+  mask-image: radial-gradient(ellipse at 50% 45%, transparent 12%, #0009 76%);
+}
+.n4-trails {
+  width: 100%;
+  height: 100%;
+  stroke: #e887b5;
+  stroke-width: 1.6;
+  stroke-dasharray: 6 8;
+  opacity: .48;
+}
+.n4-trails path:nth-child(2) { stroke: #a287e2; }
+.n4-trails path:last-child { opacity: .52; }
+.n4-stars i {
+  position: absolute;
+  width: 15px;
+  aspect-ratio: 1;
+  background: #f186b7;
+  clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+.n4-stars i:nth-child(even) { background: #bc91ed; width: 21px; }
+.n4-stars i:nth-child(3n) { width: 7px; clip-path: circle(); box-shadow: 0 0 9px #ed6bb6; }
+
+/* ابزارها در دو سمت برچسب با فاصلهٔ کافی برای نوسان آویز */
+.n4-prop {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  translate: -50% -50%;
+  rotate: var(--r);
+}
+.n4-prop-0 { --x: min(22%, 50% - 402px); --y: 24%; --w: clamp(74px, 8.5vw, 144px); --r: -18deg; --depth: 1; }
+.n4-prop-1 { --x: 10%; --y: 54%; --w: clamp(44px, 4.7vw, 84px); --r: 39deg; --depth: -.65; }
+.n4-prop-2 { --x: min(23%, 50% - 389px); --y: 78%; --w: clamp(112px, 11vw, 188px); --r: -32deg; --depth: 1.16; }
+.n4-prop-3 { --x: 78%; --y: 24%; --w: clamp(72px, 7.3vw, 126px); --r: 23deg; --depth: -.8; }
+.n4-prop-4 { --x: 89%; --y: 48%; --w: clamp(55px, 6vw, 104px); --r: -25deg; --depth: 1.2; }
+.n4-prop-5 { --x: max(77%, 50% + 393px); --y: 76%; --w: clamp(122px, 12vw, 204px); --r: 14deg; --depth: .7; }
+
+/* نقطهٔ اتصال به چشم سوزن، مبدأ دوران تمام آویز است. */
+.n4-rig { width: min(100%, 538px); min-width: 0; padding-top: var(--needle); }
+.n4-pendulum { position: relative; transform-origin: 50% calc(23px - var(--needle)); }
+.n4-suspension { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.n4-suspension svg { position: absolute; left: 50%; translate: -50% 0; overflow: visible; }
+.n4-needle { bottom: calc(100% - 23px); height: var(--needle); width: auto; filter: drop-shadow(2px 3px 2px #703a6030); }
+.n4-cord { width: 90px; bottom: calc(100% - 23px + var(--needle)); height: max(360px, 70svh); }
+.n4-eyelet { top: 5px; width: 36px; filter: drop-shadow(1px 2px 1.5px #8f4e5336); }
+.n4-fall { transform-origin: 50% 44%; }
+.n4-card {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  padding: 60px 42px 42px;
+  border-radius: 35px;
+  background:
+    repeating-linear-gradient(45deg, #ae638808 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, #bb659006 0 1px, transparent 1px 4px),
+    linear-gradient(145deg, #fffdfb, #fffafd 70%, #fff6f9);
+  box-shadow:
+    inset 0 2px 4px white, inset 0 -3px 6px #dba3c01c,
+    0 1px 0 1px #e9cbdc, 0 4px 0 #f7ebef,
+    0 7px 8px -4px #71395826, 0 27px 48px -23px #9a3e6645;
+}
+.n4-card::before, .n4-card::after, .n4-binding { content: ""; position: absolute; pointer-events: none; z-index: -1; }
+.n4-card::before {
+  inset: 12px;
+  border: 1.5px dashed #efacc5;
+  border-radius: 25px;
+  filter: drop-shadow(0 1px 0 white);
+}
+.n4-card::after { inset: 17px; border: 1px dashed #f4cdda; border-radius: 21px; }
+.n4-binding {
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  box-shadow: 0 16px 36px -12px #9b417422;
+  background: linear-gradient(100deg,#e3287f,#f982aa 46%,#df4595 76%,#b83397) top / 100% 7px no-repeat;
+}
+.n4-binding::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, transparent 25%, #ffffffbf 50%, transparent 75%);
+  transform: translateX(-100%);
+}
+.n4-code {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  direction: ltr;
+  gap: 2%;
+  margin: 0 auto;
+}
+.n4-numbers { display: block; width: min(60%, 31svh); filter: drop-shadow(0 6px 4px #97125721); }
+.n4-orki {
+  display: block;
+  position: relative;
+  width: min(22%, 11.5svh);
+  aspect-ratio: 1;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 5px 5px #a531671a);
+}
+.n4-orki > svg { width: 100%; height: 100%; position: absolute; inset: 0; overflow: visible; }
+.n4-orki .oa-mark-face { scale: 1.21; }
+.n4-orki .oa-smile, .n4-orki .oa-gasp { opacity: 0; }
+.n4-orki .oa-mark-eyes { translate: 0 1px; }
+.n4-orki:hover .oa-frown, .n4-card:has(.n4-home:is(:hover, :focus-visible, :active)) .oa-lost { opacity: 0; }
+.n4-orki:hover .oa-gasp, .n4-card:has(.n4-home:is(:hover, :focus-visible, :active)) .oa-smile { opacity: 1; }
+.n4-card:has(.n4-home:is(:hover, :focus-visible, :active)) .oa-mark-eyes { translate: 0 0; }
+.n4-title { margin: 16px 0 7px; font-size: clamp(20px, 1.9vw, 27px); font-weight: 900; line-height: 1.55; }
+.n4-text { color: #716078; font-size: 15px; line-height: 1.9; text-wrap: pretty; }
+.n4-actions { display: flex; justify-content: center; gap: 12px; margin-top: 25px; }
+.n4-btn { display: grid; text-decoration: none; border-radius: 14px; touch-action: manipulation; }
+.n4-btn span {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 10px 20px;
+  color: #c21868;
+  background: white;
+  border: 1px solid #efaccb;
+  border-radius: 14px;
+  box-shadow: 0 3px 9px #a1145f08;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.n4-home span {
+  background: linear-gradient(120deg, #db317e, #bb125f);
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 7px 17px -5px #c00b6361;
+}
+.n4-home span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(107deg, transparent 24%, #fff6, transparent 76%);
+  transform: translateX(-100%);
+}
+.n4-btn:focus-visible { outline: 3px solid #9637b5; outline-offset: 3px; }
+.n4-products:is(:hover, :focus-visible) span { background-color: #fff1f6; border-color: var(--rose); }
+.n4-home:is(:hover, :focus-visible) span { box-shadow: 0 10px 22px -6px #bf156975; }
+.n4-foot { margin-top: 32px; color: #994169; font-size: 14px; font-weight: 650; display: flex; align-items: center; justify-content: center; gap: 13px; }
+.n4-foot::before, .n4-foot::after { content: ""; width: 30px; border-top: 1px dashed #cc8eac; }
+
+/* برای تلفن، فقط دو ابزار دو سوی نخ باقی می‌ماند. */
+@media (max-width: 1170px) {
+  .n4-prop-0, .n4-prop-2 { --x: 15%; }
+  .n4-prop-3, .n4-prop-5 { --x: 85%; }
+  .n4-prop-1 { --x: 6%; }
+  .n4-prop-4 { --x: 94%; }
+}
+@media (max-width: 1030px) {
+  .n4-prop-1, .n4-prop-4 { display: none; }
+  .n4-prop-0, .n4-prop-2 { --x: 11%; }
+  .n4-prop-3, .n4-prop-5 { --x: 89%; }
+  .n4-prop-5 { --w: 100px; }
+}
+@media (max-width: 840px) {
+  .n4 { padding: 22px 16px 75px; --needle: clamp(66px, 12svh, 106px); }
+  .n4-prop-2, .n4-prop-5 { display: none; }
+  .n4-prop-0, .n4-prop-3 { --y: 13%; --w: clamp(44px, 13vw, 70px); }
+  .n4-prop-0 { --x: 18%; }
+  .n4-prop-3 { --x: 82%; }
+  .n4 .sew-unwind { display: none; }
+}
+@media (max-width: 575px) {
+  .n4-card { padding: 53px 25px 29px; border-radius: 28px; }
+  .n4-card::before { inset: 9px; border-radius: 21px; }
+  .n4-card::after { inset: 13px; border-radius: 17px; }
+  .n4-code { gap: 0; }
+  .n4-orki { width: 26%; }
+  .n4-numbers { width: 68%; }
+  .n4-text { font-size: .85rem; }
+  .n4-actions { flex-direction: column; gap: 10px; margin-top: 18px; }
+  .n4-btn span { min-height: 45px; font-size: 14px; }
+  .n4-foot { margin-top: 23px; font-size: .78rem; }
+  .n4-foot::before, .n4-foot::after { width: 20px; }
+}
+@media (max-height: 670px) and (max-width: 840px) {
+  .n4 { --needle: 69px; padding-block: 12px 50px; }
+  .n4-card { padding-block: 46px 28px; }
+  .n4-title { margin-top: 9px; font-size: 20px; }
+  .n4-text { font-size: 13px; line-height: 1.7; }
+  .n4-numbers { max-height: 83px; }
+  .n4-actions { margin-top: 15px; }
+  .n4-foot { margin-top: 21px; }
+  .n4-prop-0, .n4-prop-3 { --y: 10%; --w: 44px; }
+}
+@media (min-width: 841px) and (max-height: 670px) {
+  .n4 { --needle: 84px; padding-block: 18px; }
+  .n4-card { padding-block: 51px 35px; }
+  .n4-title { margin-top: 10px; }
+  .n4-actions { margin-top: 18px; }
+  .n4-foot { margin-top: 24px; }
+  .n4-numbers { width: 52%; }
+  .n4-prop-0, .n4-prop-3 { --y: 21%; }
+  .n4-prop-5 { --y: 74%; }
+}
+@media (max-height: 510px) and (min-width: 510px) {
+  .n4 { --needle: 49px; padding-block: 6px; }
+  .n4-card { padding-block: 42px 25px; }
+  .n4-code { height: 58px; }
+  .n4-numbers { height: 58px; width: auto; }
+  .n4-orki { width: 49px; }
+  .n4-title { font-size: 19px; margin-block: 6px 3px; }
+  .n4-text { font-size: 13px; line-height: 1.6; }
+  .n4-actions { flex-direction: row; margin-top: 8px; }
+  .n4-btn span { min-height: 42px; padding-block: 6px; }
+  .n4-foot { margin-top: 12px; }
+  .n4-prop { display: none; }
+}
+@media (max-height: 510px) and (min-width: 510px) and (max-width: 745px) {
+  .n4-rig { width: max(378px, 100% - 146px); }
+  .n4-card { padding-inline: 24px; }
+  .n4-btn span { font-size: 13px; padding-inline: 12px; }
+}
+@media (max-height: 350px) and (min-width: 510px) {
+  .n4-foot { display: none; }
+}
+@media (max-width: 365px) {
+  .n4-foot::before, .n4-foot::after { display: none; }
+  .n4-title { font-size: 18px; }
+}
+@media (max-width: 840px) and (max-height: 780px) {
+  body:has(.n4) .oa-greet { display: none; }
+}
+
+/* تاب از نقطهٔ اتصال می‌آید و هنگام تعامل به‌تدریج به صفر می‌رسد. */
+@property --n4-amplitude { syntax: "<number>"; initial-value: 1; inherits: false; }
+@media (prefers-reduced-motion: no-preference) {
+  .n4-fall { animation: n4-fall .53s cubic-bezier(.44,.07,.45,1) both; }
+  .n4-draw { stroke-dasharray: 1; animation: n4-draw .39s ease-out .33s backwards; }
+  .n4-ply { animation: n4-in .18s ease-out .62s backwards; }
+  .n4-loop { animation-delay: .68s; animation-duration: .3s; }
+  .n4-glint { animation: n4-glint 5s ease-in-out .62s infinite; }
+  .n4-eyelet { animation: n4-in .18s ease-out .86s backwards; }
+  .n4-drop { animation: n4-drop .78s cubic-bezier(.33,.05,.22,1) .93s both; }
+  .n4-card { animation: n4-card-in .44s ease-out .86s backwards; }
+  .n4-card:focus-within { opacity: 1 !important; }
+  .n4-code, .n4-title, .n4-text, .n4-foot { animation: n4-enter .41s ease-out backwards; }
+  .n4-code { animation-delay: .94s; }
+  .n4-title { animation-delay: 1s; }
+  .n4-text { animation-delay: 1.08s; }
+  .n4-foot { animation-delay: 1.3s; }
+  .n4-sew { animation-delay: 1.13s; animation-duration: .88s; }
+  .n4-cross { animation-delay: 1.45s; animation-duration: .43s; }
+  .n4-polish { animation: n4-polish .59s ease-in-out 1.9s; }
+  .n4-pendulum {
+    animation: n4-swing 6.8s ease-in-out 1.62s infinite;
+    transition: --n4-amplitude .55s ease;
+  }
+  .n4-pendulum:has(.n4-card:is(:hover, :focus-within, :active)) { --n4-amplitude: 0; }
+  .n4-binding { animation: n4-shadow 6.8s ease-in-out 1.62s infinite; }
+  .n4-card:is(:hover, :focus-within) .n4-binding { animation-play-state: paused; }
+  .n4-binding::before { animation: n4-silk 14s ease-in-out 3s infinite; }
+  .n4-orki .oa-mark-eyes { animation: oa-blink 4.6s infinite, n4-look 5.7s ease-in-out infinite; }
+  .n4-orki .oa-lost, .n4-orki .oa-smile { transition: opacity .2s ease; }
+  .n4-card:has(.n4-home:is(:hover, :focus-visible, :active)) .oa-mark-eyes { animation: oa-blink 4.6s infinite; }
+  .n4-card:has(.n4-home:is(:hover, :focus-visible, :active)) .n4-orki { animation: n4-happy .56s ease-out; }
+  .n4-btn span { transition: box-shadow .22s, background-color .22s, border-color .22s, transform .2s ease; }
+  .n4-home:is(:hover, :focus-visible) span::before { transform: translateX(100%); transition: transform .72s ease-in-out; }
+  .n4-home:is(:hover, :focus-visible) svg { animation: n4-shop .55s ease; }
+  .n4-products:is(:hover, :focus-visible) svg { animation: n4-box .65s ease; }
+  .n4-btn:active span { transform: scale(.97); }
+  .n4-light { animation: n4-halo 16s ease-in-out infinite alternate; }
+  .n4-trails path { animation: n4-seams 34s linear infinite; }
+  .n4-trails path:nth-child(2) { animation-direction: reverse; }
+  .n4-stars i { animation: n4-spark 4.5s ease-in-out infinite; }
+  .n4-prop, .n4-trails, .n4-stars {
+    transform: translate(calc(var(--dx, 0px) * var(--depth, -.38)),calc(var(--dy, 0px) * var(--depth, -.38)));
+    transition: transform .8s cubic-bezier(.19,.62,.22,1);
+  }
+  .n4-prop { animation: n4-in .75s ease-out .35s backwards; }
+  .n4-prop-2 .sew-float, .n4-prop-3 .sew-float { animation-delay: -5.8s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .n4-btn:hover:not(:active) span { transform: translateY(-2px); }
+}
+@keyframes n4-fall {
+  0% { transform: translateY(-65svh) rotate(-350deg); }
+  76% { transform: translateY(3px) rotate(7deg); }
+  100% { transform: none; }
+}
+@keyframes n4-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes n4-in { from { opacity: 0; } }
+@keyframes n4-glint { 0% { transform: translateY(0); } 18%,100% { transform: translateY(153px); } }
+@keyframes n4-drop {
+  0% { transform: translateY(max(-42px, -5svh)); }
+  57% { transform: translateY(7px); }
+  80% { transform: translateY(-2px); }
+  100% { transform: none; }
+}
+@keyframes n4-card-in { from { opacity: 0; transform: scale(.96); transform-origin: 50% 23px; } }
+@keyframes n4-enter { from { opacity: 0; transform: translateY(7px); } }
+@keyframes n4-swing {
+  0%, 50%, 100% { rotate: 0deg; }
+  25% { rotate: calc(1.05deg * var(--n4-amplitude)); }
+  75% { rotate: calc(-1.05deg * var(--n4-amplitude)); }
+}
+@keyframes n4-shadow {
+  25% { box-shadow: 8px 18px 34px -12px #9b417429; }
+  75% { box-shadow: -8px 18px 34px -12px #98477226; }
+}
+@keyframes n4-happy { 45% { transform: translateY(-6px) rotate(6deg); } }
+@keyframes n4-look { 0%,35%,100% { translate: 0 1px; } 60%,77% { translate: 1px .2px; } }
+@keyframes n4-polish { to { transform: translateX(560px); } }
+@keyframes n4-silk { 20%,100% { transform: translateX(100%); } }
+@keyframes n4-shop { 30% { transform: translateY(-4px) rotate(4deg); } 62% { transform: scale(1.08,.87); } }
+@keyframes n4-box { 33% { transform: rotate(-15deg); } 65% { transform: translateY(-2px) rotate(12deg); } }
+@keyframes n4-halo { to { transform: translate(2%,3%) scale(1.07); } }
+@keyframes n4-spark { 0%,100% { opacity: .3; transform: scale(.65); } 45% { opacity: .95; transform: scale(1); } }
+@keyframes n4-seams { to { stroke-dashoffset: -224; } }

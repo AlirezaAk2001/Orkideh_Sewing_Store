@@ -30,6 +30,7 @@ const SIZES = {
 
 // plain = بدون هاشور (کارت وضعیت سفارش‌ها)؛ بقیه هاشور مورب متحرک دارند (استایل در globals.css).
 // shine = هر چند ثانیه یک برق نرم روی بخش پر؛ برای همهٔ نوارهای دارای shine هم‌زمان است (useShineClock)
+// calm = بدون برق، حتی هنگام هاور یا فوکوس (نوارهای هاشوردارِ «پرفروش‌ترین کالاها» و «کالاهای رو به اتمام» که فقط هاشور متحرک دارند)
 type ValueBarProps = {
   value: number;
   number?: number;
@@ -41,11 +42,12 @@ type ValueBarProps = {
   delay?: number;
   plain?: boolean;
   shine?: boolean;
+  calm?: boolean;
   label: string;
   className?: string;
 };
 
-export default function ValueBar({ value, number = value, suffix = "٪", text, tone = "brand", color, size = "md", delay = 0, plain = false, shine = false, label, className = "" }: ValueBarProps) {
+export default function ValueBar({ value, number = value, suffix = "٪", text, tone = "brand", color, size = "md", delay = 0, plain = false, shine = false, calm = false, label, className = "" }: ValueBarProps) {
   const t = TONES[tone] ?? TONES.brand;
   const [ref, shown] = useReveal();
   useShineClock(shine);
@@ -66,6 +68,7 @@ export default function ValueBar({ value, number = value, suffix = "٪", text, t
       data-in={shown ? "" : undefined}
       data-plain={plain ? "" : undefined}
       data-shine={shine ? "" : undefined}
+      data-calm={calm ? "" : undefined}
       className={`vbar relative isolate overflow-hidden rounded-full bg-gray-100 ${SIZES[size]} ${className}`}
       style={{ "--p": shown ? p : 0, "--pb-c": color ?? t.c, "--pb-ma": color ? undefined : t.ma, "--pb-mb": color ? undefined : t.mb, "--pb-ink": color ? undefined : t.ink, "--pb-sa": color ? undefined : t.sa, "--d": `${delay}ms` }}
     >

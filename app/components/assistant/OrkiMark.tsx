@@ -54,7 +54,14 @@ export default function OrkiMark({ size = 40, mood = "idle", className = "" }: {
           <ellipse cx="28.7" cy="30.8" rx="1.45" ry="1.95" fill="#4a044e" />
           <ellipse cx="35.3" cy="30.8" rx="1.45" ry="1.95" fill="#4a044e" />
         </g>
-        <path d="M29.2 34.9Q32 37.5 34.8 34.9" fill="none" stroke="#4a044e" strokeWidth="1.35" strokeLinecap="round" />
+        {mood === "lost" && (
+          <g className="oa-lost" fill="none" stroke="#4a044e" strokeLinecap="round">
+            <path d="M26.6 28.1L29.3 27M34.7 27L37.4 28.1" />
+            <path className="oa-frown" d="M30 36.2Q32 34.4 34 36.2" strokeWidth="1.25" />
+            <ellipse className="oa-gasp" cx="32" cy="35.5" rx="1.1" ry="1.55" fill="#4a044e" />
+          </g>
+        )}
+        <path className="oa-smile" d="M29.2 34.9Q32 37.5 34.8 34.9" fill="none" stroke="#4a044e" strokeWidth="1.35" strokeLinecap="round" />
         <circle cx="26.4" cy="34.2" r="1.35" fill="#f9a8d4" opacity="0.85" />
         <circle cx="37.6" cy="34.2" r="1.35" fill="#f9a8d4" opacity="0.85" />
       </g>

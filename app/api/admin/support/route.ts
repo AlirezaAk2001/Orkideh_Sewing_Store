@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { customerSelect, shapeAdminChat, unreadCounts } from "@/lib/assistant/admin";
+import { REVIEW_RELEASED, REVIEW_REPLY } from "@/lib/assistant/config";
 import { engineInfo } from "@/lib/assistant/engine";
+import { adoptReviewChats } from "@/lib/customers/accessNotices";
 
 const LIMIT = 100;
 
@@ -13,6 +15,27 @@ const WHERE = {
   all: {},
 };
 
+const loadChats = (filter: string) =>
+  prisma.supportChat.findMany({
+    where: WHERE[filter],
+    orderBy: { lastMessageAt: "desc" },
+    take: LIMIT,
+    include: {
+      User: { select: customerSelect },
+      Messages: {
+        where: {
+          role: { not: "event" },
+          NOT: [
+            { role: "assistant", content: { startsWith: REVIEW_REPLY } },
+            { role: "assistant", content: REVIEW_RELEASED },
+          ],
+        },
+        orderBy: { id: "desc" }, take: 1,
+      },
+      _count: { select: { Messages: true } },
+    },
+  });
+
 // فهرست گفتگوهای ویجت اُرکی برای پنل (فقط ادمین): جدیدترین پیام اول، با آمار بالای صفحه و شمار هر فیلتر
 export async function GET(req: Request) {
   try {
@@ -21,17 +44,8 @@ export async function GET(req: Request) {
     const filter = WHERE[new URL(req.url).searchParams.get("filter")] ? new URL(req.url).searchParams.get("filter") : "live";
 
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const [chats, live, waiting, disliked, all, today, likes, dislikes] = await Promise.all([
-      prisma.supportChat.findMany({
-        where: WHERE[filter],
-        orderBy: { lastMessageAt: "desc" },
-        take: LIMIT,
-        include: {
-          User: { select: customerSelect },
-          Messages: { where: { role: { not: "event" } }, orderBy: { id: "desc" }, take: 1 },
-          _count: { select: { Messages: true } },
-        },
-      }),
+    let [chats, live, waiting, disliked, all, today, likes, dislikes] = await Promise.all([
+      loadChats(filter),
       prisma.supportChat.count({ where: WHERE.live }),
       prisma.supportChat.count({ where: { status: "waiting", closedAt: null } }),
       prisma.supportChat.count({ where: WHERE.disliked }),
@@ -40,6 +54,9 @@ export async function GET(req: Request) {
       prisma.supportMessage.count({ where: { role: "assistant", feedback: 1 } }),
       prisma.supportMessage.count({ where: { role: "assistant", feedback: -1 } }),
     ]);
+    // گفتگوی درخواست رفع مسدودی که حسابش دیگر مسدود نیست به نام کاربر نمایش داده می‌شود
+    const guestIds = chats.filter((c) => !c.userId).map((c) => c.id);
+    if (guestIds.length && await adoptReviewChats(guestIds)) chats = await loadChats(filter);
     const unread = await unreadCounts(chats.map((c) => c.id));
     // پرسش‌های بی‌جواب اُرکی (برای نشان دکمهٔ «پاسخ‌های آماده»)؛ پیش از اجرای migration ستونش نیست و صفر می‌ماند
     const unanswered = await prisma.supportMessage.count({ where: { role: "user", unanswered: true } }).catch(() => 0);

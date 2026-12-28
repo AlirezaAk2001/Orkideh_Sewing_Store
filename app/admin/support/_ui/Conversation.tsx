@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import toast from "react-hot-toast";
-import { ArrowRight, BookOpenText, Bot, Info, Package, Send, Store, ThumbsDown, ThumbsUp, UserRound } from "lucide-react";
+import { ArrowRight, BookOpenText, Bot, Info, Package, Send, Store, ThumbsDown, ThumbsUp, UserRound, X } from "lucide-react";
 import Avatar from "@/app/components/Avatar";
 import ScrollArea from "@/app/components/ScrollArea";
 import { tip } from "@/lib/tip";
@@ -21,6 +21,7 @@ export default function Conversation({ id, onChange, onBack }) {
   const [messages, setMessages] = useState(null);
   const [sending, setSending] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [closing, setClosing] = useState(false);
   const scrollRef = useRef(null);
   const stick = useRef(true);
   const lastId = useRef(0);
@@ -90,6 +91,24 @@ export default function Conversation({ id, onChange, onBack }) {
       toast.error(error.message);
     } finally {
       setEnding(false);
+    }
+  };
+
+  const close = async () => {
+    if (closing) return;
+    if (!window.confirm("این گفتگو بسته شود؟ بعد از بستن، پاسخ تازه‌ای به مشتری نمی‌رسد و پیام تازهٔ او گفتگوی جدیدی می‌سازد.")) return;
+    setClosing(true);
+    try {
+      const data = await api(`/api/admin/support/${id}`, { method: "PATCH", body: { action: "close" } });
+      stick.current = true;
+      setChat(data.chat);
+      take(data.messages);
+      onChange(data.chat);
+      toast.success("گفتگو بسته شد.");
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setClosing(false);
     }
   };
 
@@ -172,9 +191,9 @@ export default function Conversation({ id, onChange, onBack }) {
       </ScrollArea>
 
       {chat?.closed ? (
-        <p className="asp-closed px-4 py-3 text-center text-[13px] leading-7 text-gray-500">مشتری این گفتگو را بسته و گفتگوی تازه‌ای شروع کرده است؛ پاسخ به آن دیگر به دستش نمی‌رسد.</p>
+        <p className="asp-closed px-4 py-3 text-center text-[13px] leading-7 text-gray-500">این گفتگو بسته شده است؛ پاسخ تازه‌ای به مشتری نمی‌رسد و پیام تازهٔ او گفتگوی جدیدی می‌سازد.</p>
       ) : (
-        <ReplyBox busy={sending || !chat} hint={chat?.status === "seller" ? null : "با اولین پاسخ شما اُرکی کنار می‌رود و گفتگو دست شما می‌افتد."} onSend={reply} />
+        <ReplyBox busy={sending || !chat} closing={closing} hint={chat?.status === "seller" ? null : "با اولین پاسخ شما اُرکی کنار می‌رود و گفتگو دست شما می‌افتد."} onSend={reply} onClose={close} />
       )}
     </section>
   );
@@ -191,6 +210,15 @@ export function Face({ chat, size }) {
 }
 
 function Line({ m, chat }) {
+  if (m.role === "event" && m.reviewCustomerId) {
+    return <li className="mx-auto my-2 grid justify-items-center gap-2 rounded-2xl border border-brand-100 bg-brand-50 p-3 text-center text-sm text-brand-900">
+      <strong>درخواست رفع مسدودی از طریق اُرکی</strong>
+      <span className="text-xs text-gray-700">هویت فرستنده هنگام ثبت درخواست تأیید نشده است.</span>
+      <Link href={"/admin/users/" + m.reviewCustomerId} className="rounded-full bg-white px-4 py-1.5 font-bold text-brand-700 shadow-sm hover:underline">
+        بررسی حساب در مدیریت کاربران
+      </Link>
+    </li>;
+  }
   if (m.role === "event") {
     const Icon = EVENT_ICONS[m.content] ?? Info;
     return (
@@ -246,8 +274,8 @@ function Line({ m, chat }) {
   );
 }
 
-// کادر پاسخ فروشنده: Enter می‌فرستد و Shift+Enter خط تازه است
-function ReplyBox({ busy, hint, onSend }) {
+// کادر پاسخ فروشنده: Enter می‌فرستد و Shift+Enter خط تازه است؛ «بستن چت» گفتگو را می‌بندد
+function ReplyBox({ busy, closing, hint, onSend, onClose }) {
   const [text, setText] = useState("");
   const ref = useRef(null);
   const clean = text.trim();
@@ -296,6 +324,16 @@ function ReplyBox({ busy, hint, onSend }) {
         >
           <Send className="h-4 w-4 -scale-x-100" aria-hidden="true" />
           ارسال پاسخ
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={busy || closing}
+          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 text-sm font-bold text-gray-700 shadow-sm ring-1 ring-gray-200 hover:bg-gray-50 disabled:opacity-60"
+          {...tip("گفتگو بسته می‌شود و از فهرست گفتگوهای در جریان خارج می‌شود", "bottom")}
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+          {closing ? "در حال بستن…" : "بستن چت"}
         </button>
       </div>
       {hint && <p className="mt-1.5 px-1 text-[11.5px] text-gray-500">{hint}</p>}

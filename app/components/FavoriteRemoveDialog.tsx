@@ -1,6 +1,6 @@
 "use client";
 
-import Dialog from "@mui/material/Dialog";
+import PulseDialog from "./PulseDialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogContentText from "@mui/material/DialogContentText";
@@ -13,7 +13,7 @@ import { mdiHeartMinusOutline, mdiCloseCircleOutline, mdiDeleteCircleOutline } f
 // MUI Dialog سنگین است؛ FavoriteButton آن را با next/dynamic و فقط بعد از اولین نیاز بار می‌کند، پس کارت‌های فهرست سبک می‌مانند
 export default function FavoriteRemoveDialog({ open, name, onClose, onConfirm }: { open: boolean; name: string; onClose: () => void; onConfirm: () => void }) {
   return (
-    <Dialog open={open} onClose={onClose} dir="rtl" PaperProps={{ sx: { borderRadius: "12px" } }}>
+    <PulseDialog open={open} dir="rtl" PaperProps={{ sx: { borderRadius: "12px" } }}>
       <DialogTitle
         sx={{
           fontFamily: "Vazirmatn, sans-serif",
@@ -46,6 +46,6 @@ export default function FavoriteRemoveDialog({ open, name, onClose, onConfirm }:
           بله، حذف کن
         </Button>
       </DialogActions>
-    </Dialog>
+    </PulseDialog>
   );
 }

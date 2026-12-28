@@ -177,7 +177,8 @@ export default function PasswordCard({ i, className = "" }) {
               قدرت رمز عبور: {level ? label : "خالی"}
             </span>
 
-            <ul className="mt-4 grid gap-x-4 gap-y-2 @lg:grid-cols-2">
+            <p className="mt-4 text-xs font-semibold text-gray-700">شرایط رمز عبور تازه</p>
+            <ul className="mt-2.5 grid gap-x-4 gap-y-2 @lg:grid-cols-2">
               {rules.map((r) => (
                 <Rule key={r.id} ok={r.ok}>
                   {r.label}

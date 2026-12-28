@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { limitByIp, tooManyRequests } from "@/lib/rateLimit";
-import { issueToken } from "@/lib/session";
+import { startSession, deniedLogin } from "@/lib/session";
+import { isBlocked } from "@/lib/customerStatus";
+import { activeLoginLock, lockedResponse } from "@/lib/customers/loginLock";
 import { avatarFields, isGoogleImage } from "@/lib/avatar";
 
 export async function POST(req: Request) {
@@ -47,6 +49,10 @@ export async function POST(req: Request) {
       where: { email: { equals: email, mode: "insensitive" } },
     });
 
+    if (user && isBlocked(user)) {
+      const lock = await activeLoginLock(user);
+      return lock ? lockedResponse(lock) : deniedLogin();
+    }
     if (!user) {
       user = await prisma.user.create({
         data: {
@@ -54,6 +60,7 @@ export async function POST(req: Request) {
           email,
           username: email.split("@")[0] + "_" + Date.now(),
           password_hash: "",
+          signupMethod: "google",
           googleImageUrl: picture,
           is_verified: true,
         },
@@ -67,7 +74,9 @@ export async function POST(req: Request) {
     }
 
     // ساخت JWT
-    const { token } = issueToken(user);
+    const session = await startSession(req, user, "google");
+    if (!session) return deniedLogin();
+    const { token } = session;
 
     return NextResponse.json({
       token,
@@ -84,6 +93,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("Google callback error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "ورود با گوگل انجام نشد." }, { status: 500 });
   }
 }

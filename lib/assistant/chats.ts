@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
-import { GUEST_KEY_PATTERN, STATUS, canHandoff } from "@/lib/assistant/config";
+import { GUEST_KEY_PATTERN, REVIEW_RELEASED, STATUS, canHandoff } from "@/lib/assistant/config";
 import { aiReady } from "@/lib/assistant/engine";
 import { notifySeller } from "@/lib/assistant/notifySeller";
 
@@ -33,8 +33,16 @@ const ownerWhere = (identity: ChatIdentity) => (identity.user ? { userId: identi
 export async function currentChat(identity: ChatIdentity, { create = false } = {}) {
   let chat = await prisma.supportChat.findFirst({ where: { ...ownerWhere(identity), closedAt: null }, orderBy: { id: "desc" } });
   if (!chat && identity.user && identity.guestKey) {
-    const guestChat = await prisma.supportChat.findFirst({ where: { guestKey: identity.guestKey, userId: null, closedAt: null }, orderBy: { id: "desc" } });
-    if (guestChat) chat = await prisma.supportChat.update({ where: { id: guestChat.id }, data: { userId: identity.user.id, guestKey: null } });
+    // پیام بررسی ورود روی مرورگر مشترک نباید به حساب دیگری نسبت داده شود.
+    const guest = {
+      guestKey: identity.guestKey, userId: null, closedAt: null,
+      Messages: { none: {
+        role: "event", content: { startsWith: "login_review:" },
+        NOT: { content: { startsWith: "login_review:" + identity.user.id + ":" } },
+      } },
+    };
+    const guestChat = await prisma.supportChat.findFirst({ where: guest, orderBy: { id: "desc" } });
+    if (guestChat) chat = await prisma.supportChat.update({ where: { id: guestChat.id, ...guest }, data: { userId: identity.user.id, guestKey: null } });
   }
   if (!chat && create) {
     chat = await prisma.supportChat.create({ data: identity.user ? { userId: identity.user.id } : { guestKey: identity.guestKey } });
@@ -55,7 +63,7 @@ export const shapeChat = (chat: Chat | null) =>
 export const shapeMessage = (m: import("@prisma/client").SupportMessage) => ({
   id: m.id,
   role: m.role,
-  content: m.content,
+  content: m.role === "event" && m.content.startsWith("login_review") ? "login_review" : m.content,
   products: Array.isArray(m.products) ? m.products : null,
   feedback: m.feedback ?? null,
   ...(m.unanswered ? { unanswered: true } : null),
@@ -82,13 +90,21 @@ export async function recordOutcome(chat: Chat, userMessageId: number, unanswere
 }
 
 // پیام‌های گفتگو به ترتیب زمان؛ after: فقط پیام‌های بعد از این شناسه (برای سرزدن‌های دوره‌ای)
-export async function listMessages(chatId: number, { after = 0, limit = HISTORY_LIMIT } = {}) {
+export async function listMessages(chatId: number, { after = 0, limit = HISTORY_LIMIT, adminView = false } = {}) {
   const rows = await prisma.supportMessage.findMany({
-    where: { chatId, ...(after ? { id: { gt: after } } : null) },
+    where: {
+      chatId,
+      ...(after ? { id: { gt: after } } : null),
+      NOT: { role: "assistant", content: REVIEW_RELEASED },
+    },
     orderBy: { id: "desc" },
     take: limit,
   });
-  return rows.reverse().map(shapeMessage);
+  return rows.reverse().map(m => {
+    const message = shapeMessage(m);
+    const review = adminView && m.role === "event" && /^login_review:(\d+):\d+$/.exec(m.content);
+    return review ? { ...message, reviewCustomerId: Number(review[1]) } : message;
+  });
 }
 
 // یک پیام تازه و به‌روز کردن زمان آخرین پیام گفتگو

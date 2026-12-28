@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { blockedMessage, isBlocked } from "./customerStatus";
 
 /**
  * بررسی مرکزی توکن برای routeهای API (فقط سمت سرور).
@@ -48,12 +49,12 @@ export async function requireUser(req: Request): Promise<AuthResult> {
   }
 
   // فقط توکن‌هایی که با id عددی کاربر ساخته شده‌اند پذیرفته می‌شوند
-  if (!Number.isInteger(decoded?.id)) {
+  if (!Number.isInteger(decoded?.id) || typeof decoded.sid !== "string" || !Number.isInteger(decoded.version)) {
     return fail("توکن نامعتبر یا منقضی شده", 401);
   }
 
   try {
-    const user = await prisma.user.findUnique({
+    const record = await prisma.user.findUnique({
       where: { id: decoded.id },
       select: {
         id: true,
@@ -65,9 +66,14 @@ export async function requireUser(req: Request): Promise<AuthResult> {
         created_at: true, // «عضویت از» در تنظیمات پنل کاربری
         profileImageUrl: true, // آواتار (lib/avatar.ts)؛ مصرف‌کننده‌ها آن را با avatarFields به مقدار نمایشی تبدیل می‌کنند
         googleImageUrl: true,
+        blockedAt: true, blockedUntil: true, sessionVersion: true,
+        sessions: { where: { id: decoded.sid, expiresAt: { gt: new Date() } }, select: { id: true } },
       },
     });
-    if (!user) return fail("توکن نامعتبر یا منقضی شده", 401);
+    if (!record) return fail("توکن نامعتبر یا منقضی شده", 401);
+    const { blockedAt, blockedUntil, sessionVersion, sessions, ...user } = record;
+    if (isBlocked({ blockedAt, blockedUntil })) return fail(blockedMessage, 401);
+    if (!sessions.length || sessionVersion !== decoded.version) return fail("توکن نامعتبر یا منقضی شده", 401);
     return { user, claims: decoded };
   } catch (error) {
     console.error("خطا در بررسی کاربر توکن:", error.message);

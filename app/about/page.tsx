@@ -10,6 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 import Reveal from "@/app/components/product/Reveal";
 import CopyButton from "./CopyButton";
 import StoreMap from "./StoreMap";
+import StoreTag from "./StoreTag";
 import "./about.css";
 
 export const metadata = pageMetadata({
@@ -25,17 +26,15 @@ async function loadStats() {
   try {
     const [products, categories, brands] = await Promise.all([prisma.product.count(), listCategories(), listBrandSummaries()]);
     return [
-      { label: "محصول", count: products },
-      { label: "برند", count: brands.length },
-      { label: "دسته‌بندی", count: categories.length },
+      { kind: "product", label: "محصول", count: products },
+      { kind: "brand", label: "برند", count: brands.length },
+      { kind: "category", label: "دسته‌بندی", count: categories.length },
     ].filter((item) => item.count > 0);
   } catch (error) {
     console.error("خطا در دریافت آمار صفحهٔ درباره فروشگاه:", error);
     return [];
   }
 }
-
-const fa = (n) => Number(n).toLocaleString("fa-IR");
 
 // فقط چیزهایی که خود سایت (فوتر و صفحهٔ محصول) از قبل دربارهٔ فروشگاه می‌گوید
 const SERVICES = [
@@ -99,40 +98,7 @@ export default async function AboutPage() {
             </ul>
           </div>
 
-          {/* برچسب آویز با آمار واقعی فروشگاه */}
-          <div className="ab-art ab-rise" style={{ "--i": 2 }}>
-            <span aria-hidden="true" className="ab-art-glow" />
-            <span aria-hidden="true" className="ab-art-f ab-art-f1 auth-float" style={{ "--r": "-8deg", "--dur": "10s" }}>
-              <Spool />
-            </span>
-            <span aria-hidden="true" className="ab-art-f ab-art-f2 auth-float" style={{ "--r": "10deg", "--dur": "12s", "--delay": "-3s" }}>
-              <Scissors />
-            </span>
-            <span aria-hidden="true" className="ab-art-f ab-art-f3 auth-float" style={{ "--r": "-14deg", "--dur": "11s", "--delay": "-6s" }}>
-              <Ruler />
-            </span>
-            <div className="ab-tag">
-              <span aria-hidden="true" className="ab-tag-hole" />
-              <div className="ab-tag-in">
-                <span aria-hidden="true" className="ab-tag-ico">
-                  <Store />
-                </span>
-                <p className="ab-tag-kicker">فروشگاه</p>
-                <p className="ab-tag-name">چرخ خیاطی ارکیده</p>
-                <p className="ab-tag-sub">فروش · تعمیرات · لوازم جانبی</p>
-                {stats.length > 0 && (
-                  <dl className="ab-tag-stats" style={{ "--n": stats.length }}>
-                    {stats.map((item) => (
-                      <div key={item.label}>
-                        <dt>{item.label}</dt>
-                        <dd>{fa(item.count)}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                )}
-              </div>
-            </div>
-          </div>
+          <StoreTag stats={stats} />
         </section>
 
         {/* ═════ راه‌های ارتباط ═════ */}

@@ -80,6 +80,7 @@ export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("processing");
+  const [focusId, setFocusId] = useState(0);
   const [query, setQuery] = useState("");
   const isFirstLoad = loading && orders.length === 0;
   const router = useRouter();
@@ -98,6 +99,12 @@ export default function AdminOrders() {
           headers: { Authorization: `Bearer ${token}` },
         });
         setOrders(res.data.orders || []);
+        const id = Number(new URLSearchParams(location.search).get("order"));
+        const target = res.data.orders?.find(o => o.id === id);
+        if (target) {
+          setFocusId(id);
+          setTab(orderGroup(target.status));
+        }
       } catch (err) {
         console.error("خطا در دریافت سفارش‌ها:", err.response?.data || err.message);
         if (err.response?.status === 401) {
@@ -142,7 +149,8 @@ export default function AdminOrders() {
   // جست‌وجو: همهٔ واژه‌ها باید در کاربر، تماس، شماره، آدرس، شیوهٔ ارسال یا نام کالاها باشند. شمار تب‌ها و فهرست هر دو از نتیجهٔ جست‌وجو می‌آیند
   const terms = useMemo(() => parseTerms(query), [query]);
   const hay = useMemo(() => new Map(orders.map((o) => [o.id, haystack(o)])), [orders]);
-  const searched = useMemo(() => (terms.length ? orders.filter((o) => terms.every((t) => (hay.get(o.id) || "").includes(t))) : orders), [orders, terms, hay]);
+  const searched = useMemo(() => orders.filter(o => (!focusId || o.id === focusId) &&
+    terms.every(t => (hay.get(o.id) || "").includes(t))), [orders, terms, hay, focusId]);
 
   const counts = useMemo(() => {
     const c = { processing: 0, delivered: 0, returned: 0, pending: 0 };
@@ -228,7 +236,9 @@ export default function AdminOrders() {
 
       {/* جست‌وجو و تب‌ها: ورود نرم بعد از کاشی‌های آمار (admin-page-in) */}
       <div className="admin-page-in flex shrink-0 flex-wrap items-center justify-between gap-3" style={{ "--i": 4 }}>
-        <ExpandSearch
+        {focusId ? <button className="cursor-pointer rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-700" onClick={() => {
+          setFocusId(0); window.history.replaceState(null, "", "/admin/orders");
+        }}>سفارش {fa(focusId)} · نمایش همه ×</button> : <ExpandSearch
           label="جستجوی سفارش‌ها"
           placeholder="جستجو با کد پیگیری سفارش یا پرداخت، نام کاربر، تلفن، کالا یا آدرس…"
           value={query}
@@ -236,7 +246,7 @@ export default function AdminOrders() {
           onClear={() => setQuery("")}
           phoneFullRow
           className="sm:min-w-80 sm:max-w-[32rem] sm:flex-1"
-        />
+        />}
         <SegmentedTabs label="وضعیت سفارش" tabs={tabs} value={tab} onChange={setTab} loading={isFirstLoad} idPrefix="orders" panelId="orders-panel" />
       </div>
 

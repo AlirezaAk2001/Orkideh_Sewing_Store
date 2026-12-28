@@ -1,0 +1,29 @@
+.sew-paints { position: absolute; }
+.sew-float svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sew-float { filter: drop-shadow(0 13px 10px #883b7325) drop-shadow(0 3px 2px #4f224b15); }
+.sew-bobbin, .sew-tape-end, .sew-blades, .sew-unwind { transform-box: view-box; }
+.sew-bobbin { transform-origin: 60px 62px; }
+.sew-unwind { transform-origin: 75px 91px; }
+.sew-blades { transform-origin: 76px 62px; }
+.sew-tape-end { transform-origin: 15px 70px; }
+.sew-pin-sway { transform-origin: 50% 14%; }
+.sew-pin-arm { transform-origin: 53px 73px; }
+.sew-glint { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sew-float { animation: sew-float 8s ease-in-out infinite; }
+  :nth-child(even) > .sew-float { animation-duration: 10s; animation-delay: -3.4s; }
+  .sew-bobbin { animation: sew-spin 6s ease-in-out infinite; }
+  .sew-unwind { animation: sew-unwind 6s ease-in-out infinite; stroke-dasharray: 280; }
+  .sew-blades { animation: sew-snip 7s ease-in-out -2.2s infinite; }
+  .sew-tape-end { animation: sew-flex 7.8s ease-in-out infinite alternate; }
+  .sew-tilt { animation: sew-tilt 9s ease-in-out infinite; }
+  .sew-pin-sway { animation: sew-pin 5.8s ease-in-out infinite; }
+}
+@keyframes sew-float { 50% { transform: translateY(-11px) rotate(4deg); } }
+@keyframes sew-spin { 45% { transform: perspective(350px) rotateY(17deg); } }
+@keyframes sew-unwind { 0%,100% { stroke-dashoffset: 186; } 45% { stroke-dashoffset: 75; transform: rotate(12deg); } }
+@keyframes sew-snip { 0%,29%,46%,59%,100% { transform: rotate(0); } 38%,51% { transform: rotate(10deg); } }
+@keyframes sew-flex { 50% { transform: skewY(-2deg); } 100% { transform: skewY(4deg); } }
+@keyframes sew-tilt { 35% { transform: perspective(480px) rotateY(32deg) rotate(16deg); } 77% { transform: perspective(480px) rotateY(-12deg) rotate(-5deg); } }
+@keyframes sew-pin { 25% { transform: rotate(-9deg); } 72% { transform: rotate(7deg); } }

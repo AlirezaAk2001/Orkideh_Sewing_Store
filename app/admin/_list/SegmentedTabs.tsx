@@ -11,7 +11,7 @@ const fa = (n) => Number(n).toLocaleString("fa-IR");
 // idPrefix شناسهٔ تب‌ها را می‌سازد (`${idPrefix}-tab-${id}`) و panelId همان ناحیهٔ محتوای role=tabpanel است
 type SegmentedTabsProps = {
   label: string;
-  tabs: { id: string; icon: React.ElementType; label: string; count: number; color: string; ink?: string; flip?: boolean }[];
+  tabs: { id: string; icon: React.ElementType; label: string; count?: number; color: string; ink?: string; flip?: boolean }[];
   value: string;
   onChange: (id: string) => void;
   loading?: boolean;
@@ -67,12 +67,12 @@ export default function SegmentedTabs({ label, tabs, value, onChange, loading = 
           >
             <Icon className={`h-4 w-4 transition-colors ${t.flip ? "-scale-x-100" : ""}`} style={{ color: on ? t.color : undefined }} aria-hidden="true" />
             <span>{t.label}</span>
-            <span
+            {t.count != null && <span
               className="grid h-5 min-w-5 place-items-center rounded-full bg-gray-200/80 px-1.5 text-[11px] font-bold tabular-nums text-gray-600 transition-colors"
               style={on ? { background: `color-mix(in srgb, ${t.color} 14%, white)`, color: t.ink ?? t.color } : undefined}
             >
               {loading ? <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" /> : fa(t.count)}
-            </span>
+            </span>}
             {on && <span aria-hidden="true" className="seg-underline absolute inset-x-3 -bottom-px h-0.5 rounded-full" style={{ background: t.color }} />}
           </button>
         );

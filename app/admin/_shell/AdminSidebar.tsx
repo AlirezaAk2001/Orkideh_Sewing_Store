@@ -17,7 +17,7 @@ const fa = (n) => Number(n).toLocaleString("fa-IR");
 const ORDER = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href));
 
 // ارتفاع ردیف با ارتفاع پنجره کم و زیاد می‌شود: ۴۴ پیکسل در پنجرهٔ بلند تا ۳۶ پیکسل در پنجرهٔ کوتاه، تا همهٔ ردیف‌ها بی‌اسکرول جا شوند
-const ROW_H = "h-[clamp(2.25rem,calc((100dvh_-_19rem)/11),2.75rem)]";
+const ROW_H = "h-[clamp(2.25rem,calc((100dvh_-_19rem)/12),2.75rem)]";
 // همهٔ ردیف‌های منو یک قالب دارند: آیکون ۲۰ پیکسلی همیشه در همان جای خودش می‌ماند (با عرض جمع‌شده درست وسط می‌افتد: ۱۲ + ۱۶ پیکسل از لبه)،
 // فقط برچسب با کم‌رنگ‌شدن کنار می‌رود و از لبه بریده می‌شود
 const ITEM =
@@ -50,7 +50,8 @@ function SidebarBody({ collapsed, busy, pathname, counts, onLogout, onNavigate, 
   // قرص لغزان زیر آیتم فعال (shell.css و useSlidePill)؛ با رفتن به بخش دیگر از جای قبلی به جای تازه می‌لغزد
   const navBox = useRef(null);
   const navPill = useRef(null);
-  useSlidePill(navBox, navPill, findNavItem(pathname)?.href);
+  // در انیمیشن ورود، li مبدأ offset لینک می‌شود. موقعیت خود ردیف همیشه نسبت به فهرست است.
+  useSlidePill(navBox, navPill, findNavItem(pathname)?.href, undefined, "li[data-active]");
   const accountActive = isActive(ACCOUNT_ITEM, pathname);
   return (
     <>
@@ -99,7 +100,7 @@ function SidebarBody({ collapsed, busy, pathname, counts, onLogout, onNavigate, 
                   const total = item.total ? counts?.[item.total.key] : undefined;
                   const badge = waiting > 0 ? { n: waiting, tone: item.badge.tone, text: item.badge.text, max: 99 } : typeof total === "number" ? { n: total, tone: "gray", text: item.total.text, max: 999 } : null;
                   return (
-                    <li key={item.href} className="adm-item-in" style={{ animationDelay: `${ORDER.indexOf(item.href) * 45}ms` }}>
+                    <li key={item.href} data-active={active ? "" : undefined} className="adm-item-in" style={{ animationDelay: `${ORDER.indexOf(item.href) * 45}ms` }}>
                       <Link
                         href={busy ? "#" : item.href}
                         onClick={onNavigate}

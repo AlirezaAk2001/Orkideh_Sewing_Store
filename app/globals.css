@@ -857,9 +857,6 @@ html.sb-dragging * {
   .sp-esc {
     display: block;
   }
-  .sp-close {
-    display: none;
-  }
 }
 .sp-bodywrap {
   overflow: hidden;
@@ -1930,7 +1927,8 @@ textarea {
 }
 
 /* هاشور: یک کاشی ۱۶×۱۶ که دقیقاً ۱۶ پیکسل جابه‌جا می‌شود، پس چرخهٔ حرکت بی‌درز است. لایه ۱۶px از سمت چپ بیرون‌تر شروع می‌شود تا همیشه همهٔ نوار را بپوشاند */
-.vbar-fill::before {
+.vbar-fill::before,
+.vbar-stripes::before {
   content: "";
   position: absolute;
   inset: 0 0 0 -16px;
@@ -2001,10 +1999,11 @@ textarea {
   .vbar-light {
     transition: clip-path 1s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms);
   }
-  .vbar[data-in] .vbar-fill::before {
+  .vbar[data-in] .vbar-fill::before,
+  .vbar-stripes::before {
     animation: vbar-march 0.8s linear infinite;
   }
-  .vbar:hover .vbar-fill::after {
+  .vbar:not([data-calm]):hover .vbar-fill::after {
     animation: vbar-shine 4.4s cubic-bezier(0.37, 0, 0.63, 1);
   }
 }
@@ -2062,8 +2061,8 @@ textarea {
   .bar-list:has(.bar-row:focus-visible, .bar-row :focus-visible) .bar-row:not(:focus-visible, :has(:focus-visible)) .vbar-fill::after {
     animation: none;
   }
-  .bar-row:focus-visible .vbar[data-in] .vbar-fill::after,
-  .bar-row:has(:focus-visible) .vbar[data-in] .vbar-fill::after {
+  .bar-row:focus-visible .vbar[data-in]:not([data-calm]) .vbar-fill::after,
+  .bar-row:has(:focus-visible) .vbar[data-in]:not([data-calm]) .vbar-fill::after {
     animation: var(--row-shine);
   }
   .bar-row .vbar {
@@ -2076,7 +2075,7 @@ textarea {
     .bar-list:has(.bar-row:hover) .bar-row:not(:hover) .vbar-fill::after {
       animation: none;
     }
-    .bar-list .bar-row:hover .vbar[data-in] .vbar-fill::after {
+    .bar-list .bar-row:hover .vbar[data-in]:not([data-calm]) .vbar-fill::after {
       animation: var(--row-shine);
     }
   }
@@ -2362,28 +2361,6 @@ textarea {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* لرزش پنجرهٔ تأیید وقتی بیرون از آن کلیک می‌شود (MUI Dialog در سبد، علاقه‌مندی‌ها، سفارش‌ها و صفحهٔ محصول: PaperProps.sx.animation) */
-@keyframes dialogShake {
-  0% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(-8px);
-  }
-  40% {
-    transform: translateX(8px);
-  }
-  60% {
-    transform: translateX(-5px);
-  }
-  80% {
-    transform: translateX(5px);
-  }
-  100% {
-    transform: translateX(0);
   }
 }
 

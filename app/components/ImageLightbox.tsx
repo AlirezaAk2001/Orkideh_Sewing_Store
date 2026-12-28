@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Dialog from "@mui/material/Dialog";
+import PulseDialog from "./PulseDialog";
 import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import AppImage from "./AppImage";
 
 // نمای تمام‌صفحهٔ تصویرهای محصول با بزرگ‌نمایی. کلیک روی تصویر (یا دکمهٔ ذره‌بین) بین «جاشده در صفحه» و ۲٫۵ برابر عوض می‌کند و
-// نقطهٔ کلیک‌شده وسط می‌ماند؛ در حالت بزرگ‌شده با اسکرول یا کشیدن (لمسی) می‌شود هر جا را دید. Escape و کلیک روی پس‌زمینه می‌بندند
+// نقطهٔ کلیک‌شده وسط می‌ماند؛ در حالت بزرگ‌شده با اسکرول یا کشیدن (لمسی) می‌شود هر جا را دید. Escape و دکمهٔ بستن نمایش تصویر را می‌بندند
 // (فوکوس‌دان، قفل اسکرول صفحه و aria-modal را MUI Dialog می‌دهد). تصویر فقط وقتی باز است بارگذاری می‌شود.
 // با چند تصویر: دکمه‌های قبلی/بعدی، کلیدهای جهت‌دار، کشیدن انگشت و ردیف کوچک‌نماها. جهت صفحه راست‌به‌چپ است: «بعدی» سمت چپ است،
 // کلید ← بعدی می‌رود و کشیدن انگشت به راست هم (مثل اسلایدرهای فارسی).
@@ -91,10 +91,10 @@ export default function ImageLightbox({ open, onClose, images, index = 0, onInde
   const arrowButton = "img-slider-arrow";
 
   return (
-    <Dialog
+    <PulseDialog
       fullScreen
       open={open}
-      onClose={onClose}
+      onEscape={onClose}
       onKeyDown={onKeyDown}
       // فوکوس را فراخواننده برمی‌گرداند (onExited): با رفتن بین عکس‌ها دکمهٔ بازکنندهٔ اولیه شاید دیگر اسلاید جاری نباشد
       disableRestoreFocus
@@ -181,6 +181,6 @@ export default function ImageLightbox({ open, onClose, images, index = 0, onInde
           </ul>
         )}
       </div>
-    </Dialog>
+    </PulseDialog>
   );
 }

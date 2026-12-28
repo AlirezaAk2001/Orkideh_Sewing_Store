@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Dialog } from "@mui/material";
+import PulseDialog from "@/app/components/PulseDialog";
 import { BookOpenText, Check, Eye, Tags, X } from "lucide-react";
 import { TextArea, TextInput } from "@/app/admin/_form/Fields";
 import RichText from "@/app/components/assistant/RichText";
@@ -55,9 +55,8 @@ export default function FaqEditor({ faq, draft, fromQuestion = false, onClose, o
   };
 
   return (
-    <Dialog
+    <PulseDialog
       open
-      onClose={saving ? undefined : onClose}
       dir="rtl"
       aria-labelledby="asf-editor-title"
       PaperProps={{ sx: { overflow: "hidden", borderRadius: "24px", width: "100%", maxWidth: 680, m: 2, boxShadow: "0 30px 70px -20px rgb(0 0 0 / 0.35)" } }}
@@ -164,6 +163,6 @@ export default function FaqEditor({ faq, draft, fromQuestion = false, onClose, o
           </button>
         </footer>
       </form>
-    </Dialog>
+    </PulseDialog>
   );
 }

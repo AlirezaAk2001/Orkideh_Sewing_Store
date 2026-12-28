@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useReducer, useRef } from "react";
+import { createContext, useCallback, useContext, useState, useEffect, useReducer, useRef } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { maxPurchasable } from "./stock";
@@ -61,19 +61,24 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
           const [userRes, addressesRes] = await Promise.all([
             fetch("/api/user", {
               headers: { Authorization: `Bearer ${token}` },
-            }).then((res) => res.json()),
+            }).then(async (res) => ({ ...await res.json(), unauthorized: res.status === 401 })),
             fetch("/api/user/addresses", {
               headers: { Authorization: `Bearer ${token}` },
             }).then((res) => res.json()),
           ]);
 
-          if (userRes.error && userRes.error.includes("توکن نامعتبر")) {
+          if (localStorage.getItem("token") !== token) return;
+          if (userRes.unauthorized) {
             // ❌ ریدایرکت نکن، فقط وضعیت رو ریست کن
             setCurrentUser(null);
             setAddresses([]);
             localStorage.removeItem("token");
             localStorage.removeItem("user");
-            console.log("توکن نامعتبر، کاربر خارج شد (بدون ریدایرکت)");
+            localStorage.removeItem("cartItems");
+            localStorage.removeItem("favorites");
+            window.dispatchEvent(new Event("auth:logout"));
+            toast.error(userRes.error || "لطفاً دوباره وارد شوید.", { id: "session-ended" });
+            return;
           } else if (userRes.user) {
             setCurrentUser(userRes.user);
             localStorage.setItem("user", JSON.stringify(userRes.user));
@@ -184,7 +189,11 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     window.dispatchEvent(new Event("auth:login"));
   };
 
-  const logout = (redirectTo = "/auth") => {
+  const logout = useCallback((redirectTo = "/auth") => {
+    const token = localStorage.getItem("token");
+    if (token) void fetch("/api/auth/session", {
+      method: "DELETE", headers: { Authorization: `Bearer ${token}` }, keepalive: true,
+    }).catch(() => {});
     setCurrentUser(null);
     setAddresses([]);
     localStorage.removeItem("token");
@@ -195,7 +204,40 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
 
     window.dispatchEvent(new Event("auth:logout"));
     router.push(redirectTo);
-  };
+  }, [router]);
+
+  // درخواست‌های محافظت‌شده بلافاصله رد می‌شوند. این بررسی، تب باز و بی‌فعالیت را هم به‌روز می‌کند.
+  useEffect(() => {
+    if (!currentUser || loading) return;
+    const controller = new AbortController();
+    const check = async () => {
+      const token = localStorage.getItem("token");
+      if (!token || document.hidden) return;
+      try {
+        const res = await fetch("/api/auth/session", {
+          headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: controller.signal,
+        });
+        if (res.status !== 401) return;
+        const body = await res.json();
+        if (controller.signal.aborted || localStorage.getItem("token") !== token) return;
+        localStorage.removeItem("token");
+        logout();
+        toast.error(body.error || "لطفاً دوباره وارد شوید.", { id: "session-ended" });
+      } catch { /* قطعی شبکه به‌معنی خروج نیست */ }
+    };
+    const sync = (e: StorageEvent) => {
+      if (e.key === "token" && !localStorage.getItem("token")) logout();
+    };
+    const timer = setInterval(check, 60000);
+    window.addEventListener("storage", sync);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+      window.removeEventListener("storage", sync);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [currentUser, loading, logout]);
 
   const updateUser = async ({ username }: { username: string }) => {
     const token = localStorage.getItem("token");
