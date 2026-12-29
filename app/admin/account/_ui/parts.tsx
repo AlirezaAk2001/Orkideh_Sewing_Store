@@ -44,21 +44,6 @@ export function AccCard({ i = 0, icon: Icon, title, desc, aside, className = "",
   );
 }
 
-// تیک دایره‌ای یک شرط (قوانین رمز و نام کاربری): با برقرار شدن سبز می‌شود، می‌پرد و تیکش کشیده می‌شود
-export function Rule({ ok, children }) {
-  return (
-    <li className="acc-rule" data-ok={ok || undefined}>
-      <span className="acc-check" aria-hidden="true">
-        <svg viewBox="0 0 12 12" fill="none">
-          <path d="M2.6 6.3 5 8.6l4.4-5" pathLength="1" />
-        </svg>
-      </span>
-      <span>{children}</span>
-      <span className="sr-only">{ok ? "برقرار است" : "برقرار نیست"}</span>
-    </li>
-  );
-}
-
 // حالت «ذخیره شد» دکمه برای مدتی کوتاه بعد از موفقیت؛ flash آن را روشن می‌کند و خودش خاموش می‌شود
 export function useFlash(ms = 1800) {
   const [on, setOn] = useState(false);

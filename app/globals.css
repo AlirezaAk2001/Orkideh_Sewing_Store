@@ -1682,7 +1682,7 @@ textarea {
   }
 }
 
-/* راهنمای رمز عبور (PasswordTips در AuthUI.jsx): از سمت فیلد باز می‌شود؛ مبدأ تبدیل نزدیک فلش است */
+/* راهنمای فیلدها (InputTips در AuthUI.tsx) از کنار فلش باز می‌شود. */
 .auth-pop--up {
   transform-origin: 90% 100%;
 }

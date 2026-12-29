@@ -1,0 +1,109 @@
+.guide {
+  container-type: inline-size;
+  min-width: 0;
+  line-height: 1.5;
+  --ink-2: var(--color-gray-700);
+  --ink-3: var(--color-gray-500);
+  --brand-600: var(--color-brand-600);
+}
+.level {
+  padding: 0 0.625rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  line-height: 1.375rem;
+  color: var(--color-gray-500);
+  background: var(--color-gray-100);
+}
+.level[data-l="1"] { color: #b91c1c; background: #fee2e2; }
+.level[data-l="2"] { color: #b45309; background: #fef3c7; }
+.level[data-l="3"] { color: #4d7c0f; background: #ecfccb; }
+.level[data-l="4"] { color: #047857; background: #d1fae5; }
+
+/* نوار قدرت: چهار پله که هرکدام از راست پر می‌شود؛ رنگ همهٔ پله‌های پر رنگ درجهٔ فعلی است */
+.meter {
+  margin-top: 0.625rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.meter i {
+  position: relative;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--color-gray-200);
+}
+.meter i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--meter-color, transparent);
+  transform: scaleX(0);
+  transform-origin: right;
+}
+.meter[data-l="1"] { --meter-color: #ef4444; }
+.meter[data-l="2"] { --meter-color: #f59e0b; }
+.meter[data-l="3"] { --meter-color: #84cc16; }
+.meter[data-l="4"] { --meter-color: #10b981; }
+.meter[data-l="1"] i:nth-child(-n + 1)::after,
+.meter[data-l="2"] i:nth-child(-n + 2)::after,
+.meter[data-l="3"] i:nth-child(-n + 3)::after,
+.meter[data-l="4"] i::after {
+  transform: scaleX(1);
+}
+
+.box {
+  container-type: inline-size;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgb(80 30 90 / 0.04), transparent 75%);
+  box-shadow: inset 0 0 0 1px rgb(80 30 90 / 0.08);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2, var(--color-gray-700));
+}
+.title svg { color: var(--brand-600, var(--color-brand-600)); }
+.rules { display: grid; gap: 8px 14px; margin-top: 8px; }
+@container (min-width: 390px) {
+  .rules[data-columns] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rules[data-columns] > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-3, var(--color-gray-500));
+}
+.rules i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(80 30 90 / 0.08);
+  color: #fff;
+}
+.rules i svg { opacity: 0; }
+.rules li[data-ok] { color: #15803d; }
+.rules li[data-ok] i { background: #22c55e; transform: scale(1.12); }
+.rules li[data-ok] i svg { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .meter i::after {
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.3s;
+  }
+  .meter i:nth-child(2)::after { transition-delay: 50ms; }
+  .meter i:nth-child(3)::after { transition-delay: 100ms; }
+  .meter i:nth-child(4)::after { transition-delay: 150ms; }
+  .rules li { transition: color 0.3s; }
+  .rules i { transition: background 0.3s, transform 0.4s var(--spring, cubic-bezier(0.34, 1.5, 0.5, 1)); }
+  .rules i svg { transition: opacity 0.2s; }
+}

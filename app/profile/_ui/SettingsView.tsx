@@ -4,17 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "axios";
 import Avatar from "@/app/components/Avatar";
+import { PasswordGuide, RuleBox, usernameRegex, usernameRules } from "@/app/components/auth/AccountRules";
 import { useAuth } from "@/lib/context";
-import { NON_LATIN } from "@/lib/latinInput";
-import { evaluatePassword, STRENGTH_LABELS } from "@/lib/passwordStrength";
+import { KeyboardFeedback, useLatinInput, usePasswordInput } from "@/app/components/auth/LatinInput";
+import { evaluatePassword } from "@/lib/passwordStrength";
 import AvatarPicker from "./AvatarPicker";
 import { Ic } from "./icons";
 import { dateFa, fa } from "./format";
 import { FL, HeadChip, ViewHead } from "./parts";
 
-const usernameRegex = /^[a-zA-Z0-9_]+$/;
-// حرف فارسی/عربی با کیبورد فارسی تایپ نمی‌شود (NON_LATIN در lib/latinInput.ts)؛ مقدار فیلد همان قبلی می‌ماند و زیر باکس خطای قرمز می‌آید
-const KEYBOARD_MSG = "کیبورد را روی انگلیسی بگذارید؛ نام کاربری فقط می‌تواند حروف انگلیسی، عدد و خط زیر (_) داشته باشد.";
 const CHECK_DELAY = 600;
 const ltr: React.CSSProperties = { direction: "ltr", textAlign: "right" };
 // نام کاربری از چپ نوشته و نشان داده می‌شود (رمزها همان ltr بالا را می‌گیرند)
@@ -29,7 +27,6 @@ function UsernameCard() {
   const [state, setState] = useState("idle");
   const [msg, setMsg] = useState("");
   const [saving, setSaving] = useState(false);
-  const [keyboard, setKeyboard] = useState(false); // کاراکتر فارسی/عربی تایپ یا چسبانده شد و پذیرفته نشد
   const ticket = useRef(0);
 
   // اگر کاربر دیرتر از اولین رندر رسید، نام فعلی را وقتی آمد در فیلد می‌گذاریم
@@ -40,12 +37,6 @@ function UsernameCard() {
   useEffect(() => () => void (ticket.current += 1), []);
 
   const onChange = (raw) => {
-    // کیبورد فارسی (یا چسباندن متن فارسی): نوشته نمی‌شود و مقدار و وضعیت قبلی فیلد دست‌نخورده می‌ماند، فقط خطا نشان داده می‌شود
-    if (NON_LATIN.test(raw)) {
-      setKeyboard(true);
-      return;
-    }
-    setKeyboard(false);
     const v = raw.trim();
     setValue(raw);
     const mine = ++ticket.current;
@@ -106,14 +97,9 @@ function UsernameCard() {
     setSaving(false);
   };
 
-  const tone = keyboard ? "bad" : state === "ok" ? "ok" : state === "bad" ? "bad" : "";
-  const typed = value.trim();
-  // شرایط نام تازه، زنده با تایپ (همان تیک‌های قوانین رمز پایین‌تر؛ همان فهرست کارت نام کاربری تنظیمات حساب پنل مدیریت)
-  const conditions = [
-    { id: "chars", label: "فقط حروف انگلیسی، عدد و خط زیر (_)", ok: Boolean(typed) && usernameRegex.test(typed) },
-    { id: "new", label: "با نام کاربری فعلی فرق دارد", ok: Boolean(typed) && typed !== current },
-    { id: "free", label: "کس دیگری آن را ندارد", ok: state === "ok" && !keyboard },
-  ];
+  const { warningId, inputProps } = useLatinInput((e) => onChange(e.currentTarget.value));
+  const tone = warningId ? "bad" : state === "ok" ? "ok" : state === "bad" ? "bad" : "";
+  const conditions = usernameRules(value, current, state === "ok");
   return (
     <section className="tile scard rise" style={{ "--i": 3 }}>
       <h3>
@@ -128,18 +114,11 @@ function UsernameCard() {
         <div className="field fl">
           <div className={`inp at-in ${tone}`}>
             <Ic n="user" />
-            {/* onBeforeInput جلوی درج حرف فارسی را می‌گیرد تا مکان‌نما جابه‌جا نشود؛ onChange برای ورودی‌هایی است که قابل‌گرفتن نیستند (چسباندن، کیبورد گوشی) */}
             <input
               id="un"
               value={value}
-              onChange={(e) => onChange(e.target.value)}
-              onBeforeInput={(e) => {
-                if (e.data && NON_LATIN.test(e.data)) {
-                  e.preventDefault();
-                  setKeyboard(true);
-                }
-              }}
-              onBlur={() => setKeyboard(false)}
+              {...inputProps}
+              aria-invalid={tone === "bad" || undefined}
               placeholder="aaa_123"
               style={ltrLeft}
               autoComplete="off"
@@ -151,22 +130,11 @@ function UsernameCard() {
             </span>
             <FL htmlFor="un">نام کاربری</FL>
           </div>
-          <div className={`hint ${tone}`}>{keyboard ? KEYBOARD_MSG : msg}</div>
+          <KeyboardFeedback warningId={warningId}>
+            <div className={`hint ${tone}`}>{msg}</div>
+          </KeyboardFeedback>
         </div>
-        <div className="rule-box">
-          <p>شرایط نام کاربری تازه</p>
-          <ul className="rules">
-            {conditions.map((c) => (
-              <li key={c.id} className={c.ok ? "ok" : ""}>
-                <i>
-                  <Ic n="check" />
-                </i>
-                <span>{c.label}</span>
-                <span className="sr-only">{c.ok ? "برقرار است" : "برقرار نیست"}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <RuleBox kind="username" rules={conditions} />
         <div className="sfoot">
           <button type="submit" className="btn btn-primary" disabled={state !== "ok" || saving}>
             {saving ? <Ic n="loader" className="spin" /> : <Ic n="check" />}
@@ -178,17 +146,62 @@ function UsernameCard() {
   );
 }
 
+type PasswordFieldProps = {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  current?: boolean;
+  tone?: string;
+};
+
+function PasswordField({ id, label, value, onChange, current = false, tone = "" }: PasswordFieldProps) {
+  const { warningId, inputProps, shown, toggle } = usePasswordInput(value, onChange);
+
+  return (
+    <div className="field fl">
+      <div className={`inp ${warningId ? "bad" : tone}`}>
+        <Ic n="lock" />
+        <input
+          id={id}
+          type={shown ? "text" : "password"}
+          value={value}
+          {...inputProps}
+          aria-invalid={!!warningId || tone === "bad" || undefined}
+          placeholder={current ? " " : "A@123456"}
+          style={ltr}
+          autoComplete={current ? "current-password" : "new-password"}
+        />
+        {!current && value.length > 0 && (
+          <button
+            type="button"
+            className="ib-btn"
+            style={{ width: 30, height: 30, boxShadow: "none" }}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={toggle}
+            aria-controls={id}
+            aria-label={`${shown ? "پنهان کردن" : "نمایش"} ${label}`}
+          >
+            <Ic n={shown ? "eyeOff" : "eye"} />
+          </button>
+        )}
+        <FL htmlFor={id}>{label}</FL>
+      </div>
+      <KeyboardFeedback warningId={warningId} />
+    </div>
+  );
+}
+
 // رمز عبور: قوانین و قدرت از همان ارزیاب ثبت‌نام (lib/passwordStrength.ts)؛ دکمه فقط وقتی رمز جدید همهٔ قوانین را دارد، با تکرارش یکی است و رمز فعلی پر شده فعال می‌شود
 function PasswordCard() {
   const [cur, setCur] = useState("");
   const [pw, setPw] = useState("");
   const [again, setAgain] = useState("");
-  const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const { level, rules, valid } = evaluatePassword(pw);
+  const strength = evaluatePassword(pw);
   const same = again.length > 0 && again === pw;
-  const canSave = valid && same && cur.length > 0 && !saving;
+  const canSave = strength.valid && same && cur.length > 0 && !saving;
 
   const save = async (e) => {
     e.preventDefault();
@@ -214,7 +227,6 @@ function PasswordCard() {
     setSaving(false);
   };
 
-  const type = show ? "text" : "password";
   return (
     <section className="tile scard rise" style={{ "--i": 4 }}>
       <h3>
@@ -226,63 +238,12 @@ function PasswordCard() {
       <p className="sd">برای امنیت بیشتر از رمزی قوی و منحصربه‌فرد استفاده کنید.</p>
       <form onSubmit={save} noValidate>
         <div className="form flf">
-          <div className="field fl">
-            <div className="inp">
-              <Ic n="lock" />
-              {/* بدون مثال: placeholder=" " فقط برای اینکه :placeholder-shown «پر بودن» را تشخیص بدهد */}
-              <input id="pw0" type="password" value={cur} onChange={(e) => setCur(e.target.value)} placeholder=" " style={ltr} autoComplete="current-password" />
-              <FL htmlFor="pw0">رمز عبور فعلی</FL>
-            </div>
+          <PasswordField id="pw0" label="رمز عبور فعلی" value={cur} onChange={setCur} current />
+          <div className="row2 items-start">
+            <PasswordField id="pw1" label="رمز عبور جدید" value={pw} onChange={setPw} />
+            <PasswordField id="pw2" label="تکرار رمز جدید" value={again} onChange={setAgain} tone={again ? (same ? "ok" : "bad") : ""} />
           </div>
-          <div className="row2">
-            <div className="field fl">
-              <div className="inp">
-                <Ic n="lock" />
-                <input id="pw1" type={type} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="A@123456" style={ltr} autoComplete="new-password" />
-                <button type="button" className="ib-btn" style={{ width: 30, height: 30, boxShadow: "none" }} onClick={() => setShow((v) => !v)} aria-label={show ? "پنهان کردن رمز" : "نمایش رمز"}>
-                  <Ic n={show ? "eyeOff" : "eye"} />
-                </button>
-                <FL htmlFor="pw1">رمز عبور جدید</FL>
-              </div>
-            </div>
-            <div className="field fl">
-              <div className={`inp ${again ? (same ? "ok" : "bad") : ""}`}>
-                <Ic n="lock" />
-                <input id="pw2" type={type} value={again} onChange={(e) => setAgain(e.target.value)} placeholder="A@123456" style={ltr} autoComplete="new-password" />
-                <FL htmlFor="pw2">تکرار رمز جدید</FL>
-              </div>
-            </div>
-          </div>
-          <div>
-            <div className="meter" data-l={level} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-            <div className="hint" style={{ marginTop: 6 }}>
-              {STRENGTH_LABELS[level] || "قدرت رمز عبور"}
-            </div>
-            <p className="rules-title">شرایط رمز عبور تازه</p>
-            <ul className="rules">
-              {rules.map((r) => (
-                <li key={r.id} className={r.ok ? "ok" : ""}>
-                  <i>
-                    <Ic n="check" />
-                  </i>
-                  <span>
-                    {r.label}
-                    {r.symbols && (
-                      <>
-                        {" "}
-                        <bdi dir="ltr">{r.symbols}</bdi>
-                      </>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <PasswordGuide strength={strength} heading="h4" />
         </div>
         <div className="sfoot">
           <button type="submit" className="btn btn-primary" disabled={!canSave}>

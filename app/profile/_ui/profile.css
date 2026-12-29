@@ -853,26 +853,7 @@ main.profile-page { min-height: 0; }
 .pf #avatar-card h3 { margin-bottom: 16px; }
 .pf .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @container app (max-width: 700px) { .pf .row2 { grid-template-columns: 1fr; } }
-.pf .meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
-.pf .meter i { height: 6px; border-radius: 6px; background: rgb(80 30 90 / 0.1); transition: background 0.35s; }
-.pf .meter[data-l="1"] i:nth-child(-n+1) { background: #ef4444; }
-.pf .meter[data-l="2"] i:nth-child(-n+2) { background: #f59e0b; }
-.pf .meter[data-l="3"] i:nth-child(-n+3) { background: #84cc16; }
-.pf .meter[data-l="4"] i { background: #16a34a; }
-.pf .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 10px; }
-@container app (max-width: 700px) { .pf .rules { grid-template-columns: 1fr; } }
-.pf .rules li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); transition: color 0.3s; }
-.pf .rules li i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgb(80 30 90 / 0.08); color: #fff; transition: background 0.3s, transform 0.4s var(--spring); }
-.pf .rules li i svg { width: 11px; height: 11px; stroke-width: 3; opacity: 0; transition: opacity 0.2s; }
-.pf .rules li.ok { color: #15803d; }
-.pf .rules li.ok i { background: #22c55e; transform: scale(1.12); }
-.pf .rules li.ok i svg { opacity: 1; }
 .pf .sfoot { display: flex; justify-content: flex-end; margin-top: 18px; }
-/* شرایط نام کاربری تازه (کارت نام کاربری، SettingsView.jsx): قاب کم‌رنگ با عنوان و همان تیک‌های قوانین رمز (.rules)، همیشه یک ستون */
-.pf .rule-box { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(160deg, rgb(80 30 90 / 0.04), rgb(255 255 255 / 0) 75%); box-shadow: inset 0 0 0 1px rgb(80 30 90 / 0.08); }
-.pf .rules-title { margin-top: 12px; }
-.pf .rule-box > p, .pf .rules-title { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
-.pf .rule-box .rules { grid-template-columns: 1fr; margin-top: 8px; gap: 8px; }
 
 /* کارت «تغییر آواتار»: مداد کارت صورتی نمای کلی تا اینجا می‌آید (page.jsx arrive): زیر هدر چسبان جا می‌ماند و یک چشمک ملایم می‌گیرد */
 .pf #avatar-card { scroll-margin-top: 24px; outline: none; }

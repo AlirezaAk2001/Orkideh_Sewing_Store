@@ -2,60 +2,66 @@
 
 import { useId, useState } from "react";
 import toast from "react-hot-toast";
-import { CircleAlert, CircleCheck, Eye, EyeOff, KeyRound, Sparkles } from "lucide-react";
+import { CircleAlert, CircleCheck, Eye, EyeOff, KeyRound, LockKeyhole } from "lucide-react";
 import { evaluatePassword } from "@/lib/passwordStrength";
 import { tip } from "@/lib/tip";
 import { FloatLabel } from "@/app/admin/_form/Fields";
-import { AccCard, INPUT, Rule, SaveButton, useFlash } from "./parts";
+import { PasswordGuide } from "@/app/components/auth/AccountRules";
+import { KeyboardFeedback, usePasswordInput } from "@/app/components/auth/LatinInput";
+import { AccCard, INPUT, SaveButton, useFlash } from "./parts";
 
-// فیلد رمز با برچسب شناور؛ دکمهٔ چشم (اگر onToggle باشد) سمت راست است و کلاس ff-eye دارد تا عنوانِ حالت استراحت از زیرش کنار برود (globals.css)
 type PasswordFieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
-  show: boolean;
-  onToggle?: () => void;
-  autoComplete: string;
-  tone: string;
-  describedBy: string;
-  placeholder?: string;
+  current?: boolean;
+  tone?: "bad" | "ok";
+  describedBy?: string;
+  children?: React.ReactNode;
 };
 
-function PasswordField({ label, value, onChange, show, onToggle, autoComplete, tone, describedBy, placeholder = " " }: PasswordFieldProps) {
+function PasswordField({ label, value, onChange, current = false, tone, describedBy, children }: PasswordFieldProps) {
   const id = useId();
-  const border = tone === "bad" ? "border-red-400" : tone === "ok" ? "border-emerald-400" : "border-gray-300";
+  const { warningId, inputProps, shown, toggle } = usePasswordInput(value, onChange);
+  const bad = !!warningId || tone === "bad";
+  const border = bad ? "border-red-400" : tone === "ok" ? "border-emerald-400" : "border-gray-300";
+  const action = `${shown ? "پنهان کردن" : "نمایش"} ${label}`;
+
   return (
-    <div className="ff relative">
-      <input
-        id={id}
-        type={show ? "text" : "password"}
-        dir="ltr"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        aria-invalid={tone === "bad" || undefined}
-        aria-describedby={describedBy}
-        className={`${INPUT} text-left ${onToggle ? "pr-12" : ""} ${border}`}
-      />
-      {onToggle && (
-        <button
-          type="button"
-          onClick={onToggle}
-          onMouseDown={(e) => e.preventDefault()} // فوکوس در فیلد می‌ماند
-          aria-label={show ? "پنهان کردن رمز" : "نمایش رمز"}
-          aria-pressed={show}
-          {...tip(show ? "پنهان کردن رمز" : "نمایش رمز")}
-          className="ff-eye btn-flat absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-        >
-          {show ? <EyeOff key="off" className="acc-pop h-5 w-5" aria-hidden="true" /> : <Eye key="on" className="acc-pop h-5 w-5" aria-hidden="true" />}
-        </button>
-      )}
-      <FloatLabel id={id} label={label} />
+    <div>
+      <div className="ff group relative" style={{ "--ff-start": "2.75rem" }}>
+        <input
+          id={id}
+          type={shown ? "text" : "password"}
+          dir="ltr"
+          value={value}
+          {...inputProps}
+          placeholder={current ? " " : "A@123456"}
+          autoComplete={current ? "current-password" : "new-password"}
+          aria-invalid={bad || undefined}
+          aria-describedby={warningId ? undefined : describedBy}
+          className={`${INPUT} pl-12 pr-11 text-right ${border}`}
+        />
+        <LockKeyhole className="pointer-events-none absolute right-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400 group-focus-within:text-brand-600" aria-hidden="true" />
+        {value.length > 0 && (
+          <button
+            type="button"
+            onClick={toggle}
+            onMouseDown={(e) => e.preventDefault()}
+            aria-controls={id}
+            aria-label={action}
+            {...tip(shown ? "پنهان کردن رمز" : "نمایش رمز")}
+            className="btn-flat absolute left-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 cursor-pointer place-items-center rounded-lg text-gray-400 transition hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 group-focus-within:text-brand-600"
+          >
+            {shown ? <EyeOff className="acc-pop h-5 w-5" aria-hidden="true" /> : <Eye className="acc-pop h-5 w-5" aria-hidden="true" />}
+          </button>
+        )}
+        <FloatLabel id={id} label={label} />
+      </div>
+      <KeyboardFeedback warningId={warningId}>{children}</KeyboardFeedback>
     </div>
   );
 }
-
 
 // تغییر رمز مدیر: قوانین و قدرت از همان ارزیاب ثبت‌نام و پنل کاربری (lib/passwordStrength.ts). نوار قدرت چهار پله‌ای پر می‌شود و هر قانون با رعایت‌شدن تیک می‌خورد؛
 // تکرار رمز همان لحظه با رمز تازه سنجیده می‌شود و رمز تازه نباید همان رمز فعلی باشد. دکمه فقط وقتی همه درست است فعال می‌شود. رمز فعلیِ اشتباه زیر همان فیلد می‌آید
@@ -64,8 +70,6 @@ export default function PasswordCard({ i, className = "" }) {
   const [cur, setCur] = useState("");
   const [pw, setPw] = useState("");
   const [again, setAgain] = useState("");
-  const [showCur, setShowCur] = useState(false);
-  const [showNew, setShowNew] = useState(false);
   const [saving, setSaving] = useState(false);
   const [curError, setCurError] = useState("");
   const [shake, setShake] = useState(0);
@@ -73,10 +77,10 @@ export default function PasswordCard({ i, className = "" }) {
   const noteId = useId();
   const matchId = useId();
 
-  const { level, label, rules, extras, valid } = evaluatePassword(pw);
+  const strength = evaluatePassword(pw);
   const same = again.length > 0 && again === pw;
   const reused = pw.length > 0 && pw === cur;
-  const canSave = valid && same && cur.length > 0 && !reused && !saving;
+  const canSave = strength.valid && same && cur.length > 0 && !reused && !saving;
 
   const save = async (e) => {
     e.preventDefault();
@@ -99,8 +103,6 @@ export default function PasswordCard({ i, className = "" }) {
         setCur("");
         setPw("");
         setAgain("");
-        setShowCur(false);
-        setShowNew(false);
         flash();
         toast.success("رمز عبور با موفقیت تغییر کرد.");
       }
@@ -125,22 +127,20 @@ export default function PasswordCard({ i, className = "" }) {
                   setCur(v);
                   setCurError("");
                 }}
-                show={showCur}
-                onToggle={() => setShowCur((v) => !v)}
-                autoComplete="current-password"
+                current
                 tone={curError ? "bad" : undefined}
                 describedBy={curError ? `${noteId}-cur` : undefined}
-              />
-              {curError && (
-                <p id={`${noteId}-cur`} role="alert" className="auth-message mt-1.5 flex items-center gap-1.5 text-xs leading-5 text-red-600">
-                  <CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  {curError}
-                </p>
-              )}
+              >
+                {curError && (
+                  <p id={`${noteId}-cur`} role="alert" className="auth-message mt-1.5 flex items-center gap-1.5 text-xs leading-5 text-red-600">
+                    <CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {curError}
+                  </p>
+                )}
+              </PasswordField>
             </div>
-            <PasswordField label="رمز عبور جدید" value={pw} onChange={setPw} show={showNew} onToggle={() => setShowNew((v) => !v)} autoComplete="new-password" placeholder="A@123456" tone={reused ? "bad" : undefined} describedBy={noteId} />
-            <div>
-              <PasswordField label="تکرار رمز جدید" value={again} onChange={setAgain} show={showNew} autoComplete="new-password" placeholder="A@123456" tone={match} describedBy={matchId} />
+            <PasswordField label="رمز عبور جدید" value={pw} onChange={setPw} tone={reused ? "bad" : undefined} describedBy={noteId} />
+            <PasswordField label="تکرار رمز جدید" value={again} onChange={setAgain} tone={match} describedBy={matchId}>
               {/* جای پیام همیشه هست تا فرم با آمدن و رفتن آن نپرد */}
               <p id={matchId} className="mt-1.5 flex min-h-5 items-center gap-1.5 text-xs leading-5">
                 {match === "ok" && (
@@ -156,54 +156,12 @@ export default function PasswordCard({ i, className = "" }) {
                   </span>
                 )}
               </p>
-            </div>
+            </PasswordField>
           </div>
 
           {/* راهنمای زندهٔ قدرت و قوانین رمز */}
-          <div id={noteId} className="acc-panel">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-gray-700">قدرت رمز عبور</span>
-              <span key={level} className="acc-level admin-swap" data-l={level}>
-                {level ? label : "هنوز چیزی ننوشته‌اید"}
-              </span>
-            </div>
-            <div className="acc-meter mt-2.5" data-l={level} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </div>
-            <span className="sr-only" aria-live="polite">
-              قدرت رمز عبور: {level ? label : "خالی"}
-            </span>
-
-            <p className="mt-4 text-xs font-semibold text-gray-700">شرایط رمز عبور تازه</p>
-            <ul className="mt-2.5 grid gap-x-4 gap-y-2 @lg:grid-cols-2">
-              {rules.map((r) => (
-                <Rule key={r.id} ok={r.ok}>
-                  {r.label}
-                  {r.symbols && (
-                    <>
-                      {" "}
-                      <bdi dir="ltr" className="font-mono text-[11px] text-gray-400">
-                        {r.symbols}
-                      </bdi>
-                    </>
-                  )}
-                </Rule>
-              ))}
-            </ul>
-            <p className="mt-4 flex items-center gap-1.5 border-t border-dashed border-gray-200 pt-3 text-[11px] font-semibold text-gray-400">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              برای رمز قوی‌تر
-            </p>
-            <ul className="mt-2 grid gap-x-4 gap-y-2 @lg:grid-cols-2">
-              {extras.map((r) => (
-                <Rule key={r.id} ok={r.ok}>
-                  {r.label}
-                </Rule>
-              ))}
-            </ul>
+          <div id={noteId} className="min-w-0 self-start">
+            <PasswordGuide strength={strength} />
             {reused && (
               <p role="alert" className="auth-message mt-3 flex items-center gap-1.5 text-xs leading-5 text-red-600">
                 <CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

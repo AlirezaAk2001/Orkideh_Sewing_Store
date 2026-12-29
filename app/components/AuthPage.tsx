@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../lib/context";
 import { markSignupVerified, rememberRedirect, takeSignupVerified } from "../../lib/redirect";
-import { NON_LATIN } from "../../lib/latinInput";
+import { useLatinInput } from "./auth/LatinInput";
 import { isSignupUsername, SIGNUP_USERNAME_RULE } from "@/lib/validation";
 import { useSegmentSlide } from "@/app/admin/_ui/useSegmentSlide";
 import AuthShell from "./auth/AuthShell";
@@ -15,13 +15,6 @@ import LoginLock, { rememberLock, useLoginLock } from "./auth/LoginLock";
 import { SignupSteps } from "./auth/VerifyParts";
 import { useLoginRedirect } from "./auth/useLoginRedirect";
 import { AuthCard, AuthTitle, Field, PasswordInput, SubmitButton, TextInput, UsernameInput } from "./auth/AuthUI";
-
-// محدودیت نویسه‌های نام کاربری فقط در راهنمای خود فیلد نمایش داده می‌شود.
-const LATIN_ONLY = new Set(["username", "email"]);
-const KEYBOARD_MSG = {
-  email: "کیبورد را روی انگلیسی بگذارید؛ ایمیل فقط با حروف انگلیسی نوشته می‌شود.",
-  identifier: "کیبورد را روی انگلیسی بگذارید؛ ایمیل و نام کاربری فقط با حروف انگلیسی نوشته می‌شوند.",
-};
 
 const INVALID_AUTH_RESPONSE = "پاسخ معتبری از سرور دریافت نشد. لطفاً دوباره تلاش کنید.";
 
@@ -56,7 +49,6 @@ export default function AuthPage() {
     status: "taken" | "available" | "failed";
   } | null>(null);
   const [shakeFields, setShakeFields] = useState<Record<string, boolean>>({}); // برای افکت لرزش
-  const [keyboardField, setKeyboardField] = useState(null); // فیلدی که حرف فارسی در آن تایپ یا چسبانده شد و پذیرفته نشد
   const router = useRouter();
   // زبانهٔ ورود/ثبت‌نام همان تب‌های قطعه‌ای پنل مدیریت است (قرص سفید خود تب فعال است و بین دو تب می‌لغزد)
   const switchRef = useSegmentSlide(isLogin ? "login" : "register");
@@ -111,24 +103,8 @@ export default function AuthPage() {
     setShakeFields({});
   };
 
-  // onBeforeInput: جلوی درج حرف فارسی را می‌گیرد تا مکان‌نما جابه‌جا نشود؛ handleChange برای ورودی‌های غیرقابل‌گرفتن (چسباندن، کیبورد گوشی) است
-  const blockNonLatin = (name) => (e) => {
-    if (e.data && NON_LATIN.test(e.data)) {
-      e.preventDefault();
-      if (name === "email") setKeyboardField(name);
-    }
-  };
-
   const handleChange = (e) => {
     const { name, value } = e.target;
-    if (LATIN_ONLY.has(name)) {
-      // حرف فارسی: مقدار و خطاهای قبلی فیلد دست‌نخورده می‌ماند، فقط خطای کیبورد نشان داده می‌شود
-      if (NON_LATIN.test(value)) {
-        if (name === "email") setKeyboardField(name);
-        return;
-      }
-      setKeyboardField((cur) => (cur === name ? null : cur));
-    }
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (name === "fullName") {
       const parts = value.trim().split(/\s+/);
@@ -149,10 +125,14 @@ export default function AuthPage() {
 
   const handleBlur = (e) => {
     const { name, value } = e.target;
-    setKeyboardField((cur) => (cur === name ? null : cur));
     setTouched((prev) => ({ ...prev, [name]: true }));
     validateField(name, value);
   };
+
+  const usernameInput = useLatinInput(handleChange, handleBlur);
+  const emailInput = useLatinInput(handleChange, handleBlur);
+  const passwordInput = useLatinInput(handleChange, handleBlur);
+  const confirmationInput = useLatinInput(handleChange, handleBlur);
 
   useEffect(() => {
     setUsernameCheck(null);
@@ -480,6 +460,7 @@ export default function AuthPage() {
                 index={1}
                 id="auth-username"
                 label="نام کاربری"
+                warningId={usernameInput.warningId}
                 error={shown("username") ? errors.username : ""}
                 hint={usernameHint}
                 shake={shakeFields.username}
@@ -493,10 +474,8 @@ export default function AuthPage() {
                   autoComplete="username"
                   placeholder="aaa_123"
                   value={formData.username}
-                  onChange={handleChange}
-                  onBeforeInput={blockNonLatin("username")}
-                  onBlur={handleBlur}
-                  invalid={(touched.username && !validUsername) || usernameStatus === "taken"}
+                  {...usernameInput.inputProps}
+                  invalid={!!usernameInput.warningId || (touched.username && !validUsername) || usernameStatus === "taken"}
                 />
               </Field>
             </div>
@@ -506,7 +485,8 @@ export default function AuthPage() {
             index={isLogin ? 0 : 2}
             id="auth-email"
             label={isLogin ? "ایمیل یا نام کاربری" : "ایمیل"}
-            error={keyboardField === "email" ? (isLogin ? KEYBOARD_MSG.identifier : KEYBOARD_MSG.email) : shown("email") ? errors.email : ""}
+            warningId={emailInput.warningId}
+            error={shown("email") ? errors.email : ""}
             shake={shakeFields.email}
           >
             <TextInput
@@ -517,10 +497,8 @@ export default function AuthPage() {
               autoComplete={isLogin ? "username" : "email"}
               placeholder={isLogin ? "example@gmail.com یا aaa_123" : "example@gmail.com"}
               value={formData.email}
-              onChange={handleChange}
-              onBeforeInput={blockNonLatin("email")}
-              onBlur={handleBlur}
-              invalid={keyboardField === "email" || shown("email")}
+              {...emailInput.inputProps}
+              invalid={!!emailInput.warningId || shown("email")}
             />
           </Field>
 
@@ -530,6 +508,7 @@ export default function AuthPage() {
                 index={1}
                 id="auth-password"
                 label="رمز عبور"
+                warningId={passwordInput.warningId}
                 error={shown("password") ? errors.password : ""}
                 shake={shakeFields.password}
               >
@@ -539,9 +518,8 @@ export default function AuthPage() {
                   autoComplete="current-password"
                   placeholder="••••••••"
                   value={formData.password}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  invalid={shown("password")}
+                  {...passwordInput.inputProps}
+                  invalid={!!passwordInput.warningId || shown("password")}
                 />
               </Field>
               <div className="mt-1.5">
@@ -560,6 +538,7 @@ export default function AuthPage() {
                   index={3}
                   id="auth-password"
                   label="رمز عبور"
+                  warningId={passwordInput.warningId}
                   error={shown("password") ? errors.password : ""}
                   shake={shakeFields.password}
                 >
@@ -570,15 +549,15 @@ export default function AuthPage() {
                     placeholder="A@123456"
                     meter="onFocus"
                     value={formData.password}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    invalid={shown("password")}
+                    {...passwordInput.inputProps}
+                    invalid={!!passwordInput.warningId || shown("password")}
                   />
                 </Field>
                 <Field
                   index={4}
                   id="auth-confirmPassword"
                   label="تأیید رمز عبور"
+                  warningId={confirmationInput.warningId}
                   error={shown("confirmPassword") ? errors.confirmPassword : ""}
                   shake={shakeFields.confirmPassword}
                 >
@@ -588,9 +567,8 @@ export default function AuthPage() {
                     autoComplete="new-password"
                     placeholder="A@123456"
                     value={formData.confirmPassword}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    invalid={shown("confirmPassword")}
+                    {...confirmationInput.inputProps}
+                    invalid={!!confirmationInput.warningId || shown("confirmPassword")}
                   />
                 </Field>
               </div>

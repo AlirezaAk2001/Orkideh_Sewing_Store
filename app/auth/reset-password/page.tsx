@@ -5,6 +5,7 @@ import { ArrowRight, RotateCcwKey } from "lucide-react";
 import toast from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import AuthShell from "@/app/components/auth/AuthShell";
+import { useLatinInput } from "@/app/components/auth/LatinInput";
 import PageLoader from "@/app/components/PageLoader";
 import { AuthCard, AuthTitle, Field, LINK_BUTTON, PasswordInput, SubmitButton } from "@/app/components/auth/AuthUI";
 
@@ -16,6 +17,8 @@ const SHELL = {
 function ResetPasswordContent() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const passwordInput = useLatinInput((e) => setNewPassword(e.currentTarget.value));
+  const confirmationInput = useLatinInput((e) => setConfirmPassword(e.currentTarget.value));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isValidating, setIsValidating] = useState(true);
   const [isTokenValid, setIsTokenValid] = useState(false);
@@ -151,7 +154,7 @@ function ResetPasswordContent() {
         />
 
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          <Field index={0} id="reset-new" label="رمز عبور جدید" error={errors.newPassword} hint="حداقل ۸ کاراکتر شامل حرف انگلیسی، عدد و یک نماد مانند @">
+          <Field index={0} id="reset-new" label="رمز عبور جدید" warningId={passwordInput.warningId} error={errors.newPassword} hint="حداقل ۸ کاراکتر شامل حرف انگلیسی، عدد و یک نماد مانند @">
             <PasswordInput
               id="reset-new"
               name="newPassword"
@@ -159,20 +162,20 @@ function ResetPasswordContent() {
               autoComplete="new-password"
               placeholder="A@12865"
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              invalid={!!errors.newPassword}
+              {...passwordInput.inputProps}
+              invalid={!!passwordInput.warningId || !!errors.newPassword}
             />
           </Field>
 
-          <Field index={1} id="reset-confirm" label="تأیید رمز عبور جدید" error={errors.confirmPassword}>
+          <Field index={1} id="reset-confirm" label="تأیید رمز عبور جدید" warningId={confirmationInput.warningId} error={errors.confirmPassword}>
             <PasswordInput
               id="reset-confirm"
               name="confirmPassword"
               autoComplete="new-password"
               placeholder="A@12865"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              invalid={!!errors.confirmPassword}
+              {...confirmationInput.inputProps}
+              invalid={!!confirmationInput.warningId || !!errors.confirmPassword}
             />
           </Field>
 

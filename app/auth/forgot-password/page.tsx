@@ -5,10 +5,12 @@ import { ArrowRight, KeyRound, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast"; // 🍞 جایگزین Swal
 import AuthShell from "@/app/components/auth/AuthShell";
+import { useLatinInput } from "@/app/components/auth/LatinInput";
 import { AuthCard, AuthTitle, Field, LINK_BUTTON, SubmitButton, TextInput } from "@/app/components/auth/AuthUI";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
+  const { warningId, inputProps } = useLatinInput((e) => setEmail(e.currentTarget.value));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
 
@@ -63,7 +65,7 @@ export default function ForgotPasswordPage() {
         />
 
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
-          <Field id="forgot-email" label="ایمیل">
+          <Field id="forgot-email" label="ایمیل" warningId={warningId}>
             <TextInput
               id="forgot-email"
               ltr
@@ -72,7 +74,8 @@ export default function ForgotPasswordPage() {
               autoComplete="email"
               placeholder="example@gmail.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              {...inputProps}
+              invalid={!!warningId}
             />
           </Field>
 

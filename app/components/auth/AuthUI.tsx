@@ -1,9 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { evaluatePassword } from "@/lib/passwordStrength";
+import { PasswordGuide } from "./AccountRules";
+import { KeyboardFeedback } from "./LatinInput";
 
 // فیلدهای فرم‌های ورود: برچسب شناور داخل باکس (مثال‌های placeholder بعد از کلیک دیده می‌شوند)، حلقهٔ فوکوس به رنگ برند و پیام خطا زیر فیلد
 const INPUT =
@@ -12,10 +14,6 @@ const OK = "border-gray-300 focus:border-brand-500 focus:ring-brand-100";
 const BAD = "border-red-400 focus:border-red-500 focus:ring-red-100";
 
 const SHAKE = { x: [0, -10, 10, -8, 8, -5, 5, 0], transition: { duration: 0.4 } };
-
-// رنگ هر درجهٔ قدرت رمز (کلاس‌ها کامل نوشته شده‌اند تا Tailwind آن‌ها را بشناسد)
-const BAR = { 1: "bg-red-500", 2: "bg-amber-500", 3: "bg-lime-500", 4: "bg-emerald-600" };
-const TEXT = { 1: "text-red-600", 2: "text-amber-600", 3: "text-lime-700", 4: "text-emerald-700" };
 
 // ایمیل، نام کاربری، رمز و کد را چپ‌به‌راست (ltr) می‌نویسیم تا نویسه‌های لاتین و نمادها جابه‌جا نشوند
 export function TextInput({ invalid = false, ltr = false, className = "", ...props }: React.ComponentProps<"input"> & { invalid?: boolean; ltr?: boolean }) {
@@ -60,24 +58,54 @@ function ruleRow(r: Rule) {
   );
 }
 
-function InputTips({ id, placement = "top", alignEnd = false, children }: {
+function InputTips({ id, placement = "top", alignEnd = false, wide = false, children }: {
   id: string;
   placement?: string;
   alignEnd?: boolean;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   const above = placement === "top";
+  const popup = useRef<HTMLDivElement>(null);
+
+  // در نمایشگر کوتاه یا هنگام باز بودن کیبورد، راهنما در فضای قابل دید کنار فیلد بماند.
+  useLayoutEffect(() => {
+    const box = popup.current;
+    const field = box?.parentElement;
+    if (!wide || !box || !field) return;
+    const viewport = window.visualViewport;
+    const fit = () => {
+      const { top, bottom } = field.getBoundingClientRect();
+      const start = viewport?.offsetTop ?? 0;
+      const end = start + (viewport?.height ?? window.innerHeight);
+      const space = above ? top - start : end - bottom;
+      box.style.setProperty("--tips-height", `${Math.max(100, space - 24)}px`);
+    };
+    fit();
+    window.addEventListener("scroll", fit);
+    window.addEventListener("resize", fit);
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
+    return () => {
+      window.removeEventListener("scroll", fit);
+      window.removeEventListener("resize", fit);
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
+    };
+  }, [wide, above]);
+
   return (
     <div
+      ref={popup}
       id={id}
       role="tooltip"
-      className={`auth-pop ${above ? "auth-pop--up bottom-full mb-3" : "auth-pop--down top-full mt-3"} ${alignEnd ? "end-0" : "start-0"} absolute z-30 w-72 max-w-[calc(100vw-3rem)] rounded-2xl bg-white p-4 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.3)] ring-1 ring-gray-200`}
+      className={`auth-pop ${above ? "auth-pop--up bottom-full mb-3" : "auth-pop--down top-full mt-3"} ${alignEnd ? "end-0" : "start-0"} absolute z-30 ${wide ? "w-[calc(100cqw+2rem)] -mx-4 sm:mx-0 sm:w-[100cqw]" : "w-72"} max-w-[calc(100vw-3rem)] rounded-2xl bg-white shadow-[0_18px_40px_-12px_rgb(0_0_0/0.3)] ring-1 ring-gray-200`}
     >
       <span
         aria-hidden="true"
         className={`absolute ${alignEnd ? "end-6" : "start-6"} h-3 w-3 rotate-45 bg-white ${above ? "-bottom-1.5 border-b border-r border-gray-200" : "-top-1.5 border-l border-t border-gray-200"}`}
       />
-      {children}
+      <div className="relative max-h-[var(--tips-height)] overflow-y-auto rounded-2xl p-4">{children}</div>
     </div>
   );
 }
@@ -122,30 +150,6 @@ export function UsernameInput({ rules, onBlur, onChange, className = "", ...prop
         </InputTips>
       )}
     </div>
-  );
-}
-
-// راهنمای زندهٔ رمز: درجهٔ قدرت (چهار پله) و فهرست شرط‌ها که با هر نویسه تیک می‌خورند. بالای فیلد (top) یا زیر آن (bottom) باز می‌شود
-function PasswordTips({ id, value, placement }) {
-  const { level, label, rules, extras } = evaluatePassword(value);
-  return (
-    <InputTips id={id} placement={placement}>
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-semibold text-gray-700">قدرت رمز عبور</span>
-        {label && <span className={`font-bold transition-colors duration-200 ${TEXT[level]}`}>{label}</span>}
-      </div>
-      <div className="mt-2 grid grid-cols-4 gap-1" aria-hidden="true">
-        {[1, 2, 3, 4].map((i) => (
-          <span key={i} className={`h-1.5 rounded-full transition-colors duration-300 ${i <= level ? BAR[level] : "bg-gray-200"}`} />
-        ))}
-      </div>
-      <span className="sr-only" aria-live="polite">{label && `قدرت رمز عبور: ${label}`}</span>
-
-      <p className="mt-3.5 text-xs font-semibold text-gray-700">شرایط رمز عبور</p>
-      <ul className="mt-2.5 space-y-1.5">{rules.map(ruleRow)}</ul>
-      <p className="mt-3 border-t border-gray-100 pt-2.5 text-[11px] font-medium text-gray-400">برای رمز قوی‌تر</p>
-      <ul className="mt-1.5 space-y-1.5">{extras.map(ruleRow)}</ul>
-    </InputTips>
   );
 }
 
@@ -200,7 +204,11 @@ export function PasswordInput({ invalid = false, className = "", meter = false, 
       >
         {shown ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
       </button>
-      {open && <PasswordTips id={tipsId} value={value} placement={tipsPlacement} />}
+      {open && (
+        <InputTips id={tipsId} placement={tipsPlacement} wide>
+          <PasswordGuide strength={evaluatePassword(value)} />
+        </InputTips>
+      )}
     </div>
   );
 }
@@ -212,6 +220,7 @@ type FieldProps = {
   id: string;
   label: React.ReactNode;
   error?: React.ReactNode;
+  warningId?: string;
   hint?: React.ReactNode;
   shake?: boolean;
   index?: number;
@@ -219,7 +228,7 @@ type FieldProps = {
   children: React.ReactNode;
 };
 
-export function Field({ id, label, error, hint, shake = false, index = 0, className = "", children }: FieldProps) {
+export function Field({ id, label, error, warningId, hint, shake = false, index = 0, className = "", children }: FieldProps) {
   return (
     <div className={`auth-rise relative focus-within:z-20 ${className}`} style={{ "--i": index }}>
       <motion.div animate={shake ? SHAKE : {}} className="ff">
@@ -229,13 +238,15 @@ export function Field({ id, label, error, hint, shake = false, index = 0, classN
           {label}
         </label>
       </motion.div>
-      {error ? (
-        <p role="alert" className="auth-message mt-1.5 text-xs leading-5 text-red-600">
-          {error}
-        </p>
-      ) : (
-        hint && <div className="mt-1.5 text-xs leading-5 text-gray-500">{hint}</div>
-      )}
+      <KeyboardFeedback warningId={warningId}>
+        {error ? (
+          <p role="alert" className="auth-message mt-1.5 text-xs leading-5 text-red-600">
+            {error}
+          </p>
+        ) : (
+          hint && <div className="mt-1.5 text-xs leading-5 text-gray-500">{hint}</div>
+        )}
+      </KeyboardFeedback>
     </div>
   );
 }
@@ -275,7 +286,7 @@ export function SubmitButton({ loading = false, disabled = false, loadingText, i
 export function AuthCard({ children, wide = false, className = "" }) {
   return (
     <div
-      className={`auth-rise mx-auto w-full rounded-3xl bg-white p-6 shadow-[0_24px_60px_-24px_rgb(190_24_93/0.3)] ring-1 ring-gray-100 transition-[max-width] duration-300 ease-out sm:px-8 sm:py-7 ${wide ? "max-w-xl" : "max-w-md"} ${className}`}
+      className={`auth-rise @container mx-auto w-full rounded-3xl bg-white p-6 shadow-[0_24px_60px_-24px_rgb(190_24_93/0.3)] ring-1 ring-gray-100 transition-[max-width] duration-300 ease-out sm:px-8 sm:py-7 ${wide ? "max-w-xl" : "max-w-md"} ${className}`}
     >
       {children}
     </div>
