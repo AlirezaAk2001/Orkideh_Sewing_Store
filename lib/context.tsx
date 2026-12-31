@@ -635,35 +635,31 @@ export function CartProvider({ children }: React.PropsWithChildren) {
     if (!currentUser) {
       // نمایش toast سفارشی با دکمه‌های تعاملی
       toast((t) => (
-        <div className="flex flex-col gap-3">
-          <div className="flex items-start gap-2">
-            <span className="text-yellow-600 text-lg">⚠️</span>
-            <div>
-              <p className="font-bold text-gray-800">نیاز به ورود</p>
-              <p className="text-sm text-gray-600 mt-1">
-                برای ذخیره سبد خرید در سرور، لطفاً وارد شوید.
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2 justify-end">
+        <div className="flex items-center gap-2 text-xs sm:gap-3 sm:text-sm">
+          <span className="toast-text min-w-0 text-gray-800">
+            <span className="sm:hidden">ذخیرهٔ سبد با ورود</span>
+            <span className="hidden sm:inline">برای ذخیرهٔ سبد خرید در حساب خود وارد شوید.</span>
+          </span>
+          <div className="flex shrink-0 gap-1.5 sm:gap-2">
             <button
               onClick={() => {
                 toast.dismiss(t.id);
                 window.location.href = "/auth?redirect=" + encodeURIComponent(window.location.pathname);
               }}
-              className="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition-colors"
+              className="px-2 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors sm:px-4"
             >
               ورود
             </button>
             <button
               onClick={() => toast.dismiss(t.id)}
-              className="px-4 py-1.5 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition-colors"
+              className="px-2 py-1.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors sm:px-4"
             >
               ادامه بدون ورود
             </button>
           </div>
         </div>
       ), {
+        icon: "⚠️",
         duration: 5000,
         position: "top-center",
       });

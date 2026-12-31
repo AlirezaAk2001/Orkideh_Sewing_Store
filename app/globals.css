@@ -39,9 +39,22 @@ main {
   }
 }
 
+/* متن اسنک‌بار در یک سطر می‌ماند و در عرض کم فقط خود متن پیمایش می‌شود. */
+.app-toast > [aria-live] {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+}
+.app-toast .toast-text {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  text-overflow: ellipsis;
+}
+.app-toast .toast-text,
 .no-scrollbar {
   scrollbar-width: none;
 }
+.app-toast .toast-text::-webkit-scrollbar,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { preload } from "react-dom";
 import "./globals.css";
 import { AuthProvider, FavoritesProvider, CartProvider } from "../lib/context";
-import { Toaster } from "react-hot-toast";
+import AppToaster from "./components/AppToaster";
 import ConditionalLayout from "./components/ConditionalLayout";
 import ButtonDepth from "./components/ButtonDepth";
 import PageScrollbar from "./components/PageScrollbar";
@@ -59,21 +59,7 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
         <AuthProvider>
           <FavoritesProvider>
             <CartProvider>
-              {/* تنها Toaster برنامه: هر Toaster همهٔ پیام‌ها را نشان می‌دهد، پس Toasterهای جدا در صفحه‌ها پیام‌ها را دوبار نشان می‌دادند.
-                  همهٔ پیام‌ها بالا و وسط صفحه می‌آیند (پیش‌فرض همین‌جاست؛ پیامی جای جدا نمی‌گیرد) */}
-              <Toaster
-                position="top-center"
-                toastOptions={{
-                  duration: 2500,
-                  style: {
-                    fontFamily: "Vazirmatn, sans-serif",
-                    direction: "rtl",
-                    borderRadius: "10px",
-                    fontSize: "14px",
-                  },
-                  error: { duration: 4000 },
-                }}
-              />
+              <AppToaster />
               {/* MotionProvider: «کاهش حرکت» سیستم را به همهٔ انیمیشن‌های framer-motion می‌رساند */}
               <MotionProvider>
                 <MaintenanceWatcher />
